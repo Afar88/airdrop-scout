@@ -17,7 +17,7 @@ OpenAI, Ollama or NEAR AI Cloud, picked by environment variables.
 
 > Read-only. It never signs in, touches a wallet, or places a trade. Not financial advice.
 
-### ⏱️ How to test in 2 minutes
+### How to test in 2 minutes
 
 You need Python 3.11+ and git. Copy and paste:
 
@@ -220,7 +220,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#for-the-judges); 111 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 111 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (16 sections: bugs, rough edges, 0.1.10 → 0.1.22 changes), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; a real `ProviderError(AUTH_ERROR)` from the Portal shows the config reaches it. A full Portal run is waiting on Portal access. |
 
@@ -235,7 +235,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | Bug: Pydantic model / dataclass `@tool` arguments arrive as plain dicts | [issue #435](https://github.com/openminion/openminion/issues/435) | Fixed in v0.1.14 |
 | Fix for #435 | [PR #436](https://github.com/openminion/openminion/pull/436) | ✅ Merged |
 | Bug: aliased `@tool` arguments rejected through SDK `Agent.run` | [issue #454](https://github.com/openminion/openminion/issues/454) | Confirmed by a maintainer |
-| Fix for #454 | [PR #528](https://github.com/openminion/openminion/pull/528) | 🟡 Open, waiting only on maintainer merge |
+| Fix for #454 | [PR #528](https://github.com/openminion/openminion/pull/528) | 🟡 Open, in maintainer review |
 
 PR #528: All 38 commits are mine; the maintainer confirmed ["Your branch and credit remain yours"](https://github.com/openminion/openminion/pull/528#issuecomment-6982852092).
 The maintainer independently verified it at `8bef5da3` (93 focused tests, 561 critical-path tests passed)
