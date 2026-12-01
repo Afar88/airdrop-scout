@@ -84,6 +84,7 @@ def scan(days: int, opener: Opener = _get_json, now: float | None = None) -> tup
                     continue
                 seen.add(a["code"])
                 rows.append({
+                    "exchange": "binance",
                     "code": a["code"],
                     "title": a["title"],
                     "catalog": name,
@@ -142,6 +143,7 @@ def fetch_detail(url_or_code: str, opener: Opener = _get_json) -> dict:
     if not data:
         raise LookupError(f"Binance returned no article for code {code}")
     return {
+        "exchange": "binance",
         "code": code,
         "title": data.get("title", ""),
         "url": LINK.format(code),

@@ -1,0 +1,107 @@
+{
+ "code": "00000",
+ "msg": "success",
+ "requestTime": 1796137750458,
+ "data": [
+  {
+   "annId": "12560603902103",
+   "annDesc": "coin_listings",
+   "annTitle": "Bitget spot copy trade now supports rBH/USDT",
+   "annType": "coin_listings",
+   "annSubType": "copy_trading",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902103",
+   "cTime": "1796135760565"
+  },
+  {
+   "annId": "12560603902102",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on resuming SKY - Ethereum withdrawals",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902102",
+   "cTime": "1796134855079"
+  },
+  {
+   "annId": "12560603902101",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on resuming RIVER - Binance Smart Chain withdrawals",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902101",
+   "cTime": "1796134830138"
+  },
+  {
+   "annId": "12560603902100",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on resuming BONK - Solana withdrawals",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902100",
+   "cTime": "1796134800243"
+  },
+  {
+   "annId": "12560603902099",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on resuming ATOM - COSMOS deposits and withdrawals",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902099",
+   "cTime": "1796134565310"
+  },
+  {
+   "annId": "12560603902097",
+   "annDesc": "symbol_delisting",
+   "annTitle": "\u3010Important\u3011Bitget to disable margin and loan functions for ALIGN, H, UAI, RECALL, NEX in unified trading account",
+   "annType": "symbol_delisting",
+   "annSubType": "trading_pair_delisting",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902097",
+   "cTime": "1796120835000"
+  },
+  {
+   "annId": "12560603902086",
+   "annDesc": "product_updates",
+   "annTitle": "Bitget to adjust the leverage, positions, and maintenance margin rate for the TQQQUSDT,SQQQUSDT,SNXXUSDT,SKHYUSDT,KORUUSDT,DRAMUSDT perpetual futures pairs",
+   "annType": "product_updates",
+   "annSubType": "futures",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902086",
+   "cTime": "1796114921582"
+  },
+  {
+   "annId": "12560603902084",
+   "annDesc": "symbol_delisting",
+   "annTitle": "Notice of Delisting 18 rToken Spot Trading Pairs on December 30, 2026",
+   "annType": "symbol_delisting",
+   "annSubType": "trading_pair_delisting",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902084",
+   "cTime": "1796119216000"
+  },
+  {
+   "annId": "12560603902076",
+   "annDesc": "product_updates",
+   "annTitle": "Bitget to adjust the leverage, positions, and maintenance margin rate for the SPCXUSDT,SNDKUSDT,NBISUSDT,MUUSDT,EWYUSDT,SOXSUSDT,SOXLUSDT,SAMSUNGUSDT,SKHYNIXUSDT perpetual futures pairs",
+   "annType": "product_updates",
+   "annSubType": "futures",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902076",
+   "cTime": "1796112442181"
+  },
+  {
+   "annId": "12560603902075",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Announcement on transaction fees for recovering deposits of unlisted tokens",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902075",
+   "cTime": "1796112279000"
+  }
+ ]
+}

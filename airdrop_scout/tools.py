@@ -32,12 +32,13 @@ from pydantic import Field
 
 from openminion import tool
 
-from . import binance_feed
+from . import binance_feed, bitget_feed, feeds
 from .memory import SeenStore
 from .timeutil import find_utc_times
 
 # Module-level seams so tests can swap the network opener and the seen-store.
-OPENER = binance_feed._get_json
+OPENER = binance_feed._get_json        # JSON APIs (Binance, OKX, Bitget lists; Binance detail)
+HTML_OPENER = bitget_feed.get_html     # server-rendered OKX / Bitget article pages
 SEEN = SeenStore()
 
 MAX_DAYS = 14
@@ -77,22 +78,30 @@ def chunk_text(text: str, size: int = CHUNK, max_chunks: int = MAX_CHUNKS) -> li
 def list_recent_campaigns(
     days: Annotated[int, Field(description="Look-back window in days (1-14).")] = 2,
     offset: Annotated[int, Field(description="Paging offset; use next_offset from the previous call.")] = 0,
+    exchange: Annotated[str, Field(description="'all' (default) or one of binance, okx, bitget.")] = "all",
 ) -> dict:
-    """List Binance campaign announcements (Latest Activities, Airdrop, New Listings)
-    released in the last `days` days, newest first, 15 per page. Each item has code,
-    title, url, catalog, released_utc, keyword_hint (FREE/CHEAP/PAID/OTHER, a
-    title-keyword guess only) and seen (true if an earlier daily brief covered it).
-    If next_offset is not null, call again with offset=next_offset."""
+    """List campaign announcements from Binance (Latest Activities, Airdrop, New Listings),
+    OKX and Bitget released in the last `days` days, newest first, 15 per page. Each item
+    has exchange, code (pass it to fetch_campaign_details), title, url, catalog,
+    released_utc, keyword_hint (FREE/CHEAP/PAID/OTHER, a title-keyword guess only) and
+    seen (true if an earlier daily brief covered it). per_exchange counts items by
+    exchange. If next_offset is not null, call again with offset=next_offset."""
     days = max(1, min(int(days), MAX_DAYS))
     offset = max(0, int(offset))
-    rows, errors = binance_feed.scan(days, opener=OPENER)
+    names = feeds.enabled()
+    ex = (exchange or "all").strip().lower()
+    if ex not in ("", "all"):
+        if ex not in feeds.FEEDS:
+            return {"error": f"unknown exchange {exchange!r}; use all, " + ", ".join(feeds.FEEDS)}
+        names = [ex]
+    rows, errors, counts = feeds.scan(days, opener=OPENER, exchanges=names)
     seen = set(SEEN.load())
     page = rows[offset:offset + PAGE]
     for r in page:
         r["seen"] = r["code"] in seen
     nxt = offset + PAGE if offset + PAGE < len(rows) else None
     return {"days": days, "total": len(rows), "offset": offset, "next_offset": nxt,
-            "campaigns": page, "errors": errors[:5]}
+            "per_exchange": counts, "campaigns": page, "errors": errors[:5]}
 
 
 def eligibility_lines(text: str, limit: int = 16) -> list[str]:
@@ -110,17 +119,19 @@ def eligibility_lines(text: str, limit: int = 16) -> list[str]:
 
 @tool(min_scope="READ_ONLY", idempotent=True)
 def fetch_campaign_details(
-    url_or_code: Annotated[str, Field(description="Binance announcement URL or its 32-character article code.")],
+    url_or_code: Annotated[str, Field(description="The campaign code from list_recent_campaigns (Binance 32-character code, okx:<slug>, bitget:<id>) or the announcement URL.")],
     max_chars: Annotated[int, Field(description="Max characters of announcement text to return (500-15000).")] = DEFAULT_MAX_CHARS,
 ) -> dict:
-    """Fetch one Binance announcement. Returns title, url, text_chunks (the
+    """Fetch one Binance, OKX or Bitget announcement. Returns exchange, title, url, text_chunks (the
     announcement as plain-text pieces, in order), every '(UTC)' timestamp found
     with its WAT (Africa/Lagos, UTC+1) equivalent, eligibility_lines (region/KYC/
     minimum/holding/volume lines from anywhere in the text) and mentions_nigeria."""
     try:
-        d = binance_feed.fetch_detail(url_or_code, opener=OPENER)
+        d = feeds.fetch_detail(url_or_code, opener=OPENER, html_opener=HTML_OPENER)
     except (ValueError, LookupError) as e:
         return {"error": str(e)}
+    except Exception as e:  # network / HTTP error on one page: report it, do not crash the turn
+        return {"error": f"{feeds.exchange_of(url_or_code)} fetch failed: {e}"[:300]}
     text = d.pop("text")
     max_chars = max(500, min(int(max_chars), CHUNK * MAX_CHUNKS))
     d.update({
@@ -135,13 +146,13 @@ def fetch_campaign_details(
 
 
 @tool(min_scope="READ_ONLY", idempotent=True)
-def check_seen(code: Annotated[str, Field(description="Binance article code.")]) -> dict:
+def check_seen(code: Annotated[str, Field(description="Campaign code from list_recent_campaigns.")]) -> dict:
     """Return whether this campaign was already covered by an earlier daily brief."""
     return {"code": code, "seen": SEEN.has(code)}
 
 
 @tool
-def mark_seen(code: Annotated[str, Field(description="Binance article code.")]) -> dict:
+def mark_seen(code: Annotated[str, Field(description="Campaign code from list_recent_campaigns.")]) -> dict:
     """Remember that this campaign was covered, so later briefs skip it."""
     return {"code": code, "added": SEEN.add(code)}
 

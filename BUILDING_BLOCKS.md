@@ -18,11 +18,11 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
    └───────┬───────────────────────────────┬─────────────────────┘
            │ @tool                         │ final JSON text
            ▼                               ▼
-  tools.list_recent_campaigns      Agent._coerce_output → ScoutReport
+  tools.list_recent_campaigns(exchange=all|binance|okx|bitget)  Agent._coerce_output → ScoutReport
   tools.fetch_campaign_details     (AgentOutputValidationError on failure)
   tools.check_seen                         │
            │                               ▼
-  binance_feed (reused radar.py)   brief.render (deadline UTC → WAT)
+  feeds → binance_feed (radar.py) | okx_feed | bitget_feed     brief.render (deadline UTC → WAT)
   timeutil.find_utc_times          briefs/YYYY-MM-DD.md, LATEST.md, .json
   memory.SeenStore ◄────────────── tools.mark_seen (app, after success)
                                            ▲
@@ -35,6 +35,8 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Block | File | OpenMinion feature | Notes |
 | --- | --- | --- | --- |
 | Binance feed | `airdrop_scout/binance_feed.py` | none | Reused from Airdrop Radar (MIT), plus detail fetch and body flattening |
+| OKX / Bitget feeds | `airdrop_scout/okx_feed.py`, `bitget_feed.py`, `html_text.py` | none | Public JSON lists (no keys) + server-rendered article pages flattened with stdlib `html.parser`; US-site warning for OKX; copy-trading/maintenance posts dropped on Bitget |
+| Feed router | `airdrop_scout/feeds.py` | none | `SCOUT_EXCHANGES`; one row shape with `exchange`; routes `fetch_campaign_details` by code/URL; codes double as seen.json keys (Binance bare for compatibility) |
 | Tools | `airdrop_scout/tools.py` | `@tool(min_scope="READ_ONLY", idempotent=True)` (name, docstring, `Annotated` arg descriptions); the read-only scope is required on 0.1.22 to skip the confirmation gate | Dict outputs sized to OpenMinion's 1200-char / 16-item tool-message limits |
 | Typed output | `airdrop_scout/models.py` | `output_type=` + `AgentOutputValidationError.raw_text` | Schema goes in the run message (not sent automatically) |
 | Agent run | `airdrop_scout/agent.py` | `Agent`, `session_id`, `timeout_seconds`, `forced_tools`, context-manager close, `ProviderError` / `TurnTimeoutError` | Returns a `RunOutcome` instead of raising |
@@ -69,4 +71,6 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [x] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (`openminion.subagent`, 2026-12-01).
 - [x] Daily schedule: `.github/workflows/daily-scout.yml` (10:30 UTC) commits the dated brief and `seen.json` (2026-12-01).
 - [x] Provider fallback OpenRouter → NEAR AI Cloud on 402/429/provider errors, recorded in the report (2026-12-01).
+- [x] OKX and Bitget feeds beside Binance, `exchange` field, seen keys `exchange:id` (2026-12-01).
+- [ ] Bybit feed once a non-geo-blocked route exists (API answers 403 from US IPs).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

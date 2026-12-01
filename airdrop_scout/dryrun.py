@@ -1,4 +1,4 @@
-"""--dry-run: exercise every tool against live Binance with NO model call.
+"""--dry-run: exercise every tool against the live exchange feeds with NO model call.
 
 Produces a rule-based ScoutReport (keyword + eligibility-line heuristics) so
 the brief pipeline can be checked end to end. This is a baseline, not the
@@ -32,7 +32,7 @@ def heuristic_verdict(item: dict, detail: dict | None) -> CampaignVerdict:
     else:
         verdict, reason = "SKIP", "No free/cheap signal in title (heuristic)."
     return CampaignVerdict(
-        code=item["code"], title=item["title"], url=item["url"], verdict=verdict,
+        code=item["code"], exchange=item.get("exchange", "binance"), title=item["title"], url=item["url"], verdict=verdict,
         est_cost_usd=0.0 if hint == "FREE" else None, needs_trading_volume=needs_volume,
         nigeria=nigeria, steps=[], reward="", deadline_utc=deadline,
         red_flags=["dry-run: not reviewed by a model"], reason=reason,
@@ -40,11 +40,12 @@ def heuristic_verdict(item: dict, detail: dict | None) -> CampaignVerdict:
 
 
 def dry_run(days: int = 2, max_details: int = 5, include_seen: bool = False) -> tuple[ScoutReport, list[str], dict]:
-    campaigns, offset, errors = [], 0, []
+    campaigns, offset, errors, counts = [], 0, [], {}
     while offset is not None:
         page = tools.list_recent_campaigns(days=days, offset=offset)
         campaigns += page["campaigns"]
         errors = page["errors"]
+        counts = page.get("per_exchange", counts)
         offset = page["next_offset"]
     items = [c for c in campaigns if include_seen or not c["seen"]]
     verdicts, fetched = [], 0
@@ -61,4 +62,4 @@ def dry_run(days: int = 2, max_details: int = 5, include_seen: bool = False) -> 
                 f"{fetched} announcement(s) fetched. Verdicts below are keyword heuristics only.",
         campaigns=verdicts,
     )
-    return report, errors, {"listed": len(campaigns), "fetched": fetched}
+    return report, errors, {"listed": len(campaigns), "fetched": fetched, "per_exchange": counts}

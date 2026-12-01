@@ -60,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
         path = out / f"dry-run-{stamp}.md"
         path.write_text(md)
         print(md)
-        print(f"[dry-run] listed={info['listed']} fetched={info['fetched']} wrote {path}", file=sys.stderr)
+        print(f"[dry-run] listed={info['listed']} per_exchange={json.dumps(info.get('per_exchange', {}))} "
+              f"fetched={info['fetched']} wrote {path}", file=sys.stderr)
         return 0
 
     choice = choose_provider()

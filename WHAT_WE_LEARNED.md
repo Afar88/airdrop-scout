@@ -390,6 +390,36 @@ still imports only from the `openminion` package root.
 - **Daily job.** With `NEAR_AI_API_KEY` set the shell's own 60 s retry is skipped (the Python run
   already tried a second provider once), which keeps NEAR spend to at most one run per day.
 
+## 16. More exchanges: OKX, Bitget, and why not Bybit (2026-12-01)
+
+Not OpenMinion findings; they decide what the tools can see.
+
+- **Bybit: skipped.** `https://api.bybit.com/v5/announcements/index` (the documented public
+  announcements API) and the mirrors `api.bytick.com`, `api.bybit.nl`, `api.bybit.eu`,
+  `api.bybitglobal.com` all answer HTTP 403 "The Amazon CloudFront distribution is configured to
+  block access from your country" to this sandbox; `api.bybit.kz` answers an HTML block page.
+  GitHub's runners are US-hosted too, so a Bybit feed would fail every day. No module was added.
+- **OKX: works, but by region.** `/api/v5/support/announcements` is public JSON (20 per page,
+  `pTime` in ms, `totalPage`). It serves the site your IP routes to: from a US IP
+  `www.okx.com` returns OKX US categories (`trading-updates-us-aus`, links under `/en-us/help/`)
+  and `annType=announcements-latest-events` is rejected ("Parameter annType error");
+  `my.okx.com` gives EEA categories, `tr.okx.com` Turkey's (with `latest-events`). The newest US
+  item was 39 days old, so a 3-day window finds 0. The scan flags the US site in `errors` (shown
+  in the brief) and `OKX_HOST` switches site. Quick repeats answer `code 50011 Too Many
+  Requests`, so pages are spaced 1.2 s apart. Help articles are server-rendered: the body is the
+  page's `<article>`.
+- **Bitget: works.** `api.bitget.com/api/v2/public/annoucements` (Bitget's own spelling) with
+  `language=en_US`; `limit` above 10 answers `40017`; older pages via `cursor=<last annId>`.
+  The documented `annType=trading_competitions_promotions` returned an empty list (also for a
+  30-day window), so the feed pages through all types and keeps news, listings and promotions,
+  dropping maintenance, delistings, parameter changes and the many "spot copy trade now supports
+  X/USDT" posts. Article pages are server-rendered; the body is the element marked
+  `data-article-content="true"`.
+- **Times.** Bitget and OKX write `(UTC+8)`. The old regex read `2026-12-04 09:00 (UTC+8)` as
+  09:00 UTC; it now subtracts the offset. OKX's "October 4, 2026, 00:00 (UTC+8)" style is not parsed
+  into `times`; the text still reaches the model.
+- **Real smoke run** (tools only, `--days 3`): Binance 9, Bitget 3, OKX 0 (US site).
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint

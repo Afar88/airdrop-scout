@@ -8,7 +8,9 @@ from pydantic import BaseModel, Field
 
 
 class CampaignVerdict(BaseModel):
-    code: str = Field(description="32-character Binance article code")
+    code: str = Field(description="Campaign code exactly as list_recent_campaigns gave it "
+                                   "(Binance 32-character code, okx:<slug> or bitget:<id>)")
+    exchange: Literal["binance", "okx", "bitget"] = Field("binance", description="Exchange running the campaign")
     title: str
     url: str
     verdict: Literal["DO_IT", "MAYBE", "SKIP"] = Field(

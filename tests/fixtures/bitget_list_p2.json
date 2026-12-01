@@ -1,0 +1,107 @@
+{
+ "code": "00000",
+ "msg": "success",
+ "requestTime": 1796137751160,
+ "data": [
+  {
+   "annId": "12560603902070",
+   "annDesc": "product_updates",
+   "annTitle": "Bitget to adjust funding rate maximum/minimum limits for ACEUSDT perpetual futures",
+   "annType": "product_updates",
+   "annSubType": "futures",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902070",
+   "cTime": "1796108460097"
+  },
+  {
+   "annId": "12560603902069",
+   "annDesc": "product_updates",
+   "annTitle": "Bitget to adjust the leverage, positions, and maintenance margin rate for the RIVERUSDT,PIEVERSEUSDT,FIGHTUSDT,BTWUSDT perpetual futures pairs",
+   "annType": "product_updates",
+   "annSubType": "futures",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902069",
+   "cTime": "1796107721707"
+  },
+  {
+   "annId": "12560603902044",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on resuming USDC - APTOS withdrawals",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902044",
+   "cTime": "1796096500097"
+  },
+  {
+   "annId": "12560603902039",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on suspending USDC - APTOS network withdrawal service",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902039",
+   "cTime": "1796093675054"
+  },
+  {
+   "annId": "12560603902038",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on suspending ZIG - Ethereum deposit service",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902038",
+   "cTime": "1796092605259"
+  },
+  {
+   "annId": "12560603902037",
+   "annDesc": "coin_listings",
+   "annTitle": "Bitget spot copy trade now supports rAZUL/USDT",
+   "annType": "coin_listings",
+   "annSubType": "copy_trading",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902037",
+   "cTime": "1796092560333"
+  },
+  {
+   "annId": "12560603902036",
+   "annDesc": "product_updates",
+   "annTitle": "Announcement on adjustment of leverage, position tiers and maintenance margin rate for XAUUSDT  perpetual futures trading pair",
+   "annType": "product_updates",
+   "annSubType": "futures",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902036",
+   "cTime": "1796092156549"
+  },
+  {
+   "annId": "12560603902035",
+   "annDesc": "latest_news",
+   "annTitle": "[Important] Bitget Announcement on Cash Dividend Settlement for BACUSDT\u3001EBAYUSDT\u3001WDCUSDT\u3001KMBUSDT\u3001PYPLUSDT\u3001PEPUSDT Stock Perps",
+   "annType": "latest_news",
+   "annSubType": "news",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902035",
+   "cTime": "1796086805147"
+  },
+  {
+   "annId": "12560603902034",
+   "annDesc": "maintenance_system_updates",
+   "annTitle": "Bitget announcement on suspending ATOM - COSMOS deposit and withdrawal services",
+   "annType": "maintenance_system_updates",
+   "annSubType": "asset_maintenance",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902034",
+   "cTime": "1796080680122"
+  },
+  {
+   "annId": "12560603902033",
+   "annDesc": "coin_listings",
+   "annTitle": "Bitget spot copy trading now supports 2 trading pairs",
+   "annType": "coin_listings",
+   "annSubType": "copy_trading",
+   "language": "en_US",
+   "annUrl": "https://www.bitget.com/en/support/articles/12560603902033",
+   "cTime": "1796067960569"
+  }
+ ]
+}

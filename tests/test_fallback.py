@@ -116,8 +116,9 @@ def test_verifier_only_402_reverifies_on_near(two_providers, tmp_path):
     r = res.verifications[0]
     assert (r.status, r.provider) == ("confirmed", "near-ai:mock-near-model"), r
     assert near.verify_calls == [r.code]
-    assert not any(not q.get("tools") or "list_recent_campaigns" in json.dumps(q.get("tools"))
-                   for q in near.requests if "VERIFY CAMPAIGN" in json.dumps(q.get("messages")))
+    vreqs = [q for q in near.requests if "VERIFY CAMPAIGN" in json.dumps(q.get("messages"))]
+    names = {t["function"]["name"] for q in vreqs for t in (q.get("tools") or [])} - {"submit_output"}
+    assert vreqs and names == {"fetch_campaign_details"}     # NEAR child got only the fetch tool
 
 
 @pytest.mark.integration

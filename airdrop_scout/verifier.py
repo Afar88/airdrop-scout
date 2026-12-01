@@ -15,6 +15,7 @@ the time check never depends on the model.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -29,7 +30,7 @@ RANK = {"DO_IT": 0, "MAYBE": 1, "SKIP": 2}
 
 # Short on purpose: the identity block is cut at ~650 characters (WHAT_WE_LEARNED.md, item 4).
 VERIFIER_INSTRUCTIONS = (
-    "You are the Airdrop Scout verifier. You re-read one Binance announcement with "
+    "You are the Airdrop Scout verifier. You re-read one exchange announcement with "
     "fetch_campaign_details and check another agent's verdict for a user in Nigeria who only "
     "does campaigns that are free or under $1 with no trading volume. You can confirm the "
     "verdict or downgrade it, never upgrade. Use only facts from the announcement. "
@@ -119,6 +120,13 @@ def reconcile(c: CampaignVerdict, v: Verification | None, *, now: datetime,
                               error, session_id, notes)
 
 
+def _short(code: str) -> str:
+    """Session-safe short id: 'c453734d' for Binance, 'okx-okx-to-s' / 'bitget-12560603' for others."""
+    ex, _, rest = code.rpartition(":")
+    rest = re.sub(r"[^a-z0-9]+", "-", rest.lower())[:8]
+    return f"{ex}-{rest}" if ex else rest
+
+
 def verify_report(parent: Any, report: ScoutReport, *, session_prefix: str,
                   timeout_seconds: float = 120, max_verify: int = 5,
                   now: datetime | None = None,
@@ -138,7 +146,7 @@ def verify_report(parent: Any, report: ScoutReport, *, session_prefix: str,
             records.append(VerificationRecord(c.code, c.title, c.verdict, c.verdict, "unverified",
                                               f"not checked: over --max-verify={max_verify}"))
             continue
-        sid = f"{session_prefix}-verify-{c.code[:8]}"
+        sid = f"{session_prefix}-verify-{_short(c.code)}"
         try:
             child = make_child(parent, name="airdrop_scout_verifier", instructions=VERIFIER_INSTRUCTIONS,
                                tools=[tools.fetch_campaign_details], output_type=Verification,

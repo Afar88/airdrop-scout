@@ -1,6 +1,6 @@
 # Airdrop Scout 🛰️
 
-An **OpenMinion** agent that reads new Binance campaign announcements every day
+An **OpenMinion** agent that reads new Binance, OKX and Bitget campaign announcements every day
 and tells one user in Nigeria which ones are actually worth doing: **free or
 under $1, no trading volume, open to Nigeria**. For each one it pulls out the
 steps, the reward, the deadline (in **WAT**) and any red flags, and returns a
@@ -21,7 +21,7 @@ No time to install? Watch the [2-minute demo](https://www.youtube.com/watch?v=a2
 git clone https://github.com/Afar88/airdrop-scout && cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m airdrop_scout --dry-run --days 3 --no-mark-seen   # no key: live Binance tools, no model
-pytest -q                                                   # 71 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
+pytest -q                                                   # 84 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
 # Full agent run with a FREE key (https://openrouter.ai/keys) and a free model:
 SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... SCOUT_MODEL=google/gemma-4-31b-it:free python -m airdrop_scout --days 2 --no-mark-seen
 # Optional backup: add NEAR_AI_API_KEY=... (https://cloud.near.ai) and a 402/429 from OpenRouter retries once on NEAR AI Cloud
@@ -50,6 +50,15 @@ python -m airdrop_scout --days 2
 ```
 
 You can also put the variables in `.env` (copy `.env.example`); real environment variables win.
+
+**Exchanges.** `SCOUT_EXCHANGES` (default `binance,okx,bitget`) picks the feeds. All are public, no keys:
+Binance CMS article API; Bitget `api.bitget.com/api/v2/public/annoucements` + its server-rendered article
+pages; OKX `/api/v5/support/announcements` + its help pages. Every item carries `exchange`; codes are
+the Binance 32-hex code (unchanged, so old `seen.json` files still match), `okx:<slug>` or
+`bitget:<id>`, and those codes are the `seen.json` keys. OKX answers a US IP (this sandbox, GitHub
+runners) with the OKX US site, which has no global "Latest events"; the brief shows a warning and
+`OKX_HOST` picks another site. **Bybit is not included:** its API is geo-blocked (HTTP 403 from
+CloudFront) for the sandbox and US runners. Details in WHAT_WE_LEARNED.md §16.
 
 Output:
 
@@ -157,7 +166,7 @@ to `agents.json`; only `api_key_env` names are.
 ## Tests
 
 ```bash
-pytest              # 71 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
+pytest              # 84 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
                     # and a real OpenMinion Agent against a scripted local OpenAI-compatible server
 pytest -m live      # 2 tests against the real Binance API
 ```
@@ -173,6 +182,10 @@ a model judges campaigns.
 
 ## Status
 
+- ✅ **More exchanges (2026-12-01):** OKX and Bitget feeds beside Binance, offline tests from saved
+  responses. Real tools-only smoke run (`--dry-run --days 3`): **Binance 9, Bitget 3, OKX 0**
+  (OKX served its US site to this IP, flagged in the brief); Bybit blocked (403), skipped.
+  Log: [`runs/2026-12-01-exchanges-smoke.log`](runs/2026-12-01-exchanges-smoke.log).
 - ✅ **NEAR AI fallback (2026-12-01):** 71 offline tests pass (mocked 402 and 429 → NEAR used; NEAR also
   failing; verifier-only 402 → re-verify on NEAR; no NEAR key → tools-only path). Real run, `--days 3`:
   OpenRouter `google/gemma-4-31b-it:free` answered HTTP 429, the run retried on NEAR AI Cloud

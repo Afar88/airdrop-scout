@@ -17,6 +17,22 @@ def _cost(c: CampaignVerdict) -> str:
     return "free" if c.est_cost_usd == 0 else f"~${c.est_cost_usd:g}"
 
 
+EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget"}
+
+
+def _ex(c: CampaignVerdict) -> str:
+    """'[OKX] ' prefix for non-Binance items (Binance-only briefs look exactly as before)."""
+    ex = getattr(c, "exchange", "binance") or "binance"
+    return "" if ex == "binance" else f"[{EXCHANGE_LABEL.get(ex, ex)}] "
+
+
+def per_exchange(report: ScoutReport) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for c in report.campaigns:
+        out[c.exchange] = out.get(c.exchange, 0) + 1
+    return out
+
+
 _VBADGE = {"confirmed": "✅ confirmed", "downgraded": "⬇️ downgraded", "unverified": "⚠️ not verified"}
 
 
@@ -47,13 +63,17 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
         report.summary.strip(),
         "",
     ]
+    counts = per_exchange(report)
+    if set(counts) - {"binance"}:
+        lines += ["_Campaigns by exchange: " + ", ".join(
+            f"{EXCHANGE_LABEL.get(k, k)} {v}" for k, v in sorted(counts.items())) + "_", ""]
     picks = sorted(report.campaigns, key=lambda c: (ORDER[c.verdict], c.deadline_utc or "9999"))
     for c in picks:
         if c.verdict == "SKIP":
             continue
         wat = utc_to_wat(c.deadline_utc) or "not stated"
         lines += [
-            f"## {BADGE[c.verdict]} — [{c.title}]({c.url})",
+            f"## {BADGE[c.verdict]} — {_ex(c)}[{c.title}]({c.url})",
             f"- **Deadline:** {wat}",
             f"- **Cost:** {_cost(c)} · **Trading volume:** {'yes' if c.needs_trading_volume else 'no'} · **Nigeria:** {c.nigeria}",
             f"- **Reward:** {c.reward or 'not stated'}",
@@ -74,7 +94,7 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
             extra = ""
             if c.code in checked:
                 extra = " " + _verifier_line(checked[c.code]).removeprefix("- ")
-            lines.append(f"- [{c.title}]({c.url}) — {c.reason}{extra}")
+            lines.append(f"- {_ex(c)}[{c.title}]({c.url}) — {c.reason}{extra}")
         lines.append("")
     if not report.campaigns:
         lines += ["Nothing new today.", ""]

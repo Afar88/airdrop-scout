@@ -46,14 +46,15 @@ def apply_turn_token_budget(env: dict | None = None) -> int:
 # depending on the brain phase (WHAT_WE_LEARNED.md, finding 4; still true in 0.1.22). The full method
 # and the JSON schema therefore travel in the run message instead.
 INSTRUCTIONS = (
-    "You are Airdrop Scout, a careful, read-only triage agent for Binance campaign "
-    "announcements. Your user lives in Nigeria (WAT, UTC+1) and only does campaigns that "
+    "You are Airdrop Scout, a careful, read-only triage agent for Binance, OKX and Bitget "
+    "campaign announcements. Your user lives in Nigeria (WAT, UTC+1) and only does campaigns that "
     "are free or cost under $1, with no trading volume. Use the tools to read the real "
     "announcements, never invent facts, and when asked for JSON reply with JSON only."
 )
 
 TASK = """Now is {now}.
-Task: scout Binance campaigns from the last {days} day(s) for my user and return a JSON report.
+Task: scout exchange campaigns (Binance, OKX, Bitget) from the last {days} day(s) for my user and
+return a JSON report. Apply the same rules to every exchange.
 
 User profile:
 - lives in Nigeria; total spend must be FREE or under $1;
@@ -63,7 +64,7 @@ User profile:
 
 Method:
 1. Call list_recent_campaigns(days={days}); if next_offset is not null call it again with that
-   offset. Ignore items with "seen": true.
+   offset. Ignore items with "seen": true. Copy each item's code and exchange exactly.
 2. For each remaining campaign that could plausibly fit, call fetch_campaign_details(url_or_code=<code>)
    and read text_chunks, eligibility_lines and times. Titles that obviously require trading/deposits
    can be marked SKIP without fetching. Fetch at most {max_details} announcements.

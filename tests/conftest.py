@@ -34,6 +34,9 @@ def offline_tools(tmp_path, monkeypatch):
     from airdrop_scout.memory import SeenStore
 
     monkeypatch.setattr(tools, "OPENER", fake_opener)
+    # The original offline tests are Binance-only; tests/test_exchanges.py covers OKX and Bitget.
+    monkeypatch.setenv("SCOUT_EXCHANGES", "binance")
+    monkeypatch.setattr(tools, "HTML_OPENER", lambda url: (_ for _ in ()).throw(OSError("offline")))
     monkeypatch.setattr(tools, "SEEN", SeenStore(tmp_path / "seen.json"))
     real_scan = binance_feed.scan
     monkeypatch.setattr(binance_feed, "scan",
