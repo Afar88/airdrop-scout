@@ -307,6 +307,46 @@ still imports only from the `openminion` package root.
   verifier should check. Files: `runs/2026-12-01-openminion-0.1.22.log`,
   `-brief.md`, `-report.json`.
 
+## 13. A verifier with `openminion.subagent` (0.1.22, 2026-12-01)
+
+- **Which building block.** 0.1.22 has two delegation exports at the package
+  root. `Handoff(target=agent)` turns a peer agent into a `transfer_to_<name>`
+  tool that the *model* decides to call; its handler calls `target.run(message)`
+  with no session or timeout of its own. `subagent(parent, ...)` builds a child
+  `Agent` that the *app* runs, on the parent's runtime, with its own lineage
+  ids, tool allow-list, `output_type` and bounded timeout. We want every
+  DO_IT/MAYBE checked, not only the ones the model chooses to hand off, so the
+  verifier uses `subagent` and the app loops over the campaigns. Each child run
+  gets its own `session_id` (`<run>-verify-<code8>`) so it reads the
+  announcement fresh.
+- **What works.** The child only sees `fetch_campaign_details` (checked against
+  the mock: no other scout tool reaches the provider in verifier requests). Its
+  typed output validates like the parent's. Closing the child is a no-op; the
+  parent's `with Agent(...)` block still owns the runtime, so the children must
+  run inside it.
+- **Same rules as the parent.** The child's instructions go into the same
+  identity block, so they are kept under ~650 characters and the method and
+  schema travel in the run message (items 4 and 5). The tool it gets still
+  needs `min_scope="READ_ONLY"` (§12).
+- **The model never has the last word.** Python lets the verifier confirm or
+  downgrade, never upgrade (an attempted upgrade is ignored and noted), lowers a
+  "downgrade" that kept the same verdict by one step, and downgrades to SKIP
+  when `deadline_utc` has already passed. A failed child (`ProviderError`,
+  `TurnTimeoutError`, `AgentOutputValidationError`) leaves the campaign
+  "unverified" with its original verdict, and the brief is still written.
+- **Real run.** With `openai/gpt-4.1-mini` the scout finished and the verifier
+  child made its real OpenRouter call, which returned HTTP 402: the account had
+  no credits left after the day's runs. OpenMinion surfaced it as a typed
+  `ProviderError(code="PROVIDER_ERROR")` with the 402 text, and the scout marked
+  the campaign "not verified" as designed. Two retries on
+  `google/gemma-4-31b-it:free` were stopped by upstream 429s
+  (`ProviderError(code="RATE_LIMITED")`). So the error path is proven on a real
+  provider; a real confirm/downgrade verdict still needs a funded key or a
+  quieter free-model window. Log: `runs/2026-12-01-verifier.log`.
+- **Cost.** Each verification is one more short OpenMinion turn (fetch + answer
+  plus 0.1.22's internal freshness/closure calls), so `--max-verify` (default 5)
+  bounds it, and `--no-verify` turns it off.
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint

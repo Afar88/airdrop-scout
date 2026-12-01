@@ -1,0 +1,14 @@
+[
+  {
+    "code": "06c340f8882b42738a57dee5708be286",
+    "title": "Word of the Day: Test Your Knowledge on \u201cTrust in Binance AI\u201d to Unlock BNB Rewards!",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "unverified",
+    "reason": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openrouter request failed with HTTP 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add cr...). Please retry or",
+    "checks": [],
+    "error": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openrouter request failed with HTTP 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add cr...). Please retry or",
+    "session_id": "airdrop-scout-20261201-151912-verify-06c340f8",
+    "notes": []
+  }
+]

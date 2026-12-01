@@ -13,13 +13,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 class ScriptedLLM:
     def __init__(self, final_payload_fn, delay: float = 0.0, mode: str = "script",
-                 first_tool: tuple[str, dict] | None = None):
+                 first_tool: tuple[str, dict] | None = None, verify_mode: str = "confirm"):
         self.final_payload_fn = final_payload_fn
         self.delay = delay
         self.mode = mode  # script | bad_json | auth_error
         self.requests: list[dict] = []
         self.first_tool = first_tool
         self.internal_calls: list[str] = []
+        self.verify_mode = verify_mode  # confirm | downgrade | upgrade | bad_json
+        self.verify_calls: list[str] = []  # codes the verifier fetched
 
     def respond(self, body: dict) -> tuple[int, dict]:
         self.requests.append(body)
@@ -35,6 +37,9 @@ class ScriptedLLM:
             self.internal_calls.append(schema.get("title", "?"))
             return 200, _tool_call("submit_output", {"items": []} if "items" in schema.get("properties", {}) else {})
         tool_msgs = [m for m in msgs if m.get("role") == "tool"]
+        vcode = _verify_code(msgs)
+        if vcode:
+            return 200, self._verifier_step(vcode, tool_msgs)
         tool_names = {t.get("function", {}).get("name") for t in body.get("tools", []) or []}
         if not tool_msgs and self.first_tool and self.first_tool[0] in tool_names:
             return 200, _tool_call(*self.first_tool)
@@ -50,6 +55,30 @@ class ScriptedLLM:
         if self.mode == "bad_json":
             return 200, _text("Sure! Here are some campaigns, but no JSON.")
         return 200, _text(json.dumps(self.final_payload_fn(msgs)))
+
+
+    def _verifier_step(self, code: str, tool_msgs: list[dict]) -> dict:
+        """Scripted verifier subagent: fetch the announcement once, then answer."""
+        if not tool_msgs:
+            self.verify_calls.append(code)
+            return _tool_call("fetch_campaign_details", {"url_or_code": code})
+        if self.verify_mode == "bad_json":
+            return _text("I checked it, looks fine!")
+        final = {"confirm": "MAYBE", "downgrade": "SKIP", "upgrade": "DO_IT"}[self.verify_mode]
+        action = "downgrade" if self.verify_mode == "downgrade" else "confirm"
+        return _text(json.dumps({
+            "code": code, "action": action, "final_verdict": final,
+            "reason": f"scripted {self.verify_mode}",
+            "checks": [{"aspect": "trading_volume", "ok": self.verify_mode != "downgrade",
+                        "note": "scripted"}]}))
+
+
+def _verify_code(msgs: list[dict]) -> str:
+    for m in msgs:
+        c = m.get("content")
+        if m.get("role") == "user" and isinstance(c, str) and "VERIFY CAMPAIGN " in c:
+            return c.split("VERIFY CAMPAIGN ", 1)[1].split()[0].strip()
+    return ""
 
 
 def unwrap_tool_content(content) -> dict:

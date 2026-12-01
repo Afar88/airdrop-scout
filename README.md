@@ -21,12 +21,12 @@ No time to install? Watch the [2-minute demo](https://www.youtube.com/watch?v=a2
 git clone https://github.com/Afar88/airdrop-scout && cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m airdrop_scout --dry-run --days 3 --no-mark-seen   # no key: live Binance tools, no model
-pytest -q                                                   # 47 offline tests, incl. a real OpenMinion Agent vs a local mock server
+pytest -q                                                   # 59 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
 # Full agent run with a FREE key (https://openrouter.ai/keys) and a free model:
 SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... SCOUT_MODEL=google/gemma-4-31b-it:free python -m airdrop_scout --days 2 --no-mark-seen
 ```
 
-You should see a markdown brief printed and saved to `briefs/`: this week's Binance campaigns sorted into **DO IT / MAYBE / Skipped**, with cost, trading-volume and Nigeria checks and deadlines in WAT. No-key alternative: a local [Ollama](https://ollama.com) with `SCOUT_PROVIDER=ollama` (pulls nothing itself; run `ollama pull llama3.1` first).
+You should see a markdown brief printed and saved to `briefs/`: this week's Binance campaigns sorted into **DO IT / MAYBE / Skipped**, with cost, trading-volume and Nigeria checks and deadlines in WAT, and a **Verifier** line under each DO IT / MAYBE from a second OpenMinion agent that re-read the announcement. No-key alternative: a local [Ollama](https://ollama.com) with `SCOUT_PROVIDER=ollama` (pulls nothing itself; run `ollama pull llama3.1` first).
 
 ---
 
@@ -56,12 +56,14 @@ Output:
 | --- | --- |
 | `briefs/YYYY-MM-DD.md`, `briefs/LATEST.md` | The daily brief (DO IT / MAYBE first, then skipped) |
 | `briefs/YYYY-MM-DD.json` | The validated `ScoutReport` |
+| `briefs/YYYY-MM-DD-verify.json` | One record per verified campaign: original and final verdict, confirmed / downgraded / unverified, reason, per-aspect checks |
 | `briefs/failed-YYYY-MM-DD.txt` | Raw model reply when it failed schema validation |
 | `seen.json` | Campaign codes already briefed, so tomorrow only shows new ones |
 
 CLI flags: `--days N`, `--timeout S` (per-run deadline; default 900 s on Cortensor, 300 s otherwise),
 `--max-details N` (announcements the agent may open), `--session ID`, `--no-force-list`,
-`--no-mark-seen`, `--out DIR`, `--env-file PATH`, `--dry-run`.
+`--no-mark-seen`, `--out DIR`, `--env-file PATH`, `--dry-run`, `--no-verify`, `--max-verify N` (default 5),
+`--verify-timeout S` (per campaign; default 600 s on Cortensor, 120 s otherwise).
 
 `SCOUT_MAX_TOTAL_TOKENS` (default 300000) sets OpenMinion's per-turn LLM token budget; see below.
 
@@ -77,6 +79,7 @@ package root only; no `openminion.modules.*` imports in app code):
 | Model-callable Python tools | `@tool(min_scope="READ_ONLY", idempotent=True)` (needed on 0.1.22 so the default action policy doesn't ask for confirmation) on `list_recent_campaigns(days, offset)`, `fetch_campaign_details(url_or_code, max_chars)`, `check_seen(code)` (+ `mark_seen(code)`, which the app calls itself) | `airdrop_scout/tools.py` |
 | Agent with tools | `Agent(tools=[...], forced_tools=["list_recent_campaigns"], instructions=...)` | `airdrop_scout/agent.py` |
 | Typed output | `Agent(output_type=ScoutReport)` → `result.output` (Pydantic) | `airdrop_scout/models.py` |
+| Second agent (verifier) | `openminion.subagent(agent, instructions=..., tools=[fetch_campaign_details], output_type=Verification, timeout_seconds=...)`, run with its own `session_id` per campaign | `airdrop_scout/verifier.py` |
 | Explicit session | `Agent(session_id="airdrop-scout-<timestamp>")` or `--session` | `agent.py` |
 | Per-run deadline | `agent.run(..., timeout_seconds=...)` | `agent.py` |
 | Clean shutdown | `with Agent(...) as agent:` closes the runtime it created | `agent.py` |
@@ -93,8 +96,14 @@ What the agent does on each run:
 3. Gives each campaign a verdict (`DO_IT` / `MAYBE` / `SKIP`), with cost, trading volume,
    Nigeria status, steps, reward, `deadline_utc` and red flags, and returns JSON that
    OpenMinion checks against `ScoutReport`.
-4. The app converts `deadline_utc` to WAT in Python (so the model never does time arithmetic),
-   writes the brief, and marks the campaigns as seen.
+4. **Verifier pass.** For every DO_IT and MAYBE, a second agent made with `openminion.subagent(...)`
+   (same runtime, its own session, only `fetch_campaign_details` as a tool) re-reads the announcement
+   and returns a typed `Verification`: confirm or downgrade, with a reason and checks for cost,
+   trading volume, KYC, Nigeria and deadline. Python lets it only confirm or downgrade, never upgrade,
+   and downgrades to SKIP itself if the deadline has passed. If a verifier call fails, that campaign
+   is marked "not verified" and keeps its verdict; the brief is still written.
+5. The app converts `deadline_utc` to WAT in Python (so the model never does time arithmetic),
+   writes the brief (with the verified verdicts and a Verifier line), and marks the campaigns as seen.
 
 Provider presets (copied from what `openminion setup --provider <id> --no-chat` writes; checked again on 0.1.22,
 where the values are unchanged but setup now stores them per agent under `model_connections`
@@ -114,7 +123,7 @@ to `agents.json`; only `api_key_env` names are.
 ## Tests
 
 ```bash
-pytest              # 47 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
+pytest              # 59 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
                     # and a real OpenMinion Agent against a scripted local OpenAI-compatible server
 pytest -m live      # 2 tests against the real Binance API
 ```
@@ -123,7 +132,9 @@ pytest -m live      # 2 tests against the real Binance API
 against `tests/mock_openai.py`, a scripted `/v1/chat/completions` server. It checks the
 tool-call loop (list → fetch → final JSON), that our tool schemas reach the provider,
 typed output, and that `ProviderError`, `TurnTimeoutError` and `AgentOutputValidationError`
-each show up as the documented type. It is not a model, so it says nothing about how well
+each show up as the documented type. `tests/test_verifier.py` runs the real `openminion.subagent`
+verifier against the same server in four modes (confirm, downgrade, attempted upgrade, bad JSON)
+plus unit tests for the confirm-or-downgrade rules. It is not a model, so it says nothing about how well
 a model judges campaigns.
 
 ## Status
@@ -138,6 +149,12 @@ a model judges campaigns.
   collateral listings). 7 LLM calls, 9 tool calls, ~84k input tokens, 88 s, under $0.04.
   The first attempt, before the budget fix, stopped at 41 s on the token budget. Log, brief and
   report: [`runs/`](runs/).
+- ✅ **Verifier subagent (2026-12-01):** 59 offline tests pass. Real run with `gpt-4.1-mini`:
+  the scout finished (8 campaigns, 1 DO IT, 7 SKIP) and the verifier subagent ran on the DO IT;
+  its real OpenRouter call returned HTTP 402 because the account ran out of credits, so the brief
+  marked it "not verified" and still finished (exit 0). Two retries on the free
+  `google/gemma-4-31b-it:free` hit upstream 429s. A verified real-model verdict still needs a
+  funded key or a quieter free-model window. Log: [`runs/2026-12-01-verifier.log`](runs/2026-12-01-verifier.log).
 - ✅ **First real-model run (2026-10-24):** `google/gemma-4-31b-it:free` on OpenRouter.
   The forced tool call worked, the `ScoutReport` JSON validated on the first try, and the
   run took about 30 s using 2 free requests. That day both new campaigns were trading

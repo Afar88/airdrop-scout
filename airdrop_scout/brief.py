@@ -17,9 +17,25 @@ def _cost(c: CampaignVerdict) -> str:
     return "free" if c.est_cost_usd == 0 else f"~${c.est_cost_usd:g}"
 
 
+_VBADGE = {"confirmed": "✅ confirmed", "downgraded": "⬇️ downgraded", "unverified": "⚠️ not verified"}
+
+
+def _verifier_line(v) -> str:
+    label = BADGE.get(v.original_verdict, v.original_verdict).split(" ", 1)[-1]
+    head = _VBADGE.get(v.status, v.status)
+    if v.status == "downgraded":
+        head += f" from {label}"
+    text = v.reason or v.error
+    return f"- **Verifier:** {head}" + (f" — {text}" if text else "")
+
+
 def render(report: ScoutReport, *, provider: str = "", now: datetime | None = None,
-           errors: Iterable[str] = ()) -> str:
+           errors: Iterable[str] = (), verifications: Iterable = (),
+           verify_enabled: bool = False) -> str:
+    """`report` should already carry verified verdicts (verifier.apply_verifications);
+    `verifications` adds one "Verifier" line per checked campaign."""
     now = now or datetime.now(timezone.utc)
+    checked = {v.code: v for v in verifications}
     lines = [
         "# Airdrop Scout — daily brief",
         "",
@@ -45,14 +61,26 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
             lines += [f"  {i}. {s}" for i, s in enumerate(c.steps, 1)]
         if c.red_flags:
             lines.append("- **Red flags:** " + "; ".join(c.red_flags))
-        lines += [f"- _Why:_ {c.reason}", ""]
+        lines.append(f"- _Why:_ {c.reason}")
+        if c.code in checked:
+            lines.append(_verifier_line(checked[c.code]))
+        lines.append("")
     skipped = [c for c in picks if c.verdict == "SKIP"]
     if skipped:
         lines += ["## Skipped", ""]
-        lines += [f"- [{c.title}]({c.url}) — {c.reason}" for c in skipped]
+        for c in skipped:
+            extra = ""
+            if c.code in checked:
+                extra = " " + _verifier_line(checked[c.code]).removeprefix("- ")
+            lines.append(f"- [{c.title}]({c.url}) — {c.reason}{extra}")
         lines.append("")
     if not report.campaigns:
         lines += ["Nothing new today.", ""]
+    if verify_enabled:
+        n = len(checked)
+        down = sum(1 for v in checked.values() if v.status == "downgraded")
+        lines += [f"_Verifier: {n} DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; "
+                  f"{down} downgraded._", ""]
     for e in errors:
         lines.append(f"> ⚠️ {e}")
     lines += ["", "_Read-only scout. Not financial advice; always check the official announcement._", ""]

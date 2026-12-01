@@ -34,6 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--session", default=None, help="explicit OpenMinion session id")
     p.add_argument("--no-force-list", action="store_true", help="let the model decide whether to call list_recent_campaigns")
     p.add_argument("--no-mark-seen", action="store_true", help="do not remember covered campaigns")
+    p.add_argument("--no-verify", action="store_true", help="skip the verifier subagent pass")
+    p.add_argument("--max-verify", type=int, default=5, help="max DO_IT/MAYBE campaigns the verifier re-reads")
+    p.add_argument("--verify-timeout", type=float, default=None, help="per-campaign verifier deadline in seconds")
     p.add_argument("--out", default=str(PROJECT / "briefs"))
     p.add_argument("--env-file", default=str(PROJECT / ".env"))
     a = p.parse_args(argv)
@@ -74,7 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[scout] provider={choice.preset} model={choice.model} timeout={timeout:g}s", file=sys.stderr)
     res = run_scout(choice, config_dir=data_root, days=a.days, timeout_seconds=timeout,
                     session_id=a.session, max_details=a.max_details,
-                    force_list_tool=not a.no_force_list)
+                    force_list_tool=not a.no_force_list, verify=not a.no_verify,
+                    max_verify=a.max_verify,
+                    verify_timeout_seconds=a.verify_timeout or (600 if choice.preset == "cortensor-portal" else 120))
     if not res.ok:
         print(f"[scout] {res.error_kind} failure (session={res.session_id}): {res.error}", file=sys.stderr)
         if res.raw_text:
@@ -83,15 +88,23 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[scout] raw model reply saved to {raw}", file=sys.stderr)
         return {"provider": 2, "timeout": 3, "validation": 4, "budget": 6}.get(res.error_kind, 5)
 
-    md = render(res.report, provider=f"{choice.preset}:{choice.model}")
+    from .verifier import apply_verifications, records_json
+    report = apply_verifications(res.report, res.verifications)
+    md = render(report, provider=f"{choice.preset}:{choice.model}", verifications=res.verifications,
+                verify_enabled=not a.no_verify)
     (out / f"{stamp}.md").write_text(md)
     (out / "LATEST.md").write_text(md)
-    (out / f"{stamp}.json").write_text(res.report.model_dump_json(indent=2))
+    (out / f"{stamp}.json").write_text(report.model_dump_json(indent=2))
+    if not a.no_verify:
+        (out / f"{stamp}-verify.json").write_text(records_json(res.verifications) + "\n")
     if not a.no_mark_seen:
         for c in res.report.campaigns:
             tools.mark_seen(c.code)
     print(md)
     print(f"[scout] session={res.session_id} stats={json.dumps(res.stats)}", file=sys.stderr)
+    for r in res.verifications:
+        print(f"[verify] {r.code[:8]} {r.original_verdict} -> {r.final_verdict} ({r.status}) {r.reason}"
+              + (f" error={r.error}" if r.error and r.error != r.reason else ""), file=sys.stderr)
     return 0
 
 

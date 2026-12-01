@@ -18,6 +18,7 @@ from . import tools
 from .config import ProviderChoice, write_config
 from .models import ScoutReport, schema_hint
 from .timeutil import WAT
+from .verifier import verify_report
 
 # openminion 0.1.22 caps every turn at 100,000 LLM tokens (prompt + tool output,
 # summed over all calls, including its own internal classifier/closure calls).
@@ -88,6 +89,7 @@ class RunOutcome:
     session_id: str = ""
     stats: dict = field(default_factory=dict)
     metadata: dict = field(default_factory=dict)
+    verifications: list = field(default_factory=list)  # list[verifier.VerificationRecord]
 
 
 def build_message(days: int, max_details: int = 8, now: datetime | None = None) -> str:
@@ -98,7 +100,9 @@ def build_message(days: int, max_details: int = 8, now: datetime | None = None) 
 
 def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
               timeout_seconds: float = 600, session_id: str | None = None,
-              max_details: int = 8, force_list_tool: bool = True) -> RunOutcome:
+              max_details: int = 8, force_list_tool: bool = True,
+              verify: bool = True, max_verify: int = 5,
+              verify_timeout_seconds: float = 120) -> RunOutcome:
     """One bounded agent run with an explicit session, deadline and clean close."""
     config_path = write_config(choice, config_dir)
     apply_turn_token_budget()
@@ -116,6 +120,11 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
             session_id=session_id,
         ) as agent:
             result = agent.run(build_message(days, max_details), timeout_seconds=timeout_seconds)
+            records = []
+            if verify and result.output is not None:
+                # Second pass: one openminion.subagent per DO_IT / MAYBE, on this runtime.
+                records = verify_report(agent, result.output, session_prefix=session_id,
+                                        timeout_seconds=verify_timeout_seconds, max_verify=max_verify)
     except ProviderError as exc:
         return RunOutcome(False, error_kind="provider",
                           error=f"{exc.code}: {exc.message} details={json.dumps(exc.details, default=str)[:600]}",
@@ -134,4 +143,4 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
                           raw_text=exc.raw_text or "", session_id=session_id)
     return RunOutcome(True, report=result.output, raw_text=result.text,
                       session_id=result.session_id or session_id,
-                      stats=result.stats, metadata=result.metadata)
+                      stats=result.stats, metadata=result.metadata, verifications=records)

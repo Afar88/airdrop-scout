@@ -34,3 +34,22 @@ def schema_hint() -> str:
     OpenMinion 0.1.10 validates `output_type` *after* the reply; it does not
     send the schema to the model, so the prompt has to carry it."""
     return json.dumps(ScoutReport.model_json_schema(), separators=(",", ":"))
+
+
+class VerifierCheck(BaseModel):
+    aspect: Literal["cost", "trading_volume", "kyc", "nigeria", "deadline", "other"]
+    ok: bool = Field(description="true if this aspect fits the user's rules")
+    note: str = Field("", description="Short note quoting the announcement")
+
+
+class Verification(BaseModel):
+    """Typed output of the verifier subagent (one campaign)."""
+    code: str = Field(description="32-character Binance article code that was checked")
+    action: Literal["confirm", "downgrade"]
+    final_verdict: Literal["DO_IT", "MAYBE", "SKIP"]
+    reason: str = Field(description="One sentence: why confirmed or downgraded")
+    checks: list[VerifierCheck] = Field(default_factory=list)
+
+
+def verification_schema_hint() -> str:
+    return json.dumps(Verification.model_json_schema(), separators=(",", ":"))

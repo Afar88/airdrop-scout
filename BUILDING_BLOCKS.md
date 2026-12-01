@@ -25,6 +25,11 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
   binance_feed (reused radar.py)   brief.render (deadline UTC → WAT)
   timeutil.find_utc_times          briefs/YYYY-MM-DD.md, LATEST.md, .json
   memory.SeenStore ◄────────────── tools.mark_seen (app, after success)
+                                           ▲
+  for each DO_IT / MAYBE:                  │ verified verdicts + Verifier lines
+  openminion.subagent(agent, tools=[fetch_campaign_details],
+                      output_type=Verification)  → child.run(session_id=<run>-verify-<code>)
+  verifier.reconcile: confirm or downgrade only; deadline passed → SKIP (Python)
 ```
 
 | Block | File | OpenMinion feature | Notes |
@@ -35,6 +40,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Agent run | `airdrop_scout/agent.py` | `Agent`, `session_id`, `timeout_seconds`, `forced_tools`, context-manager close, `ProviderError` / `TurnTimeoutError` | Returns a `RunOutcome` instead of raising |
 | Turn budget | `airdrop_scout/agent.py` | `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS` env override (0.1.22 default 100k tokens per turn) | Set to 300k (or `SCOUT_MAX_TOTAL_TOKENS`) before the runtime is built; budget exhaustion is reported as its own failure (exit 6) |
 | Provider config | `airdrop_scout/config.py` | `config_path`, `agent_id`, provider blocks with `api_key_env`, `runtime.memory_enabled`, `runtime.log_level`, `OPENMINION_HOME` / `OPENMINION_DATA_ROOT` | Mirrors `openminion setup` presets; never writes secrets |
+| Verifier | `airdrop_scout/verifier.py` | `subagent(parent, instructions, tools, output_type, timeout_seconds)` (package root, 0.1.22), typed `Verification` output, per-campaign `session_id` | Child shares the parent runtime; only `fetch_campaign_details`; Python clamps the result to confirm/downgrade |
 | Memory | `airdrop_scout/memory.py` | none (OpenMinion memory off on purpose) | JSON seen-store, capped at 1000 codes |
 | Brief | `airdrop_scout/brief.py` | none | WAT conversion in Python, not by the model |
 | Dry run | `airdrop_scout/dryrun.py` | calls the decorated tools directly | Keyword heuristics; no model |
@@ -49,7 +55,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Turn budget | no token cap we hit | 100,000 LLM tokens per turn, summed over all calls; going over ends the turn with a plain-text reply, not an exception | env `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS=300000`, plus a `budget` failure kind |
 | Internal LLM calls | memory extraction (we turned it off) | extra structured calls per turn: freshness classifier, finalization status, closure judgment (3 of the 7 calls in our mock run) | none; counted in `stats.llm_calls` and the budget |
 | Prompt layout | run message was the first user message | a `CURRENT TASK: ...` user message comes first | test now finds the run message among user messages |
-| Public root API | `Agent`, `tool`, errors, `APIRuntime`, `OpenMinionConfig` | adds `Handoff` and `subagent` exports | none yet |
+| Public root API | `Agent`, `tool`, errors, `APIRuntime`, `OpenMinionConfig` | adds `Handoff` and `subagent` exports | `subagent` now powers the verifier |
 | `openminion setup` presets | top-level `providers` block | same values, stored per agent under `model_connections`; new `cortensor-router` preset | none; our generated config still loads |
 | Still the same | identity block truncation (#4), schema not sent for `output_type` (#5), `"<agent>: "` text prefix (#7) | re-checked with the mock server | none |
 
@@ -58,6 +64,6 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [ ] First real-model run on Cortensor Portal (`oss-20b`); record latency, request count and JSON compliance.
 - [ ] A/B the same day on OpenRouter `openai/gpt-4.1-mini` vs Cortensor `oss-20b` (`SCOUT_PROVIDER` switch only).
 - [ ] `run_stream(on_delta=...)` progress output for long Cortensor runs.
-- [ ] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (0.1.22 exports `Handoff` and `subagent` from the package root).
+- [x] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (`openminion.subagent`, 2026-12-01).
 - [ ] Daily schedule (cron / GitHub Actions) that commits `briefs/LATEST.md`.
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.
