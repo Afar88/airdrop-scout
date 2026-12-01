@@ -41,7 +41,7 @@ def test_schema_hint_is_compact_json():
 def test_render_brief_wat_and_sections():
     md = render(ScoutReport.model_validate(SAMPLE), provider="mock",
                 now=datetime(2026, 10, 23, 21, 0, tzinfo=timezone.utc))
-    assert "_Generated 2026-10-23 22:00 WAT · model: mock_" in md
+    assert "_Generated 2026-10-23 22:00 WAT · model: mock · country rule: global_" in md
     assert "**Deadline:** 2026-11-20 01:00 WAT" in md
     assert md.index("DO IT") < md.index("## Skipped")
     assert "Trade to win" in md.split("## Skipped")[1]

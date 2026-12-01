@@ -74,6 +74,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [x] Provider fallback OpenRouter → NEAR AI Cloud on 402/429/provider errors, recorded in the report (2026-12-01).
 - [x] OKX and Bitget feeds beside Binance, `exchange` field, seen keys `exchange:id` (2026-12-01).
 - [x] Daily brief summary to Telegram (2026-12-01).
+- [x] Country rule: `SCOUT_COUNTRY` / `--country` (default global); `region` field replaces `nigeria` (old briefs still load); a campaign is skipped for region only when it excludes the chosen country (2026-12-01).
 - [x] KuCoin feed (`api.kucoin.com/api/v3/announcements`, activities), seen key `kucoin:<annId>` (2026-12-01).
 - [ ] Bybit feed once a non-geo-blocked route exists (API answers 403 from US IPs).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

@@ -3,8 +3,9 @@
 ## For the judges
 
 **What it is:** Airdrop Scout is an **OpenMinion** agent that reads new exchange campaign
-announcements every day (Binance, OKX, Bitget and KuCoin) and tells one user in Nigeria which ones are
-worth doing: **free or under $1, no trading volume, open to Nigeria**. A second OpenMinion agent
+announcements every day (Binance, OKX, Bitget and KuCoin) and tells its user which ones are
+worth doing: **free or under $1, no trading volume**, and, if you set a country, **open to that
+country** (`SCOUT_COUNTRY`, default global; see [Country rule](#country-rule)). A second OpenMinion agent
 (a verifier subagent) re-reads every pick and can confirm or downgrade it. The result is a short
 daily brief with steps, reward, deadline in **WAT** and red flags. It runs every day on GitHub
 Actions and can post the brief to Telegram.
@@ -41,7 +42,7 @@ python -m airdrop_scout --days 3 --no-mark-seen
 
 Step 2 prints a brief and a line like
 `[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
-Step 3 ends with `98 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+Step 3 ends with `111 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
 
 **What to expect (real brief, 2026-12-01, trimmed):**
@@ -99,8 +100,8 @@ or under-$1 ones with no trading, and gives me the steps and the deadline in my 
 
 Useful options: `--days N` (look-back window), `--dry-run` (no model), `--no-verify`,
 `--max-verify N` (default 5), `--max-details N` (announcements the agent may open, default 8),
-`--timeout S`, `--verify-timeout S`, `--session ID`, `--out DIR`.
-Environment: `SCOUT_EXCHANGES` (default `binance,okx,bitget,kucoin`), `SCOUT_MODEL`, `NEAR_AI_MODEL`,
+`--timeout S`, `--verify-timeout S`, `--session ID`, `--out DIR`, `--country NAME`.
+Environment: `SCOUT_COUNTRY` (default empty = global), `SCOUT_EXCHANGES` (default `binance,okx,bitget,kucoin`), `SCOUT_MODEL`, `NEAR_AI_MODEL`,
 `SCOUT_FALLBACK=0` (turn the backup off), `SCOUT_MAX_TOTAL_TOKENS` (default 300000), `OKX_HOST`.
 
 Output files:
@@ -127,8 +128,27 @@ Add these repository secrets (Settings → Secrets and variables → Actions). A
 | `NEAR_AI_API_KEY` | Backup: if OpenRouter answers 402, 429 or another provider error, the run retries once on NEAR AI Cloud. With only this key, NEAR AI is the main provider. |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | After the commit, [`scripts/send_telegram.py`](scripts/send_telegram.py) posts a short summary: count per exchange, each DO IT (name, what to do, reward, deadline in WAT, link), skipped count, and the mode. A Telegram error never fails the job. |
 
+The country rule comes from the repository **variable** `SCOUT_COUNTRY` (not a secret); leave
+it unset for global, or set it to `Nigeria` to skip campaigns that exclude Nigeria.
+
 If the model run still fails, the job falls back to the tools-only brief, so every day has a
 brief. The workflow never creates or prints secrets.
+
+### Country rule
+
+By default the scout is **global**: it has no country rule, so a region limit is listed under
+red flags but never makes a campaign SKIP on its own. Set one country to filter on it:
+
+```bash
+export SCOUT_COUNTRY=Nigeria                    # or: python -m airdrop_scout --country Nigeria
+```
+
+With a country set, a campaign is SKIP **only** when it excludes that country (or a group that
+clearly contains it). The scout prompt, the verifier's `region` check, the tools-only heuristics
+(`eligibility_lines` also picks up lines naming the country) and the brief all follow the same
+setting; the brief header says `country rule: global` or `country rule: Nigeria`, and each pick
+shows `**Region:**` (global) or `**Nigeria:**`. The JSON field is `region`; older briefs with a
+`nigeria` field still load. Deadlines are still shown in WAT.
 
 ## How it works
 
@@ -197,7 +217,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#for-the-judges); 98 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#for-the-judges); 111 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (16 sections: bugs, rough edges, 0.1.10 → 0.1.22 changes), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; a real `ProviderError(AUTH_ERROR)` from the Portal shows the config reaches it. A full Portal run is waiting on Portal access. |
 
@@ -243,6 +263,7 @@ airdrop_scout/
   brief.py         markdown brief (UTC → WAT in Python)
   dryrun.py        no-model heuristics
   memory.py        seen.json store
+  region.py        country rule (SCOUT_COUNTRY, default global)
   timeutil.py      UTC / UTC+8 → WAT
 scripts/daily_run.sh       the daily job
 scripts/send_telegram.py   Telegram summary (stdlib only)
@@ -255,7 +276,7 @@ repro/  verify/            upstream bug repros and verification harnesses
 ## Tests
 
 ```bash
-pytest            # 98 offline tests, no key, no network
+pytest            # 111 offline tests, no key, no network
 pytest -m live     # 2 tests against the real Binance API
 ```
 

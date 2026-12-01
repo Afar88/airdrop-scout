@@ -7,11 +7,10 @@ from __future__ import annotations
 
 import re
 
-from . import tools
+from . import region, tools
 from .models import CampaignVerdict, ScoutReport
 
 _VOLUME = re.compile(r"trading volume|trade at least|futures|net deposit|deposit at least|cumulative .*volume", re.I)
-_NIGERIA_OUT = re.compile(r"nigeria", re.I)
 
 
 def heuristic_verdict(item: dict, detail: dict | None) -> CampaignVerdict:
@@ -19,14 +18,18 @@ def heuristic_verdict(item: dict, detail: dict | None) -> CampaignVerdict:
     text = "\n".join((detail or {}).get("text_chunks", []))
     elig = " ".join((detail or {}).get("eligibility_lines", []))
     needs_volume = hint == "PAID" or bool(_VOLUME.search(text))
-    if detail and detail.get("mentions_nigeria") and _NIGERIA_OUT.search(elig):
-        nigeria = "excluded"
+    # Global mode (no SCOUT_COUNTRY): region never decides a SKIP. With a country set, an
+    # eligibility line naming it counts as an exclusion (heuristic; the agent reads it properly).
+    c = region.country()
+    if c and detail and detail.get("mentions_country") and region.mentions(elig):
+        access = "excluded"
     else:
-        nigeria = "unclear"
+        access = "unclear"
     times = (detail or {}).get("times") or []
     deadline = max((t["utc"] for t in times), default="")
-    if needs_volume or nigeria == "excluded":
-        verdict, reason = "SKIP", "Needs trading/deposits or excludes Nigeria (heuristic)."
+    if needs_volume or access == "excluded":
+        verdict, reason = "SKIP", ("Needs trading/deposits (heuristic)." if not c else
+                                   f"Needs trading/deposits or excludes {c} (heuristic).")
     elif hint in ("FREE", "CHEAP"):
         verdict, reason = "MAYBE", f"Title looks {hint.lower()}; needs the agent to confirm (heuristic)."
     else:
@@ -34,7 +37,7 @@ def heuristic_verdict(item: dict, detail: dict | None) -> CampaignVerdict:
     return CampaignVerdict(
         code=item["code"], exchange=item.get("exchange", "binance"), title=item["title"], url=item["url"], verdict=verdict,
         est_cost_usd=0.0 if hint == "FREE" else None, needs_trading_volume=needs_volume,
-        nigeria=nigeria, steps=[], reward="", deadline_utc=deadline,
+        region=access, steps=[], reward="", deadline_utc=deadline,
         red_flags=["dry-run: not reviewed by a model"], reason=reason,
     )
 

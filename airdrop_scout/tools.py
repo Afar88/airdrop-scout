@@ -33,6 +33,7 @@ from pydantic import Field
 from openminion import tool
 
 from . import binance_feed, bitget_feed, feeds
+from . import region
 from .memory import SeenStore
 from .timeutil import find_utc_times
 
@@ -48,7 +49,7 @@ CHUNK = 1100         # < 1200-char string limit
 MAX_CHUNKS = 14      # < 16-item list limit
 
 _ELIGIBILITY_RE = re.compile(
-    r"nigeria|restricted|not eligible|ineligible|exclud|jurisdiction|region|country|countries"
+    r"restricted|not eligible|ineligible|exclud|jurisdiction|region|country|countries"
     r"|kyc|verified|verification|minimum|at least|trading volume|deposit|net purchase|hold",
     re.I,
 )
@@ -108,9 +109,12 @@ def eligibility_lines(text: str, limit: int = 16) -> list[str]:
     """Lines anywhere in the announcement that talk about regions, KYC,
     minimums, holding, deposits or trading volume (often buried in the T&Cs)."""
     out = []
+    c = region.country()
+    country = re.compile(r"\b" + re.escape(c) + r"\b", re.I) if c else None
     for line in (text or "").splitlines():
         line = line.strip()
-        if line and _ELIGIBILITY_RE.search(line) and line not in out:
+        if line and (_ELIGIBILITY_RE.search(line) or (country and country.search(line))) \
+                and line not in out:
             out.append(line[:400])
         if len(out) >= limit:
             break
@@ -125,7 +129,8 @@ def fetch_campaign_details(
     """Fetch one Binance, OKX, Bitget or KuCoin announcement. Returns exchange, title, url, text_chunks (the
     announcement as plain-text pieces, in order), every '(UTC)' timestamp found
     with its WAT (Africa/Lagos, UTC+1) equivalent, eligibility_lines (region/KYC/
-    minimum/holding/volume lines from anywhere in the text) and mentions_nigeria."""
+    minimum/holding/volume lines from anywhere in the text), country (the user's country from
+    SCOUT_COUNTRY, '' = global) and mentions_country (null in global mode)."""
     try:
         d = feeds.fetch_detail(url_or_code, opener=OPENER, html_opener=HTML_OPENER)
     except (ValueError, LookupError) as e:
@@ -140,7 +145,8 @@ def fetch_campaign_details(
         "full_length": len(text),
         "times": find_utc_times(text)[:16],
         "eligibility_lines": eligibility_lines(text, limit=16),
-        "mentions_nigeria": "nigeria" in text.lower(),
+        "country": region.country(),
+        "mentions_country": region.mentions(text),
     })
     return d
 

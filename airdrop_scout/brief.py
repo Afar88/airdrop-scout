@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Iterable
 
+from . import region
 from .models import CampaignVerdict, ScoutReport
 from .timeutil import WAT, utc_to_wat
 
@@ -18,6 +19,11 @@ def _cost(c: CampaignVerdict) -> str:
 
 
 EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget", "kucoin": "KuCoin"}
+
+
+def _region_label() -> str:
+    """'Nigeria' when SCOUT_COUNTRY=Nigeria, 'Region' in global mode."""
+    return region.country() or "Region"
 
 
 def _ex(c: CampaignVerdict) -> str:
@@ -58,7 +64,8 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
         "# Airdrop Scout — daily brief",
         "",
         f"_Generated {now.astimezone(WAT).strftime('%Y-%m-%d %H:%M WAT')}"
-        + (f" · model: {provider}" if provider else "") + "_",
+        + (f" · model: {provider}" if provider else "")
+        + f" · country rule: {region.label()}_",
         "",
         report.summary.strip(),
         "",
@@ -75,7 +82,7 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
         lines += [
             f"## {BADGE[c.verdict]} — {_ex(c)}[{c.title}]({c.url})",
             f"- **Deadline:** {wat}",
-            f"- **Cost:** {_cost(c)} · **Trading volume:** {'yes' if c.needs_trading_volume else 'no'} · **Nigeria:** {c.nigeria}",
+            f"- **Cost:** {_cost(c)} · **Trading volume:** {'yes' if c.needs_trading_volume else 'no'} · **{_region_label()}:** {c.region}",
             f"- **Reward:** {c.reward or 'not stated'}",
         ]
         if c.steps:

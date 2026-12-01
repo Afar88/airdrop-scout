@@ -37,10 +37,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-verify", action="store_true", help="skip the verifier subagent pass")
     p.add_argument("--max-verify", type=int, default=5, help="max DO_IT/MAYBE campaigns the verifier re-reads")
     p.add_argument("--verify-timeout", type=float, default=None, help="per-campaign verifier deadline in seconds")
+    p.add_argument("--country", default=None,
+                   help="only skip campaigns that exclude this country (sets SCOUT_COUNTRY; "
+                        "default: global, no country rule)")
     p.add_argument("--out", default=str(PROJECT / "briefs"))
     p.add_argument("--env-file", default=str(PROJECT / ".env"))
     a = p.parse_args(argv)
     load_dotenv(Path(a.env_file))
+    import os
+    from .region import ENV as COUNTRY_ENV, label as country_label
+    try:
+        if a.country is not None:
+            country_label({COUNTRY_ENV: a.country})        # validate before touching the env
+            os.environ[COUNTRY_ENV] = a.country
+        print(f"[scout] country rule: {country_label()}", file=sys.stderr)
+    except ValueError as e:
+        print(f"{e}", file=sys.stderr)
+        return 1
 
     from .config import choose_provider, fallback_choice, isolate_openminion_home
     data_root = isolate_openminion_home(PROJECT)  # must run before openminion builds a runtime

@@ -22,7 +22,7 @@ from typing import Any, Callable
 
 from openminion import AgentOutputValidationError, ProviderError, TurnTimeoutError, subagent
 
-from . import tools
+from . import region, tools
 from .models import CampaignVerdict, ScoutReport, Verification, verification_schema_hint
 from .timeutil import WAT
 
@@ -31,8 +31,9 @@ RANK = {"DO_IT": 0, "MAYBE": 1, "SKIP": 2}
 # Short on purpose: the identity block is cut at ~650 characters (WHAT_WE_LEARNED.md, item 4).
 VERIFIER_INSTRUCTIONS = (
     "You are the Airdrop Scout verifier. You re-read one exchange announcement with "
-    "fetch_campaign_details and check another agent's verdict for a user in Nigeria who only "
-    "does campaigns that are free or under $1 with no trading volume. You can confirm the "
+    "fetch_campaign_details and check another agent's verdict for a user who only does "
+    "campaigns that are free or under $1 with no trading volume (country rule: see the task). "
+    "You can confirm the "
     "verdict or downgrade it, never upgrade. Use only facts from the announcement. "
     "Reply with JSON only."
 )
@@ -47,10 +48,10 @@ Do this:
 2. Check each aspect and say ok true/false with a short note quoting the announcement:
    cost (total the user must spend is free or under $1), trading_volume (is trading, a deposit, a
    net purchase or staking REQUIRED for the main reward), kyc (is identity verification required),
-   nigeria (is Nigeria or a group containing it restricted), deadline (end time in UTC; already passed?).
+   region ({region_check}), deadline (end time in UTC; already passed?).
 3. Decide: action "confirm" keeps the verdict; action "downgrade" lowers it
    (DO_IT -> MAYBE when something important is unclear or only partly fits; -> SKIP when a hard rule fails:
-   cost >= $1, required trading/deposit, Nigeria excluded, or deadline passed). KYC alone is not a hard
+   cost >= $1, required trading/deposit{region_hard}, or deadline passed). KYC alone is not a hard
    rule (the user has a verified account) but note it. Never upgrade.
 4. final_verdict = the verdict after your decision; reason = one sentence.
 
@@ -78,11 +79,16 @@ class VerificationRecord:
 
 def build_verify_message(c: CampaignVerdict, now: datetime | None = None) -> str:
     now = now or datetime.now(timezone.utc)
+    country = region.country()
     return VERIFY_TASK.format(
         code=c.code,
         now=now.astimezone(WAT).strftime("%Y-%m-%d %H:%M WAT") + " (" + now.strftime("%Y-%m-%d %H:%M UTC") + ")",
         verdict=c.model_dump_json(),
         schema=verification_schema_hint(),
+        region_check=(f"is {country} or a group containing it restricted?" if country
+                      else "global mode: note any region limits; ok=true unless the campaign is "
+                           "closed to every region"),
+        region_hard=f", {country} excluded" if country else "",
     )
 
 

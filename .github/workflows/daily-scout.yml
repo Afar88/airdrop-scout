@@ -55,6 +55,9 @@ jobs:
           # variable SCOUT_MODEL (for example openai/gpt-4.1-mini) to change it.
           SCOUT_MODEL: ${{ vars.SCOUT_MODEL || 'google/gemma-4-31b-it:free' }}
           SCOUT_DAYS: ${{ github.event.inputs.days || vars.SCOUT_DAYS || '2' }}
+          # Country rule: empty = global (no country restriction); set the repo variable
+          # SCOUT_COUNTRY (for example Nigeria) to skip campaigns that exclude that country.
+          SCOUT_COUNTRY: ${{ vars.SCOUT_COUNTRY || '' }}
           SCOUT_LOG_LEVEL: WARNING
         run: bash scripts/daily_run.sh
 

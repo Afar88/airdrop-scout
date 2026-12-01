@@ -15,7 +15,7 @@ from openminion import (
     TurnTimeoutError,
 )
 
-from . import tools
+from . import region, tools
 from typing import Callable
 
 from .config import ProviderChoice, write_config
@@ -47,8 +47,9 @@ def apply_turn_token_budget(env: dict | None = None) -> int:
 # and the JSON schema therefore travel in the run message instead.
 INSTRUCTIONS = (
     "You are Airdrop Scout, a careful, read-only triage agent for Binance, OKX, Bitget and KuCoin "
-    "campaign announcements. Your user lives in Nigeria (WAT, UTC+1) and only does campaigns that "
-    "are free or cost under $1, with no trading volume. Use the tools to read the real "
+    "campaign announcements. Your user only does campaigns that are free or cost under $1, with "
+    "no trading volume; the task message says which country, if any, they must be open to. "
+    "Times are shown in WAT (UTC+1). Use the tools to read the real "
     "announcements, never invent facts, and when asked for JSON reply with JSON only."
 )
 
@@ -57,7 +58,8 @@ Task: scout exchange campaigns (Binance, OKX, Bitget, KuCoin) from the last {day
 return a JSON report. Apply the same rules to every exchange.
 
 User profile:
-- lives in Nigeria; total spend must be FREE or under $1;
+- {country_line};
+- total spend must be FREE or under $1;
 - will NOT trade for volume, use futures, deposit more than $1, stake, or buy tokens;
 - happy to post on Binance Square, do quizzes, check-ins, learn-and-earn, votes, red packets,
   or hold a tiny balance (< $1).
@@ -69,11 +71,10 @@ Method:
    and read text_chunks, eligibility_lines and times. Titles that obviously require trading/deposits
    can be marked SKIP without fetching. Fetch at most {max_details} announcements.
 3. Verdict per campaign:
-   DO_IT = free or < $1, no trading volume, Nigeria not excluded.
+   DO_IT = free or < $1, no trading volume, {country_ok}.
    MAYBE = probably fits but something important is unclear (region list not shown, cost unclear).
-   SKIP  = needs trading volume / deposits / > $1, or Nigeria is excluded.
-   nigeria = "excluded" only if Nigeria (or a group that clearly contains it) is listed as restricted;
-   "unclear" if restricted regions are mentioned but not named; "available" if explicitly open.
+   SKIP  = needs trading volume / deposits / > $1{country_skip}.
+   {region_rule}
 4. deadline_utc = campaign END exactly as written in UTC, format 'YYYY-MM-DD HH:MM'; '' if none.
    Do not convert to WAT; the app does that.
 5. red_flags: e.g. KYC required, tiny reward per user, lottery-only, referral spam, off-platform links,
@@ -116,8 +117,13 @@ def _status_of(exc: ProviderError) -> int | None:
 
 def build_message(days: int, max_details: int = 8, now: datetime | None = None) -> str:
     now = now or datetime.now(timezone.utc)
+    c = region.country()
     return TASK.format(now=now.astimezone(WAT).strftime("%Y-%m-%d %H:%M WAT"), days=days,
-                       max_details=max_details, schema=schema_hint())
+                       max_details=max_details, schema=schema_hint(),
+                       country_line=region.profile_line(),
+                       country_ok=f"{c} not excluded" if c else "open in any region (global mode)",
+                       country_skip=f", or {c} is excluded" if c else "",
+                       region_rule=region.region_rule())
 
 
 def _config_name(choice: ProviderChoice, primary: bool) -> str:

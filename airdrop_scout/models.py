@@ -4,20 +4,25 @@ from __future__ import annotations
 import json
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class CampaignVerdict(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     code: str = Field(description="Campaign code exactly as list_recent_campaigns gave it "
                                    "(Binance 32-character code, okx:<slug>, bitget:<id> or kucoin:<id>)")
     exchange: Literal["binance", "okx", "bitget", "kucoin"] = Field("binance", description="Exchange running the campaign")
     title: str
     url: str
     verdict: Literal["DO_IT", "MAYBE", "SKIP"] = Field(
-        description="DO_IT only if free or under $1, no trading volume, and Nigeria is not excluded")
+        description="DO_IT only if free or under $1, no trading volume, and the chosen country (if any) is not excluded")
     est_cost_usd: Optional[float] = Field(None, description="Minimum money the user must put in; 0 if free; null if unknown")
     needs_trading_volume: bool
-    nigeria: Literal["available", "excluded", "unclear"]
+    # Access for the chosen country (SCOUT_COUNTRY); "nigeria" is still accepted from older briefs.
+    region: Literal["available", "excluded", "unclear"] = Field(
+        validation_alias=AliasChoices("region", "nigeria"),
+        description="Open to the chosen country? Global mode: available or unclear only")
     steps: list[str] = Field(default_factory=list, description="Short imperative steps to participate")
     reward: str = Field("", description="Reward pool / per-user reward as stated")
     deadline_utc: str = Field("", description="Campaign end as 'YYYY-MM-DD HH:MM' UTC, or '' if not stated")
@@ -39,7 +44,7 @@ def schema_hint() -> str:
 
 
 class VerifierCheck(BaseModel):
-    aspect: Literal["cost", "trading_volume", "kyc", "nigeria", "deadline", "other"]
+    aspect: Literal["cost", "trading_volume", "kyc", "region", "nigeria", "deadline", "other"]
     ok: bool = Field(description="true if this aspect fits the user's rules")
     note: str = Field("", description="Short note quoting the announcement")
 

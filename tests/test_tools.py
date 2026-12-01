@@ -38,7 +38,7 @@ def test_fetch_campaign_details_offline(offline_tools):
     assert sum(len(c) for c in d["text_chunks"]) <= 800 and d["truncated"] is True
     assert {"utc": "2026-11-20 00:00", "wat": "2026-11-20 01:00 WAT"} in d["times"]
     assert any("0.01 RLUSD" in line for line in d["eligibility_lines"])
-    assert d["mentions_nigeria"] is False
+    assert d["country"] == "" and d["mentions_country"] is None   # global by default
 
 
 def test_fetch_output_fits_openminion_compaction_limits(offline_tools):
