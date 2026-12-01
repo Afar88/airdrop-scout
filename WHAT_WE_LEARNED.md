@@ -420,6 +420,29 @@ Not OpenMinion findings; they decide what the tools can see.
   into `times`; the text still reaches the model.
 - **Real smoke run** (tools only, `--days 3`): Binance 9, Bitget 3, OKX 0 (US site).
 
+## 17. KuCoin feed (2026-12-01)
+
+Not an OpenMinion finding; it widens what the tools can see.
+
+- **KuCoin: works, no key, from a US IP.** `https://api.kucoin.com/api/v3/announcements?annType=activities&lang=en_US&pageSize=20`
+  answers `code "200000"` with `data.items` (annId, annTitle, `annType` as a **list** such as
+  `["latest-announcements", "activities"]`, annDesc, annUrl, `cTime` in ms) plus `totalPage`.
+  Older pages via `currentPage=N`; `startTime`/`endTime` (ms) also filter. With no time filter it
+  returns about the last month: 10 activities on 2026-12-01.
+- **No id-to-URL rule.** Announcement URLs are title slugs (`/announcement/en-gaib-gaib-listing-...`),
+  not ids, so the feed remembers `annId → annUrl` from the scan, and an unknown `kucoin:<annId>`
+  re-reads the list to find its page. Pages are server-rendered; the body is the `<article>`.
+- **The article page shows the publish time in UTC+8** (`2026/11/27 16:50:00` for `cTime`
+  08:50 UTC), so `published_utc` comes from the API's `cTime`, not the page.
+- **Most "Giveaway" campaigns need trading.** KuCoin's listing campaigns (GAIB, KNTQ, VERITY)
+  are titled "Giveaway" but each pool needs spot trading volume (for example $250 of GAIB); the
+  tools-only heuristics already mark them SKIP from the body text.
+- **Times.** KuCoin writes "From 12:00 on November 27, 2026, to 12:00 on December 7, 2026 (UTC)";
+  like OKX's long form, it is not parsed into `times`, but the text reaches the model.
+- **Real smoke run** (tools only, `SCOUT_EXCHANGES=kucoin`): `--days 3` listed 1 (a Pix payments
+  notice), `--days 7` listed 4 (the Pix notice and 3 listing campaigns, all SKIP). Log:
+  [`runs/2026-12-01-kucoin-smoke.log`](runs/2026-12-01-kucoin-smoke.log).
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint

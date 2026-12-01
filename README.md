@@ -3,7 +3,7 @@
 ## For the judges
 
 **What it is:** Airdrop Scout is an **OpenMinion** agent that reads new exchange campaign
-announcements every day (Binance, OKX and Bitget) and tells one user in Nigeria which ones are
+announcements every day (Binance, OKX, Bitget and KuCoin) and tells one user in Nigeria which ones are
 worth doing: **free or under $1, no trading volume, open to Nigeria**. A second OpenMinion agent
 (a verifier subagent) re-reads every pick and can confirm or downgrade it. The result is a short
 daily brief with steps, reward, deadline in **WAT** and red flags. It runs every day on GitHub
@@ -40,8 +40,8 @@ python -m airdrop_scout --days 3 --no-mark-seen
 ```
 
 Step 2 prints a brief and a line like
-`[dry-run] listed=12 per_exchange={"binance": 9, "okx": 0, "bitget": 3}`.
-Step 3 ends with `92 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+`[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
+Step 3 ends with `98 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
 
 **What to expect (real brief, 2026-12-01, trimmed):**
@@ -100,7 +100,7 @@ or under-$1 ones with no trading, and gives me the steps and the deadline in my 
 Useful options: `--days N` (look-back window), `--dry-run` (no model), `--no-verify`,
 `--max-verify N` (default 5), `--max-details N` (announcements the agent may open, default 8),
 `--timeout S`, `--verify-timeout S`, `--session ID`, `--out DIR`.
-Environment: `SCOUT_EXCHANGES` (default `binance,okx,bitget`), `SCOUT_MODEL`, `NEAR_AI_MODEL`,
+Environment: `SCOUT_EXCHANGES` (default `binance,okx,bitget,kucoin`), `SCOUT_MODEL`, `NEAR_AI_MODEL`,
 `SCOUT_FALLBACK=0` (turn the backup off), `SCOUT_MAX_TOTAL_TOKENS` (default 300000), `OKX_HOST`.
 
 Output files:
@@ -134,7 +134,7 @@ brief. The workflow never creates or prints secrets.
 
 ```
  exchange feeds (public, no keys)          OpenMinion 0.1.22
- Binance · OKX · Bitget                    ┌──────────────────────────────────────┐
+ Binance · OKX · Bitget · KuCoin           ┌──────────────────────────────────────┐
         │                                  │ Agent "scout"                         │
         ▼                                  │  tools: list_recent_campaigns,        │
  @tool list_recent_campaigns ◄─────────────│         fetch_campaign_details,       │
@@ -163,8 +163,11 @@ brief. The workflow never creates or prints secrets.
    and returns a typed `Verification`. Python only lets it confirm or downgrade, and downgrades to
    SKIP itself when the deadline has passed.
 3. **Exchanges.** Binance (CMS article API), Bitget (`api.bitget.com` announcements API + its
-   article pages) and OKX (`/api/v5/support/announcements` + its help pages). Codes are the
-   Binance 32-hex code, `okx:<slug>` or `bitget:<id>`; they are also the `seen.json` keys.
+   article pages), OKX (`/api/v5/support/announcements` + its help pages) and KuCoin
+   (`api.kucoin.com/api/v3/announcements?annType=activities` + its announcement pages). All are
+   public, no-key endpoints; a feed that errors is skipped with a warning, the rest still run.
+   Codes are the Binance 32-hex code, `okx:<slug>`, `bitget:<id>` or `kucoin:<annId>`; they are
+   also the `seen.json` keys.
    **Bybit is not included:** its API answers HTTP 403 (geo-blocked by CloudFront) to the
    sandbox and to US-hosted GitHub runners. **OKX** serves its US site to US IPs, which has no
    global "Latest events", so it often finds 0; the brief shows a warning. Details:
@@ -194,7 +197,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#for-the-judges); 92 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#for-the-judges); 98 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (16 sections: bugs, rough edges, 0.1.10 → 0.1.22 changes), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; a real `ProviderError(AUTH_ERROR)` from the Portal shows the config reaches it. A full Portal run is waiting on Portal access. |
 
@@ -234,7 +237,7 @@ airdrop_scout/
   verifier.py      verifier subagent, confirm-or-downgrade rules
   tools.py         the @tool functions the model calls
   feeds.py         exchange router (SCOUT_EXCHANGES)
-  binance_feed.py  okx_feed.py  bitget_feed.py  html_text.py
+  binance_feed.py  okx_feed.py  bitget_feed.py  kucoin_feed.py  html_text.py
   models.py        ScoutReport, CampaignVerdict, Verification (Pydantic)
   config.py        provider presets → project-local agents.json
   brief.py         markdown brief (UTC → WAT in Python)
@@ -252,7 +255,7 @@ repro/  verify/            upstream bug repros and verification harnesses
 ## Tests
 
 ```bash
-pytest            # 92 offline tests, no key, no network
+pytest            # 98 offline tests, no key, no network
 pytest -m live     # 2 tests against the real Binance API
 ```
 
@@ -260,7 +263,7 @@ The offline suite runs the real `openminion.Agent` and `openminion.subagent` (no
 OpenMinion) against [`tests/mock_openai.py`](tests/mock_openai.py), a scripted
 `/v1/chat/completions` server. It covers the tool loop, typed output, each error type, the
 verifier (confirm, downgrade, attempted upgrade, bad JSON), the NEAR fallback (mocked 402 and
-429, NEAR also failing, verifier-only 402, no NEAR key), the OKX and Bitget feeds from saved
+429, NEAR also failing, verifier-only 402, no NEAR key), the OKX, Bitget and KuCoin feeds from saved
 responses, the daily script paths and the Telegram summary (with a mocked `urlopen`). The mock
 server is not a model, so it says nothing about how well a model judges campaigns; the real runs
 in [`runs/`](runs/) do.

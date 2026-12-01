@@ -46,14 +46,14 @@ def apply_turn_token_budget(env: dict | None = None) -> int:
 # depending on the brain phase (WHAT_WE_LEARNED.md, finding 4; still true in 0.1.22). The full method
 # and the JSON schema therefore travel in the run message instead.
 INSTRUCTIONS = (
-    "You are Airdrop Scout, a careful, read-only triage agent for Binance, OKX and Bitget "
+    "You are Airdrop Scout, a careful, read-only triage agent for Binance, OKX, Bitget and KuCoin "
     "campaign announcements. Your user lives in Nigeria (WAT, UTC+1) and only does campaigns that "
     "are free or cost under $1, with no trading volume. Use the tools to read the real "
     "announcements, never invent facts, and when asked for JSON reply with JSON only."
 )
 
 TASK = """Now is {now}.
-Task: scout exchange campaigns (Binance, OKX, Bitget) from the last {days} day(s) for my user and
+Task: scout exchange campaigns (Binance, OKX, Bitget, KuCoin) from the last {days} day(s) for my user and
 return a JSON report. Apply the same rules to every exchange.
 
 User profile:

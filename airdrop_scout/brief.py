@@ -17,7 +17,7 @@ def _cost(c: CampaignVerdict) -> str:
     return "free" if c.est_cost_usd == 0 else f"~${c.est_cost_usd:g}"
 
 
-EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget"}
+EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget", "kucoin": "KuCoin"}
 
 
 def _ex(c: CampaignVerdict) -> str:

@@ -1,0 +1,38 @@
+# Tue 2026-12-01 4:48 PM WAT tools-only smoke run, SCOUT_EXCHANGES=kucoin, --days 3
+[dry-run] listed=1 per_exchange={"kucoin": 1} fetched=1 wrote /tmp/smoke-kc/dry-run-2026-12-01.md
+# Airdrop Scout — daily brief
+
+_Generated 2026-12-01 16:48 WAT · model: none (dry-run)_
+
+DRY RUN (no model): 1 campaign(s) in the last 3 day(s); 1 announcement(s) fetched. Verdicts below are keyword heuristics only.
+
+_Campaigns by exchange: KuCoin 1_
+
+## Skipped
+
+- [KuCoin] [Buy USDT with Pix Now Available! Enjoy Zero Fees!](https://www.kucoin.com/announcement/en-Buy-USDT-with-Pix-Now-Available-Enjoy-Zero-Fees?lang=en_US) — No free/cheap signal in title (heuristic).
+
+
+_Read-only scout. Not financial advice; always check the official announcement._
+
+
+# same, --days 7
+[dry-run] listed=4 per_exchange={"kucoin": 4} fetched=4 wrote /tmp/smoke-kc/dry-run-2026-12-01.md
+# Airdrop Scout — daily brief
+
+_Generated 2026-12-01 16:48 WAT · model: none (dry-run)_
+
+DRY RUN (no model): 4 campaign(s) in the last 7 day(s); 4 announcement(s) fetched. Verdicts below are keyword heuristics only.
+
+_Campaigns by exchange: KuCoin 4_
+
+## Skipped
+
+- [KuCoin] [Buy USDT with Pix Now Available! Enjoy Zero Fees!](https://www.kucoin.com/announcement/en-Buy-USDT-with-Pix-Now-Available-Enjoy-Zero-Fees?lang=en_US) — No free/cheap signal in title (heuristic).
+- [KuCoin] [GAIB (GAIB) Listing Campaign — 2,600,000 GAIB Giveaway](https://www.kucoin.com/announcement/en-gaib-gaib-listing-campaign-2600000-gaib-giveaway?lang=en_US) — Needs trading/deposits or excludes Nigeria (heuristic).
+- [KuCoin] [Kinetiq (KNTQ) Listing Campaign — 328,400 KNTQ Giveaway](https://www.kucoin.com/announcement/en-kinetiq-kntq-listing-campaign-328400-kntq-giveaway?lang=en_US) — Needs trading/deposits or excludes Nigeria (heuristic).
+- [KuCoin] [VerityAI (VERITY) Listing Campaign — 92,000 VERITY Giveaway](https://www.kucoin.com/announcement/en-verityai-verity-listing-campaign-92000-verity-giveaway?lang=en_US) — Needs trading/deposits or excludes Nigeria (heuristic).
+
+
+_Read-only scout. Not financial advice; always check the official announcement._
+

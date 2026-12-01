@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT))
 
 LIMIT = 4000
 API = "https://api.telegram.org/bot{token}/sendMessage"
-EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget"}
+EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget", "kucoin": "KuCoin"}
 WAT = timezone(timedelta(hours=1))  # Africa/Lagos, no DST
 
 

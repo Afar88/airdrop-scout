@@ -8,12 +8,13 @@ Codes are unique across exchanges and are also the seen.json keys:
   binance  the bare 32-hex article code (unchanged, so old seen.json files still match)
   okx      "okx:<help-article-slug>"
   bitget   "bitget:<annId>"
+  kucoin   "kucoin:<annId>"
 
 Bybit is not here: its public API (api.bybit.com/v5/announcements/index) and
 every mirror domain tried answer 403 "CloudFront ... block access from your
 country" to this sandbox and to US-hosted runners (WHAT_WE_LEARNED.md).
 
-SCOUT_EXCHANGES (default "binance,okx,bitget") picks which feeds run.
+SCOUT_EXCHANGES (default "binance,okx,bitget,kucoin") picks which feeds run.
 """
 from __future__ import annotations
 
@@ -21,10 +22,10 @@ import os
 import re
 from typing import Any, Callable
 
-from . import binance_feed, bitget_feed, okx_feed
+from . import binance_feed, bitget_feed, kucoin_feed, okx_feed
 
-FEEDS = {"binance": binance_feed, "okx": okx_feed, "bitget": bitget_feed}
-DEFAULT = "binance,okx,bitget"
+FEEDS = {"binance": binance_feed, "okx": okx_feed, "bitget": bitget_feed, "kucoin": kucoin_feed}
+DEFAULT = "binance,okx,bitget,kucoin"
 
 
 def enabled(env: dict | None = None) -> list[str]:
@@ -42,6 +43,8 @@ def exchange_of(url_or_code: str) -> str:
         return "okx"
     if v.startswith("bitget:") or "bitget." in v:
         return "bitget"
+    if v.startswith("kucoin:") or "kucoin." in v:
+        return "kucoin"
     return "binance"
 
 
@@ -67,4 +70,6 @@ def fetch_detail(url_or_code: str, *, opener: Callable[[str], Any],
     name = exchange_of(url_or_code)
     if name == "binance":
         return binance_feed.fetch_detail(url_or_code, opener=opener)
+    if name == "kucoin":
+        return kucoin_feed.fetch_detail(url_or_code, html_opener=html_opener, opener=opener)
     return FEEDS[name].fetch_detail(url_or_code, html_opener=html_opener)

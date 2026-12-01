@@ -100,7 +100,7 @@ def test_exchange_routing():
     assert feeds.exchange_of("okx:some-slug") == "okx"
     assert feeds.exchange_of("https://www.okx.com/help/x") == "okx"
     assert feeds.exchange_of("bitget:123456789") == "bitget"
-    assert feeds.enabled({}) == ["binance", "okx", "bitget"]
+    assert feeds.enabled({}) == ["binance", "okx", "bitget", "kucoin"]
     assert feeds.enabled({"SCOUT_EXCHANGES": "bitget, binance"}) == ["bitget", "binance"]
     with pytest.raises(ValueError):
         feeds.enabled({"SCOUT_EXCHANGES": "bybit"})

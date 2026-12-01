@@ -18,11 +18,11 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
    └───────┬───────────────────────────────┬─────────────────────┘
            │ @tool                         │ final JSON text
            ▼                               ▼
-  tools.list_recent_campaigns(exchange=all|binance|okx|bitget)  Agent._coerce_output → ScoutReport
+  tools.list_recent_campaigns(exchange=all|binance|okx|bitget|kucoin)  Agent._coerce_output → ScoutReport
   tools.fetch_campaign_details     (AgentOutputValidationError on failure)
   tools.check_seen                         │
            │                               ▼
-  feeds → binance_feed (radar.py) | okx_feed | bitget_feed     brief.render (deadline UTC → WAT)
+  feeds → binance_feed (radar.py) | okx_feed | bitget_feed | kucoin_feed  brief.render (deadline UTC → WAT)
   timeutil.find_utc_times          briefs/YYYY-MM-DD.md, LATEST.md, .json
   memory.SeenStore ◄────────────── tools.mark_seen (app, after success)
                                            ▲
@@ -74,5 +74,6 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [x] Provider fallback OpenRouter → NEAR AI Cloud on 402/429/provider errors, recorded in the report (2026-12-01).
 - [x] OKX and Bitget feeds beside Binance, `exchange` field, seen keys `exchange:id` (2026-12-01).
 - [x] Daily brief summary to Telegram (2026-12-01).
+- [x] KuCoin feed (`api.kucoin.com/api/v3/announcements`, activities), seen key `kucoin:<annId>` (2026-12-01).
 - [ ] Bybit feed once a non-geo-blocked route exists (API answers 403 from US IPs).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

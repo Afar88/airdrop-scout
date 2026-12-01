@@ -1,4 +1,4 @@
-"""Plain text from a server-rendered announcement page (OKX, Bitget).
+"""Plain text from a server-rendered announcement page (OKX, Bitget, KuCoin).
 
 Stdlib only (html.parser). `block_text(html, attr, value)` finds the first
 element carrying that attribute (or the first <article> when attr is None) and

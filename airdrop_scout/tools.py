@@ -37,8 +37,8 @@ from .memory import SeenStore
 from .timeutil import find_utc_times
 
 # Module-level seams so tests can swap the network opener and the seen-store.
-OPENER = binance_feed._get_json        # JSON APIs (Binance, OKX, Bitget lists; Binance detail)
-HTML_OPENER = bitget_feed.get_html     # server-rendered OKX / Bitget article pages
+OPENER = binance_feed._get_json        # JSON APIs (Binance, OKX, Bitget, KuCoin lists; Binance detail)
+HTML_OPENER = bitget_feed.get_html     # server-rendered OKX / Bitget / KuCoin article pages
 SEEN = SeenStore()
 
 MAX_DAYS = 14
@@ -78,10 +78,10 @@ def chunk_text(text: str, size: int = CHUNK, max_chunks: int = MAX_CHUNKS) -> li
 def list_recent_campaigns(
     days: Annotated[int, Field(description="Look-back window in days (1-14).")] = 2,
     offset: Annotated[int, Field(description="Paging offset; use next_offset from the previous call.")] = 0,
-    exchange: Annotated[str, Field(description="'all' (default) or one of binance, okx, bitget.")] = "all",
+    exchange: Annotated[str, Field(description="'all' (default) or one of binance, okx, bitget, kucoin.")] = "all",
 ) -> dict:
     """List campaign announcements from Binance (Latest Activities, Airdrop, New Listings),
-    OKX and Bitget released in the last `days` days, newest first, 15 per page. Each item
+    OKX, Bitget and KuCoin released in the last `days` days, newest first, 15 per page. Each item
     has exchange, code (pass it to fetch_campaign_details), title, url, catalog,
     released_utc, keyword_hint (FREE/CHEAP/PAID/OTHER, a title-keyword guess only) and
     seen (true if an earlier daily brief covered it). per_exchange counts items by
@@ -119,10 +119,10 @@ def eligibility_lines(text: str, limit: int = 16) -> list[str]:
 
 @tool(min_scope="READ_ONLY", idempotent=True)
 def fetch_campaign_details(
-    url_or_code: Annotated[str, Field(description="The campaign code from list_recent_campaigns (Binance 32-character code, okx:<slug>, bitget:<id>) or the announcement URL.")],
+    url_or_code: Annotated[str, Field(description="The campaign code from list_recent_campaigns (Binance 32-character code, okx:<slug>, bitget:<id>, kucoin:<id>) or the announcement URL.")],
     max_chars: Annotated[int, Field(description="Max characters of announcement text to return (500-15000).")] = DEFAULT_MAX_CHARS,
 ) -> dict:
-    """Fetch one Binance, OKX or Bitget announcement. Returns exchange, title, url, text_chunks (the
+    """Fetch one Binance, OKX, Bitget or KuCoin announcement. Returns exchange, title, url, text_chunks (the
     announcement as plain-text pieces, in order), every '(UTC)' timestamp found
     with its WAT (Africa/Lagos, UTC+1) equivalent, eligibility_lines (region/KYC/
     minimum/holding/volume lines from anywhere in the text) and mentions_nigeria."""
