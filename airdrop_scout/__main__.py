@@ -59,6 +59,10 @@ def main(argv: list[str] | None = None) -> int:
         md = render(report, provider="none (dry-run)", errors=errors)
         path = out / f"dry-run-{stamp}.md"
         path.write_text(md)
+        payload = report.model_dump()
+        payload["provider"] = "none (dry-run)"
+        payload["per_exchange"] = info.get("per_exchange", {})
+        (out / f"dry-run-{stamp}.json").write_text(json.dumps(payload, indent=2) + "\n")
         print(md)
         print(f"[dry-run] listed={info['listed']} per_exchange={json.dumps(info.get('per_exchange', {}))} "
               f"fetched={info['fetched']} wrote {path}", file=sys.stderr)

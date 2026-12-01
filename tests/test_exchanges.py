@@ -185,3 +185,14 @@ def test_block_text_handles_nested_and_tables():
     page = ('<html><nav>menu</nav><article><h1>T</h1><script>x()</script><p>a&amp;b</p>'
             '<table><tr><td>k</td><td>v</td></tr></table><br>end</article><p>after</p></html>')
     assert block_text(page, tag="article") == "T\na&b\nk | v |\nend"
+
+
+def test_cli_dry_run_writes_json_for_telegram(all_exchanges, tmp_path, monkeypatch):
+    import json as _j
+    from airdrop_scout.__main__ import main
+    monkeypatch.setenv("OPENMINION_HOME", str(tmp_path))
+    monkeypatch.setenv("OPENMINION_DATA_ROOT", str(tmp_path / ".openminion"))
+    assert main(["--dry-run", "--days", "2", "--no-mark-seen", "--out", str(tmp_path),
+                 "--env-file", str(tmp_path / "none")]) == 0
+    data = _j.loads(next(tmp_path.glob("dry-run-*.json")).read_text())
+    assert data["provider"] == "none (dry-run)" and set(data["per_exchange"]) == {"binance", "okx", "bitget"}

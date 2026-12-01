@@ -20,7 +20,14 @@ def test_workflow_schedule_dispatch_and_secret():
     # optional NEAR AI Cloud fallback key: passed through, never required
     assert run["env"]["NEAR_AI_API_KEY"] == "${{ secrets.NEAR_AI_API_KEY }}"
     assert "scripts/daily_run.sh" in run["run"]
-    commit = wf["jobs"]["scout"]["steps"][-1]["run"]
+    steps = wf["jobs"]["scout"]["steps"]
+    names = [st.get("name") for st in steps]
+    commit = next(st for st in steps if st.get("name") == "Commit brief and seen.json")["run"]
+    tg = steps[-1]
+    assert names.index("Send brief to Telegram") > names.index("Commit brief and seen.json")
+    assert tg["env"]["TELEGRAM_BOT_TOKEN"] == "${{ secrets.TELEGRAM_BOT_TOKEN }}"
+    assert tg["env"]["TELEGRAM_CHAT_ID"] == "${{ secrets.TELEGRAM_CHAT_ID }}"
+    assert tg["continue-on-error"] is True and "send_telegram.py" in tg["run"]
     assert "git add briefs/" in commit and "git add -f seen.json" in commit
 
 

@@ -49,6 +49,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Dry run | `airdrop_scout/dryrun.py` | calls the decorated tools directly | Keyword heuristics; no model |
 | Offline provider | `tests/mock_openai.py` | real `Agent` against a scripted `/v1/chat/completions` | Proves wiring, tool loop and error types without a key |
 | Daily job | `.github/workflows/daily-scout.yml`, `scripts/daily_run.sh` | the same CLI (`SCOUT_PROVIDER=openrouter`) | No secret → `--dry-run` tools-only brief; optional `NEAR_AI_API_KEY` secret → in-run NEAR fallback (no shell retry then), or NEAR as primary if only that key exists; failed run → tools-only fallback; bot commit to `main` |
+| Telegram | `scripts/send_telegram.py` (workflow step after the commit) | none | stdlib `urllib`; reads `briefs/<date>.json` or `dry-run-<date>.json`; skipped without `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`; `continue-on-error` |
 | Repros | `repro/*.py` | none | Upstream bug reports (see WHAT_WE_LEARNED.md) |
 
 ## What changed from 0.1.10 to 0.1.22 (2026-12-01)
@@ -72,5 +73,6 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [x] Daily schedule: `.github/workflows/daily-scout.yml` (10:30 UTC) commits the dated brief and `seen.json` (2026-12-01).
 - [x] Provider fallback OpenRouter → NEAR AI Cloud on 402/429/provider errors, recorded in the report (2026-12-01).
 - [x] OKX and Bitget feeds beside Binance, `exchange` field, seen keys `exchange:id` (2026-12-01).
+- [x] Daily brief summary to Telegram (2026-12-01).
 - [ ] Bybit feed once a non-geo-blocked route exists (API answers 403 from US IPs).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

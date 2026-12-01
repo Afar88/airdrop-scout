@@ -21,7 +21,7 @@ No time to install? Watch the [2-minute demo](https://www.youtube.com/watch?v=a2
 git clone https://github.com/Afar88/airdrop-scout && cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m airdrop_scout --dry-run --days 3 --no-mark-seen   # no key: live Binance tools, no model
-pytest -q                                                   # 84 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
+pytest -q                                                   # 92 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
 # Full agent run with a FREE key (https://openrouter.ai/keys) and a free model:
 SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... SCOUT_MODEL=google/gemma-4-31b-it:free python -m airdrop_scout --days 2 --no-mark-seen
 # Optional backup: add NEAR_AI_API_KEY=... (https://cloud.near.ai) and a 402/429 from OpenRouter retries once on NEAR AI Cloud
@@ -97,6 +97,13 @@ Exit codes: `0` ok · `1` no key/config · `2` `ProviderError` · `3` `TurnTimeo
 To turn on the full run, add the secret under Settings → Secrets and variables → Actions →
 New repository secret, name `OPENROUTER_API_KEY`. The workflow never creates or prints it.
 
+Optional Telegram: add the repository secrets **`TELEGRAM_BOT_TOKEN`** (from @BotFather) and
+**`TELEGRAM_CHAT_ID`**. After the commit step, [`scripts/send_telegram.py`](scripts/send_telegram.py)
+(stdlib only) posts a short plain-text summary: campaigns found per exchange, each DO IT item (name,
+what to do, reward, deadline in WAT, link), MAYBE and skipped counts, and the mode (AI, AI via NEAR
+fallback, or tools-only). Long messages are split under 4000 characters. Unset → skipped silently;
+a Telegram error only logs a warning and never fails the job.
+
 Optional backup provider: add a second repository secret named **`NEAR_AI_API_KEY`** (a NEAR AI
 Cloud key from https://cloud.near.ai). When OpenRouter answers 402 (no credit), 429 (rate limit)
 or another provider error, the run retries scout + verifier once on NEAR AI Cloud
@@ -166,7 +173,7 @@ to `agents.json`; only `api_key_env` names are.
 ## Tests
 
 ```bash
-pytest              # 84 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
+pytest              # 92 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
                     # and a real OpenMinion Agent against a scripted local OpenAI-compatible server
 pytest -m live      # 2 tests against the real Binance API
 ```
