@@ -32,3 +32,31 @@
 [exit] 2
 
 # attempt 4 note: Portal answered HTTP 200 in 103.5 s (under the ~124 s gateway limit) but message.content was empty. finish_reason was not recorded by this build (the record kept only raw_text); it now records finish_reason, completion_tokens and content length. Likely cause, not confirmed: oss-20b spent the 1000 max_tokens on reasoning (gemma4 did the same at max_tokens 200 in the earlier probe).
+
+===== attempt 5 (lite DIRECT, oss-20b, excerpt 600 chars, max_tokens 3000, client timeout 118 s) =====
+# Tue 2026-12-01 5:47 PM WAT verifier=cortensor-portal:oss-20b mode=lite transport=direct SCOUT_LITE_EXCERPT_CHARS=600 SCOUT_LITE_MAX_TOKENS=3000 SCOUT_LITE_TIMEOUT=118
+[verify-saved] provider=cortensor-portal:oss-20b picks=1 max_verify=1 mode=lite transport=direct turn_timeout=300s
+[verify] 3a34aacba88641ca MAYBE -> MAYBE (unverified, lite, 97.2s) verifier reply did not validate: direct reply did not validate (finish_reason=stop, completion_tokens=778, content_chars=363); raw={"code":"3a34aacba88641caa0be195b556347ee","action":"downgrade","final_verdict":"SKIP","reason":"Referral trading/deposit required for points, violates no-trade rule","checks":[{"aspect":"cost|trading
+[verify-saved] 97s
+[exit] 2 wall 102s
+
+# attempt 5 note: first real answer from Portal. HTTP 200 in 97.2 s, finish_reason=stop, completion_tokens=778, content 363 chars.
+# The model decided action=downgrade, final_verdict=SKIP, reason "Referral trading/deposit required for points, violates no-trade rule".
+# It did not validate because the model copied the prompt placeholder "cost|trading_volume|..." into a check's aspect field.
+# Fixed after this run: the lite prompt now shows one aspect per check, and VerifierCheck maps a copied/unknown aspect to a valid one ("other" if none).
+# The full 363-char reply was not kept (the error kept the first part only), so it was not re-parsed with the fix.
+
+===== attempt 6 (lite SDK, gemma4, excerpt 600 chars, max_tokens 3000, client timeout 118 s; prompt fix above in place) =====
+# Tue 2026-12-01 5:52 PM WAT verifier=cortensor-portal:gemma4 mode=lite transport=sdk SCOUT_LITE_EXCERPT_CHARS=600 SCOUT_LITE_MAX_TOKENS=3000 SCOUT_LITE_TIMEOUT=118 (turn timeout 280 s)
+[verify-saved] provider=cortensor-portal:gemma4 picks=1 max_verify=1 mode=lite transport=sdk turn_timeout=280s
+[verify] 3a34aacba88641ca MAYBE -> MAYBE (unverified, lite, 127.4s) ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.
+[verify-saved] 128s
+[exit] 2 wall 139s
+# attempt 6 note: client timeout on a request through OpenMinion (finish_reason/tokens not available: no response came back).
+
+===== sanity call (one plain request, no system message, not a verifier run) =====
+# Tue 2026-12-01 16:55 UTC (5:55 PM WAT) sanity call: model=oss-20b max_tokens=20 prompt='Reply with the word OK' (no system message, plain HTTP) base=https://api.cortensor.app/v1
+[sanity] HTTP 200 in 30.7s finish_reason=length prompt_tokens=72 completion_tokens=20 content=''
+[sanity] other message keys: ['reasoning']
+# sanity note: Portal itself works: a tiny prompt got HTTP 200 in 30.7 s. The 20 tokens all went to the model's "reasoning" field, so content was empty (finish_reason=length).
+# Portal budget used for this final round: 2 verifier attempts + 1 sanity call.

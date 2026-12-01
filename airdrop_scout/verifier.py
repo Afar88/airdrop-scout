@@ -85,8 +85,8 @@ Announcement excerpt (trimmed by code):
 >>>
 
 Decide: "confirm" keeps {verdict}. "downgrade" lowers it: to SKIP if a hard rule fails (cost >= $1, required trading/deposit{region_hard}, deadline passed), else DO_IT -> MAYBE when something important is unclear.
-Answer with JSON only, no prose, no code fences, notes under 100 characters:
-{{"code":"{code}","action":"confirm|downgrade","final_verdict":"DO_IT|MAYBE|SKIP","reason":"one sentence","checks":[{{"aspect":"cost|trading_volume|kyc|region|deadline","ok":true,"note":"short quote"}}]}}"""
+Answer with JSON only, no prose, no code fences, notes under 100 characters. One check per aspect; each "aspect" is exactly one word from: cost, trading_volume, kyc, region, deadline (never several joined with |):
+{{"code":"{code}","action":"confirm|downgrade","final_verdict":"DO_IT|MAYBE|SKIP","reason":"one sentence","checks":[{{"aspect":"cost","ok":true,"note":"short quote"}},{{"aspect":"trading_volume","ok":false,"note":"short quote"}}]}}"""
 
 _LITE_LINE_RE = re.compile(
     r"reward|prize|pool|voucher|bonus|airdrop|claim|eligib|rule|term|requir|must|only|period|"

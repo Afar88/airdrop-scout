@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Literal, Optional
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class CampaignVerdict(BaseModel):
@@ -43,10 +44,29 @@ def schema_hint() -> str:
     return json.dumps(ScoutReport.model_json_schema(), separators=(",", ":"))
 
 
+_CHECK_ASPECTS = ("cost", "trading_volume", "kyc", "region", "nigeria", "deadline", "other")
+
+
 class VerifierCheck(BaseModel):
     aspect: Literal["cost", "trading_volume", "kyc", "region", "nigeria", "deadline", "other"]
     ok: bool = Field(description="true if this aspect fits the user's rules")
     note: str = Field("", description="Short note quoting the announcement")
+
+    @field_validator("aspect", mode="before")
+    @classmethod
+    def _tolerant_aspect(cls, v):
+        """Small models sometimes copy the prompt's "cost|trading_volume|..." placeholder into
+        aspect (seen on Cortensor Portal oss-20b, 2026-12-01). Keep the first valid name, else
+        "other", so one bad label doesn't throw away an otherwise valid verdict."""
+        if isinstance(v, str):
+            t = v.strip().lower()
+            if t in _CHECK_ASPECTS:
+                return t
+            for part in re.split(r"[|,/ ]+", t):
+                if part in _CHECK_ASPECTS:
+                    return part
+            return "other"
+        return v
 
 
 class Verification(BaseModel):

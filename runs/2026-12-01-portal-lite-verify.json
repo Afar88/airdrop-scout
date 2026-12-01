@@ -70,5 +70,52 @@
       "mode": "lite",
       "seconds": 103.5
     }
-  ]
+  ],
+  "attempt_5_oss-20b_lite_direct_600chars_3000tok": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "verifier reply did not validate: direct reply did not validate (finish_reason=stop, completion_tokens=778, content_chars=363); raw={\"code\":\"3a34aacba88641caa0be195b556347ee\",\"action\":\"downgrade\",\"final_verdict\":\"SKIP\",\"reason\":\"Referral trading/deposit required for points, violates no-trade rule\",\"checks\":[{\"aspect\":\"cost|trading",
+      "checks": [],
+      "error": "verifier reply did not validate: direct reply did not validate (finish_reason=stop, completion_tokens=778, content_chars=363); raw={\"code\":\"3a34aacba88641caa0be195b556347ee\",\"action\":\"downgrade\",\"final_verdict\":\"SKIP\",\"reason\":\"Referral trading/deposit required for points, violates no-trade rule\",\"checks\":[{\"aspect\":\"cost|trading",
+      "session_id": "verify-saved-20261201-164710-verify-3a34aacb",
+      "notes": [
+        "lite-direct: plain OpenAI-compatible request, not through OpenMinion",
+        "Portal replied: finish_reason=stop, completion_tokens=778, content 363 chars; model said downgrade -> SKIP but a check aspect was the copied placeholder \"cost|trading...\" so it did not validate (fixed after this run)"
+      ],
+      "provider": "cortensor-portal:oss-20b",
+      "mode": "lite",
+      "seconds": 97.2
+    }
+  ],
+  "attempt_6_gemma4_lite_sdk_600chars_3000tok": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+      "checks": [],
+      "error": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+      "session_id": "verify-saved-20261201-165254-verify-3a34aacb",
+      "notes": [],
+      "provider": "cortensor-portal:gemma4",
+      "mode": "lite",
+      "seconds": 127.4
+    }
+  ],
+  "sanity_call_oss-20b_direct_max_tokens_20": {
+    "prompt": "Reply with the word OK",
+    "http": 200,
+    "seconds": 30.7,
+    "finish_reason": "length",
+    "prompt_tokens": 72,
+    "completion_tokens": 20,
+    "content": "",
+    "note": "tokens went to the reasoning field; Portal reachable and answering"
+  }
 }

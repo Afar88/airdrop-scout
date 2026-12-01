@@ -517,7 +517,7 @@ then gets a short prompt and asks for one small JSON object. The verifier's own 
   tool name.
 
 **Real Portal runs** ([`runs/2026-12-01-portal-lite.log`](runs/2026-12-01-portal-lite.log), saved
-report with 1 MAYBE pick, `scripts/verify_saved.py`; 4 attempts to stay inside the free plan):
+report with 1 MAYBE pick, `scripts/verify_saved.py`; first 4 attempts, then a final round below):
 
 1. oss-20b, lite, SDK: client timeout at 110 s on the entry request.
 2. qwen, lite, SDK: client timeout at 110 s on the entry request.
@@ -529,16 +529,35 @@ report with 1 MAYBE pick, `scripts/verify_saved.py`; 4 attempts to stay inside t
    `max_tokens` 200 in §19. The client now records `finish_reason`, `completion_tokens` and the
    content length.
 
-**What it means:** Portal's latency depends on the size of the request. Only the smallest request
-got back inside the gateway's ~124 s limit, and the OpenMinion turn adds about 7.9 KB plus a second
-request on top of any prompt. So no tool-using or tool-less OpenMinion verifier turn finished on
-the hosted Portal on 2026-12-01, and the direct fallback came back empty. We didn't try gemma4 in
-lite mode, to stay inside the 4-attempt budget.
+**Final round (same day, 2 verifier attempts + 1 sanity call):**
 
-**Next to try:** the direct call with `max_tokens` about 3,000 and a 600-character excerpt, which
-gives the reasoning room and stays small. After that, gemma4 in lite mode. Upstream, a way to
-skip the freshness classifier and trim the runtime context for a typed, tool-less subagent would
-help every slow provider.
+5. oss-20b, lite, direct, 600-character excerpt, `max_tokens` 3,000, 118 s timeout:
+   **HTTP 200 in 97.2 s, `finish_reason=stop`, 778 completion tokens, 363 characters of content.
+   The first real verifier answer from Portal:** `downgrade`, MAYBE → SKIP, "Referral
+   trading/deposit required for points, violates no-trade rule". It still failed validation: the
+   model copied the prompt's placeholder `"aspect":"cost|trading_volume|kyc|region|deadline"`
+   literally into a check. We fixed that after the run: the lite prompt now shows one aspect per
+   check and says "exactly one word", and `VerifierCheck` keeps the first valid name from a
+   copied placeholder (or `other`), so one bad label can't throw away a valid verdict. The run
+   kept only the start of the reply, so it wasn't re-parsed with the fix, and it wasn't re-run.
+6. gemma4, lite, **SDK**, same limits, with the fix: client timeout (127 s turn), no response, so
+   no `finish_reason`.
+
+**Sanity call:** one plain request to oss-20b, no system message, "Reply with the word OK",
+`max_tokens` 20: **HTTP 200 in 30.7 s**, `finish_reason=length`, 72 prompt tokens, 20 completion
+tokens, `content` empty. The message had a separate `reasoning` field that took all 20 tokens.
+
+**What it means:** Portal works. Even a tiny prompt takes about 30 s, and latency grows with the
+request; the gateway cuts at about 124 s. oss-20b is a reasoning model, so a low `max_tokens` is
+spent before any `content` (attempt 4 and the sanity call). With room to reason (3,000) and a short
+excerpt (600 characters) it gave a sensible verdict in 97 s (attempt 5), which is close to the
+limit. Through OpenMinion, the same small prompt still gets about 7.9 KB of system context plus a
+freshness classifier request, and no SDK turn finished on the hosted Portal on 2026-12-01. Every
+failure left the pick `unverified` with its original verdict, and the brief still came out.
+
+**Next to try:** the direct call again with the fixed prompt (600 characters, `max_tokens`
+3,000). Upstream, a way to skip the freshness classifier and trim the runtime context for a typed,
+tool-less subagent would help every slow provider.
 
 ## Data-source quirks (not OpenMinion)
 

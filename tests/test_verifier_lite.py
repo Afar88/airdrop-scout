@@ -333,3 +333,21 @@ def test_excerpt_cap_setting(monkeypatch):
                     make_child=maker(out, calls), mode="lite", fetch=lambda code: DETAIL)
     excerpt = calls[0]["message"].split("<<<\n", 1)[1].split("\n>>>", 1)[0]
     assert 0 < len(excerpt) <= 300
+
+
+def test_check_aspect_copied_from_prompt_placeholder_is_tolerated():
+    # Portal oss-20b (2026-12-01) put the prompt's "cost|trading_volume|..." into aspect.
+    from airdrop_scout.models import Verification
+    v = Verification.model_validate({
+        "code": "x" * 32, "action": "downgrade", "final_verdict": "SKIP", "reason": "needs trading",
+        "checks": [{"aspect": "cost|trading_volume|kyc|region|deadline", "ok": False, "note": "deposit"},
+                   {"aspect": "Trading_Volume", "ok": False},
+                   {"aspect": "something else", "ok": True}]})
+    assert [c.aspect for c in v.checks] == ["cost", "trading_volume", "other"]
+    assert v.final_verdict == "SKIP"
+
+
+def test_lite_prompt_shows_one_aspect_per_check(monkeypatch):
+    monkeypatch.delenv("SCOUT_COUNTRY", raising=False)
+    msg = V.build_lite_message(camp(), V.trim_announcement(DETAIL), NOW)
+    assert '"aspect":"cost|' not in msg and '{"aspect":"cost","ok"' in msg
