@@ -21,7 +21,7 @@ No time to install? Watch the [2-minute demo](https://www.youtube.com/watch?v=a2
 git clone https://github.com/Afar88/airdrop-scout && cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m airdrop_scout --dry-run --days 3 --no-mark-seen   # no key: live Binance tools, no model
-pytest -q                                                   # 59 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
+pytest -q                                                   # 61 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
 # Full agent run with a FREE key (https://openrouter.ai/keys) and a free model:
 SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... SCOUT_MODEL=google/gemma-4-31b-it:free python -m airdrop_scout --days 2 --no-mark-seen
 ```
@@ -68,6 +68,25 @@ CLI flags: `--days N`, `--timeout S` (per-run deadline; default 900 s on Cortens
 `SCOUT_MAX_TOTAL_TOKENS` (default 300000) sets OpenMinion's per-turn LLM token budget; see below.
 
 Exit codes: `0` ok · `1` no key/config · `2` `ProviderError` · `3` `TurnTimeoutError` · `4` `AgentOutputValidationError` · `6` OpenMinion turn token budget exhausted.
+
+## Daily auto-run (GitHub Actions)
+
+[`.github/workflows/daily-scout.yml`](.github/workflows/daily-scout.yml) runs every day at
+**10:30 UTC (11:30 WAT)** and on demand (Actions → daily-scout → Run workflow). It installs
+`requirements.txt` on Python 3.12 and runs [`scripts/daily_run.sh`](scripts/daily_run.sh):
+
+- With the repo secret **`OPENROUTER_API_KEY`**: the full agent on OpenRouter (scout + verifier),
+  then a bot commit of `briefs/<date>.md`, `.json`, `-verify.json`, `LATEST.md` and the updated
+  `seen.json` to `main`. The model defaults to the free `google/gemma-4-31b-it:free`; set the repo
+  variable `SCOUT_MODEL` (for example `openai/gpt-4.1-mini`, which needs OpenRouter credits) to change it.
+  A provider error gets one retry after 60 s; if the run still fails, the job falls back to the
+  tools-only brief and logs a warning.
+- **Without the secret**: it runs the no-key tools-only mode (`--dry-run`), says so in the job log
+  and summary, and commits `briefs/dry-run-<date>.md`. `seen.json` is not changed in that mode.
+
+To turn on the full run, add the secret under Settings → Secrets and variables → Actions →
+New repository secret, name `OPENROUTER_API_KEY`. The workflow never creates or prints it.
+`seen.json` stays git-ignored for local runs; the job adds it with `git add -f`.
 
 ## How OpenMinion is used
 
@@ -123,7 +142,7 @@ to `agents.json`; only `api_key_env` names are.
 ## Tests
 
 ```bash
-pytest              # 59 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
+pytest              # 61 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
                     # and a real OpenMinion Agent against a scripted local OpenAI-compatible server
 pytest -m live      # 2 tests against the real Binance API
 ```
@@ -155,6 +174,9 @@ a model judges campaigns.
   marked it "not verified" and still finished (exit 0). Two retries on the free
   `google/gemma-4-31b-it:free` hit upstream 429s. A verified real-model verdict still needs a
   funded key or a quieter free-model window. Log: [`runs/2026-12-01-verifier.log`](runs/2026-12-01-verifier.log).
+- ✅ **Daily auto-run (2026-12-01):** workflow added (10:30 UTC daily + manual). Both script paths
+  tested locally: no key → tools-only brief with a warning; failing provider → fallback brief.
+  ⏳ The full daily agent run needs the `OPENROUTER_API_KEY` repo secret to be added by the owner.
 - ✅ **First real-model run (2026-10-24):** `google/gemma-4-31b-it:free` on OpenRouter.
   The forced tool call worked, the `ScoutReport` JSON validated on the first try, and the
   run took about 30 s using 2 free requests. That day both new campaigns were trading

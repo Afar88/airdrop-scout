@@ -45,6 +45,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Brief | `airdrop_scout/brief.py` | none | WAT conversion in Python, not by the model |
 | Dry run | `airdrop_scout/dryrun.py` | calls the decorated tools directly | Keyword heuristics; no model |
 | Offline provider | `tests/mock_openai.py` | real `Agent` against a scripted `/v1/chat/completions` | Proves wiring, tool loop and error types without a key |
+| Daily job | `.github/workflows/daily-scout.yml`, `scripts/daily_run.sh` | the same CLI (`SCOUT_PROVIDER=openrouter`) | No secret → `--dry-run` tools-only brief; failed run → one retry, then tools-only fallback; bot commit to `main` |
 | Repros | `repro/*.py` | none | Upstream bug reports (see WHAT_WE_LEARNED.md) |
 
 ## What changed from 0.1.10 to 0.1.22 (2026-12-01)
@@ -65,5 +66,5 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [ ] A/B the same day on OpenRouter `openai/gpt-4.1-mini` vs Cortensor `oss-20b` (`SCOUT_PROVIDER` switch only).
 - [ ] `run_stream(on_delta=...)` progress output for long Cortensor runs.
 - [x] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (`openminion.subagent`, 2026-12-01).
-- [ ] Daily schedule (cron / GitHub Actions) that commits `briefs/LATEST.md`.
+- [x] Daily schedule: `.github/workflows/daily-scout.yml` (10:30 UTC) commits the dated brief and `seen.json` (2026-12-01).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

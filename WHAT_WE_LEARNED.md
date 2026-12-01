@@ -347,6 +347,22 @@ still imports only from the `openminion` package root.
   plus 0.1.22's internal freshness/closure calls), so `--max-verify` (default 5)
   bounds it, and `--no-verify` turns it off.
 
+## 14. Running it every day (2026-12-01)
+
+- **Pick the model for the key you have.** The OpenRouter key used here has no
+  purchased credits. Three `gpt-4.1-mini` runs (about $0.10 in total) went through, then the
+  next request returned HTTP 402. The daily job therefore defaults to a free
+  model and lets the repo variable `SCOUT_MODEL` switch to a paid one.
+- **Free models need a retry.** `google/gemma-4-31b-it:free` returned upstream
+  429s three times today (OpenMinion's `ProviderError(code="RATE_LIMITED")`,
+  exit 2). The script retries once after 60 s on exit 2 and otherwise falls
+  back to the keyless tools-only brief, so a bad provider day still leaves a
+  brief and never marks campaigns as seen.
+- **No secret, still useful.** With no `OPENROUTER_API_KEY` the job runs the
+  `--dry-run` path (live Binance tools, no model), writes a warning to the job
+  log and summary, and leaves `seen.json` alone, so the first real run after the
+  secret is added still sees everything.
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint
