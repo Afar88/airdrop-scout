@@ -21,7 +21,7 @@ No time to install? Watch the [2-minute demo](https://www.youtube.com/watch?v=a2
 git clone https://github.com/Afar88/airdrop-scout && cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m airdrop_scout --dry-run --days 3 --no-mark-seen   # no key: live Binance tools, no model
-pytest -q                                                   # 45 offline tests, incl. a real OpenMinion Agent vs a local mock server
+pytest -q                                                   # 47 offline tests, incl. a real OpenMinion Agent vs a local mock server
 # Full agent run with a FREE key (https://openrouter.ai/keys) and a free model:
 SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... SCOUT_MODEL=google/gemma-4-31b-it:free python -m airdrop_scout --days 2 --no-mark-seen
 ```
@@ -35,7 +35,7 @@ You should see a markdown brief printed and saved to `briefs/`: this week's Bina
 ```bash
 cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt          # openminion==0.1.10, pydantic, pytest
+pip install -r requirements-dev.txt          # openminion==0.1.22, pydantic, pytest
 
 # 1) No key needed: run the tools against live Binance with no model call
 python -m airdrop_scout --dry-run --days 3
@@ -63,7 +63,9 @@ CLI flags: `--days N`, `--timeout S` (per-run deadline; default 900 s on Cortens
 `--max-details N` (announcements the agent may open), `--session ID`, `--no-force-list`,
 `--no-mark-seen`, `--out DIR`, `--env-file PATH`, `--dry-run`.
 
-Exit codes: `0` ok · `1` no key/config · `2` `ProviderError` · `3` `TurnTimeoutError` · `4` `AgentOutputValidationError`.
+`SCOUT_MAX_TOTAL_TOKENS` (default 300000) sets OpenMinion's per-turn LLM token budget; see below.
+
+Exit codes: `0` ok · `1` no key/config · `2` `ProviderError` · `3` `TurnTimeoutError` · `4` `AgentOutputValidationError` · `6` OpenMinion turn token budget exhausted.
 
 ## How OpenMinion is used
 
@@ -72,13 +74,14 @@ package root only; no `openminion.modules.*` imports in app code):
 
 | Need | OpenMinion API used | Where |
 | --- | --- | --- |
-| Model-callable Python tools | `@tool` on `list_recent_campaigns(days, offset)`, `fetch_campaign_details(url_or_code, max_chars)`, `check_seen(code)` (+ `mark_seen(code)`, which the app calls itself) | `airdrop_scout/tools.py` |
+| Model-callable Python tools | `@tool(min_scope="READ_ONLY", idempotent=True)` (needed on 0.1.22 so the default action policy doesn't ask for confirmation) on `list_recent_campaigns(days, offset)`, `fetch_campaign_details(url_or_code, max_chars)`, `check_seen(code)` (+ `mark_seen(code)`, which the app calls itself) | `airdrop_scout/tools.py` |
 | Agent with tools | `Agent(tools=[...], forced_tools=["list_recent_campaigns"], instructions=...)` | `airdrop_scout/agent.py` |
 | Typed output | `Agent(output_type=ScoutReport)` → `result.output` (Pydantic) | `airdrop_scout/models.py` |
 | Explicit session | `Agent(session_id="airdrop-scout-<timestamp>")` or `--session` | `agent.py` |
 | Per-run deadline | `agent.run(..., timeout_seconds=...)` | `agent.py` |
 | Clean shutdown | `with Agent(...) as agent:` closes the runtime it created | `agent.py` |
 | Failure handling | `except ProviderError` (`code`, `message`, `details`), `TurnTimeoutError`, `AgentOutputValidationError` (`raw_text`) | `agent.py` |
+| Turn token budget | `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS` (0.1.22 default 100,000 per turn; the scout sets 300,000 unless you set it) | `agent.py` |
 | Provider switching | project-local `agents.json` passed as `Agent(config_path=..., agent_id="scout")`; `OPENMINION_HOME` / `OPENMINION_DATA_ROOT` isolate state | `airdrop_scout/config.py` |
 
 What the agent does on each run:
@@ -93,7 +96,10 @@ What the agent does on each run:
 4. The app converts `deadline_utc` to WAT in Python (so the model never does time arithmetic),
    writes the brief, and marks the campaigns as seen.
 
-Provider presets (copied from what `openminion setup --provider <id> --no-chat` writes in 0.1.10):
+Provider presets (copied from what `openminion setup --provider <id> --no-chat` writes; checked again on 0.1.22,
+where the values are unchanged but setup now stores them per agent under `model_connections`
+with `provider_config_overrides`. The top-level `providers` block the scout writes still loads.
+0.1.22 also adds a `cortensor-router` preset for a local Cortensor router, not used here):
 
 | `SCOUT_PROVIDER` | OpenMinion provider block | Model | Endpoint | Key env |
 | --- | --- | --- | --- | --- |
@@ -108,7 +114,7 @@ to `agents.json`; only `api_key_env` names are.
 ## Tests
 
 ```bash
-pytest              # 45 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
+pytest              # 47 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
                     # and a real OpenMinion Agent against a scripted local OpenAI-compatible server
 pytest -m live      # 2 tests against the real Binance API
 ```
@@ -122,7 +128,16 @@ a model judges campaigns.
 
 ## Status
 
-- ✅ Install, imports, tools against live Binance, dry-run, 45 offline + 2 live tests.
+- ✅ **2026-12-01: upgraded to `openminion==0.1.22`** (from 0.1.10). 47 offline + 2 live tests pass.
+  Two changes in 0.1.22 broke the agent and were fixed in app code (details in
+  [WHAT_WE_LEARNED.md §12](WHAT_WE_LEARNED.md)): plain `@tool` functions now need
+  `min_scope="READ_ONLY"` or the turn stops on a confirmation prompt, and a new 100k-token
+  per-turn budget ended the real run early, so the scout raises it to 300k.
+- ✅ **Real run on 0.1.22 (2026-12-01):** `openai/gpt-4.1-mini` on OpenRouter, `--days 3`.
+  8 campaigns: 1 DO IT (Binance "Word of the Day" quiz), 7 SKIP (trading volume, deposits,
+  collateral listings). 7 LLM calls, 9 tool calls, ~84k input tokens, 88 s, under $0.04.
+  The first attempt, before the budget fix, stopped at 41 s on the token budget. Log, brief and
+  report: [`runs/`](runs/).
 - ✅ **First real-model run (2026-10-24):** `google/gemma-4-31b-it:free` on OpenRouter.
   The forced tool call worked, the `ScoutReport` JSON validated on the first try, and the
   run took about 30 s using 2 free requests. That day both new campaigns were trading

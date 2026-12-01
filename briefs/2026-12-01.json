@@ -1,0 +1,168 @@
+{
+  "summary": "Only one campaign fits the user's constraints: a free quiz-based campaign with no trading or deposit requirements. Several others require trading volume or deposits and are thus unsuitable. Nigeria is not excluded from any campaign, but many require trading which the user avoids.",
+  "campaigns": [
+    {
+      "code": "6656520f1f3444b1a29716254ea2c41d",
+      "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-01",
+      "url": "https://www.binance.com/en/support/announcement/detail/6656520f1f3444b1a29716254ea2c41d",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-01 05:00",
+      "red_flags": [
+        "Requires margin trading",
+        "Suitability assessment required",
+        "Tokenized securities product",
+        "High market risk"
+      ],
+      "reason": "Requires trading volume and margin functions, not suitable for no-trading user."
+    },
+    {
+      "code": "f0af5f4dd2864cd288b8b74ce01952f5",
+      "title": "Binance Exchange Adds New Tencent, Minimax, and Z.AI bStocks Trading Pairs on Binance Spot/Convert and Extends Zero Maker Fee Promotion - 2026-12-01",
+      "url": "https://www.binance.com/en/support/announcement/detail/f0af5f4dd2864cd288b8b74ce01952f5",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires trading volume",
+        "Tokenized securities product",
+        "High market risk"
+      ],
+      "reason": "Requires trading volume, not suitable for no-trading user."
+    },
+    {
+      "code": "99195de7c4424c39a2629b245aac6c07",
+      "title": "December Affiliate Dual-Star Program: Hit Dual Targets, Enjoy New Invited User Rewards & Share the 450,000 USDC Prize Pool!",
+      "url": "https://www.binance.com/en/support/announcement/detail/99195de7c4424c39a2629b245aac6c07",
+      "verdict": "SKIP",
+      "est_cost_usd": 30.0,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [
+        "Join affiliate program",
+        "Invite friends",
+        "Generate qualifying trading volume"
+      ],
+      "reward": "Up to 2,000 USDC in token vouchers per affiliate, up to 12 USDC each for new invited users",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires deposits and trading volume",
+        "KYC required",
+        "Referral program",
+        "Possibly high minimum deposit"
+      ],
+      "reason": "Requires deposits and trading volume, above user's limit."
+    },
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/3a34aacba88641caa0be195b556347ee",
+      "verdict": "SKIP",
+      "est_cost_usd": 30.0,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [
+        "Join referral tournament",
+        "Invite friends",
+        "Referrals complete deposits and trades"
+      ],
+      "reward": "Up to 1,000 USDC in token vouchers for referrers, up to 15 USDC for referrals",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires deposits and trading volume",
+        "KYC required",
+        "Referral program"
+      ],
+      "reason": "Requires deposits and trading volume, above user's limit."
+    },
+    {
+      "code": "bbbab645bfef4e0b95fabc91a5567213",
+      "title": "Team Up, Go Solo or Go Live — Split Up to $2,400,000 in USDC and BNB Token Vouchers!",
+      "url": "https://www.binance.com/en/support/announcement/detail/bbbab645bfef4e0b95fabc91a5567213",
+      "verdict": "SKIP",
+      "est_cost_usd": 1000.0,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [
+        "Join team or solo trading competitions",
+        "Complete trading volume requirements",
+        "Go live on Binance Square"
+      ],
+      "reward": "Up to $2,400,000 in token vouchers",
+      "deadline_utc": "2026-12-21 23:59",
+      "red_flags": [
+        "High trading volume required",
+        "Deposit/trading volume required",
+        "KYC required",
+        "Complex rules"
+      ],
+      "reason": "Requires significant trading volume, unsuitable for no-trading user."
+    },
+    {
+      "code": "af27d587264a480d85166b57f3460868",
+      "title": "Binance Will Add TTWOB bStocks Tokenized Securities as Collateral Asset - 2026-11-30",
+      "url": "https://www.binance.com/en/support/announcement/detail/af27d587264a480d85166b57f3460868",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-11-30 12:00",
+      "red_flags": [
+        "Requires margin trading",
+        "Tokenized securities product",
+        "High market risk"
+      ],
+      "reason": "Requires trading volume and margin functions, not suitable for no-trading user."
+    },
+    {
+      "code": "515fd08935bd4b9c92096f0e1a18dc8c",
+      "title": "Binance Exchange Adds New bStocks Trading Pair on Binance Spot/Convert and Extends Zero Maker Fee Promotion - 2026-11-30",
+      "url": "https://www.binance.com/en/support/announcement/detail/515fd08935bd4b9c92096f0e1a18dc8c",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "nigeria": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires trading volume",
+        "Tokenized securities product",
+        "High market risk"
+      ],
+      "reason": "Requires trading volume, not suitable for no-trading user."
+    },
+    {
+      "code": "06c340f8882b42738a57dee5708be286",
+      "title": "Word of the Day: Test Your Knowledge on “Trust in Binance AI” to Unlock BNB Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/06c340f8882b42738a57dee5708be286",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "nigeria": "available",
+      "steps": [
+        "Play the Word of the Day quiz",
+        "Answer at least five questions correctly",
+        "Optionally meet a trading volume of $50 non-zero fee or $30 NEWT for bigger rewards"
+      ],
+      "reward": "Share of 14 BNB rewards pool (4 BNB guaranteed on 5 correct answers, additional 10 BNB shared proportionally)",
+      "deadline_utc": "2026-12-06 23:59",
+      "red_flags": [
+        "KYC required",
+        "Trade volume needed for maximum rewards but not mandatory",
+        "Tiny cap of 0.01 BNB per user for top reward"
+      ],
+      "reason": "Free quiz-based rewards with no mandatory trading; fits user's no-trading and low spend preference."
+    }
+  ]
+}

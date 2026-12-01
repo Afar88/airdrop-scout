@@ -11,3 +11,4 @@ briefs/failed-*.txt
 *.log
 run-*.log
 *.patch
+!runs/*.log

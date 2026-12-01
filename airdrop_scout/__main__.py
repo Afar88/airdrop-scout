@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
             raw = out / f"failed-{stamp}.txt"
             raw.write_text(res.raw_text)
             print(f"[scout] raw model reply saved to {raw}", file=sys.stderr)
-        return {"provider": 2, "timeout": 3, "validation": 4}.get(res.error_kind, 5)
+        return {"provider": 2, "timeout": 3, "validation": 4, "budget": 6}.get(res.error_kind, 5)
 
     md = render(res.report, provider=f"{choice.preset}:{choice.model}")
     (out / f"{stamp}.md").write_text(md)

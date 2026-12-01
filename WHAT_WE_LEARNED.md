@@ -7,6 +7,9 @@ candidates for an upstream issue and fix PR. Repro scripts are in `repro/` and
 need **no API key**: they use the keyless `echo` provider or the scripted local
 OpenAI-compatible server in `tests/mock_openai.py`.
 
+**2026-12-01:** upgraded to **openminion 0.1.22**. What changed and what broke is in
+§12; items 4, 5 and 7 were re-checked on 0.1.22 and still hold.
+
 ---
 
 ## 1. `@tool` breaks with `from __future__ import annotations` + `Annotated` [bug, fixed upstream PR]
@@ -242,6 +245,67 @@ Date 2026-10-24, `google/gemma-4-31b-it:free`, `--days 2`, openminion 0.1.10.
 - **Coverage check:** `binance_feed.scan(days=2)` returned exactly the same 2
   campaigns, so the model left nothing out. There were no DO_IT or MAYBE
   campaigns in this window. Both were trading competitions.
+
+## 12. Upgrading 0.1.10 → 0.1.22 (2026-12-01)
+
+Fresh venv, Python 3.12.16, `openminion==0.1.22`, `pydantic==2.14.1`. App code
+still imports only from the `openminion` package root.
+
+- **Break 1: plain `@tool` functions now need approval.** With no change, 2 of
+  45 tests failed: every agent run ended on `"scout: Policy confirmation
+  required. list_recent_campaigns Risk: write ... reply yes or allow_once ..."`
+  and then failed `ScoutReport` validation. 0.1.22's decorator classifies a tool
+  without `min_scope` as a local write of unknown reversibility, and the
+  default action policy confirms it. With no `approval_callback` on
+  `Agent.run`, the turn does not raise; it returns the prompt as the answer.
+  `idempotent=True` (what we had) does not make a tool a read. Fix, as the
+  decorator's docstring says: `@tool(min_scope="READ_ONLY", idempotent=True)`
+  on `list_recent_campaigns`, `fetch_campaign_details` and `check_seen`.
+  `mark_seen` stays a write; the app calls it directly, not the model.
+  *Rough edge:* a blocked tool looks like a successful turn whose text is a
+  confirmation prompt, so a headless SDK app only finds out through output
+  validation. A typed error (or `run_state="awaiting_approval"`) would be
+  easier to handle.
+- **Break 2: a 100,000-token turn budget.** With the tool fix in, the first
+  real run on OpenRouter (`openai/gpt-4.1-mini`) stopped after 41 s with the
+  reply `"The task, messages and tool schemas exceed the remaining token
+  budget. Split the task or increase its budget before continuing."`, again as
+  text, not an exception. The budget (`profile.budgets.max_total_llm_tokens`,
+  default 100,000) is spent by every LLM call in the turn, and the scout
+  re-sends the fetched announcements on each step. The documented override is
+  the env var `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS`, read when the runtime is
+  built. The scout now sets it to 300,000 (or `SCOUT_MAX_TOTAL_TOKENS`) unless
+  it is already set, and reports a budget stop as its own failure (exit 6)
+  instead of a schema error. The successful run then used ~84k input + 5k
+  output tokens.
+- **More internal LLM calls per turn.** Against the mock server one scout turn
+  is now 7 calls: 4 act calls, plus a `FreshnessContract` classifier before the
+  tools, and `FinalizationStatus` and `ClosureJudgment` after. All of them
+  count toward the token budget. `stats.llm_calls` now reports all 7 (item 8
+  is better on 0.1.22: the real run also reported 7 calls and real token
+  counts).
+- **Prompt layout.** A `CURRENT TASK: absent (revision 0)` user message now comes
+  before the run message. Our test assumed the run message was the first user
+  message; it now searches all user messages.
+- **Still true on 0.1.22** (re-checked with the mock server): instructions longer
+  than ~650 characters are cut in the identity block (item 4: 2,134 characters
+  in, about the first 690 kept); `output_type` alone does not put the schema in
+  front of the model (item 5); `AgentRunResult.text` still starts with
+  `"scout: "` (item 7).
+- **New public exports.** The package root now also exports `Handoff` and
+  `subagent`.
+- **Setup presets.** `openminion setup --provider openrouter|cortensor-portal
+  --no-chat` writes the same base URLs, key env names, 480 s Cortensor timeout
+  and `provider_identity`, but per agent under `model_connections` with
+  `provider_config_overrides`. The top-level `providers` block the scout writes
+  still loads. A new `cortensor-router` preset targets a local router
+  (`http://127.0.0.1:8080/api/v2/completions`, `gpt-oss-20b`).
+- **Real run result (2026-12-01, `--days 3`):** 8 campaigns, 1 DO_IT (a Binance
+  "Word of the Day" quiz) and 7 SKIP. 7 LLM calls, 9 tool calls, 88 s wall
+  clock, under $0.04 for both attempts. The DO_IT keeps a "KYC required" red flag and an optional
+  trading tier in its notes; that kind of verdict is what a second-pass
+  verifier should check. Files: `runs/2026-12-01-openminion-0.1.22.log`,
+  `-brief.md`, `-report.json`.
 
 ## Data-source quirks (not OpenMinion)
 

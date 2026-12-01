@@ -12,8 +12,8 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
                              │       tools=[...], forced_tools=[list],
                              │       session_id=...)  with-block → close()
                              ▼
-   ┌──────────────── OpenMinion runtime (0.1.10) ───────────────┐
-   │ brain loop: decide → tool calls → finalize → judge          │
+   ┌──────────────── OpenMinion runtime (0.1.22) ───────────────┐
+   │ brain loop: freshness → tool calls → finalize → judge       │
    │ provider: cortensor-portal | openrouter | openai | ollama   │
    └───────┬───────────────────────────────┬─────────────────────┘
            │ @tool                         │ final JSON text
@@ -30,9 +30,10 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Block | File | OpenMinion feature | Notes |
 | --- | --- | --- | --- |
 | Binance feed | `airdrop_scout/binance_feed.py` | none | Reused from Airdrop Radar (MIT), plus detail fetch and body flattening |
-| Tools | `airdrop_scout/tools.py` | `@tool` (name, docstring, `Annotated` arg descriptions, `idempotent=True`) | Dict outputs sized to OpenMinion's 1200-char / 16-item tool-message limits |
+| Tools | `airdrop_scout/tools.py` | `@tool(min_scope="READ_ONLY", idempotent=True)` (name, docstring, `Annotated` arg descriptions); the read-only scope is required on 0.1.22 to skip the confirmation gate | Dict outputs sized to OpenMinion's 1200-char / 16-item tool-message limits |
 | Typed output | `airdrop_scout/models.py` | `output_type=` + `AgentOutputValidationError.raw_text` | Schema goes in the run message (not sent automatically) |
 | Agent run | `airdrop_scout/agent.py` | `Agent`, `session_id`, `timeout_seconds`, `forced_tools`, context-manager close, `ProviderError` / `TurnTimeoutError` | Returns a `RunOutcome` instead of raising |
+| Turn budget | `airdrop_scout/agent.py` | `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS` env override (0.1.22 default 100k tokens per turn) | Set to 300k (or `SCOUT_MAX_TOTAL_TOKENS`) before the runtime is built; budget exhaustion is reported as its own failure (exit 6) |
 | Provider config | `airdrop_scout/config.py` | `config_path`, `agent_id`, provider blocks with `api_key_env`, `runtime.memory_enabled`, `runtime.log_level`, `OPENMINION_HOME` / `OPENMINION_DATA_ROOT` | Mirrors `openminion setup` presets; never writes secrets |
 | Memory | `airdrop_scout/memory.py` | none (OpenMinion memory off on purpose) | JSON seen-store, capped at 1000 codes |
 | Brief | `airdrop_scout/brief.py` | none | WAT conversion in Python, not by the model |
@@ -40,11 +41,23 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Offline provider | `tests/mock_openai.py` | real `Agent` against a scripted `/v1/chat/completions` | Proves wiring, tool loop and error types without a key |
 | Repros | `repro/*.py` | none | Upstream bug reports (see WHAT_WE_LEARNED.md) |
 
+## What changed from 0.1.10 to 0.1.22 (2026-12-01)
+
+| Building block | 0.1.10 | 0.1.22 | What we changed |
+| --- | --- | --- | --- |
+| `@tool` risk | any decorated tool ran freely | a plain `@tool` is a local write with unknown reversibility; the default action policy asks for confirmation and, with no `approval_callback`, the turn ends on the prompt text | `min_scope="READ_ONLY", idempotent=True` on the three lookup tools |
+| Turn budget | no token cap we hit | 100,000 LLM tokens per turn, summed over all calls; going over ends the turn with a plain-text reply, not an exception | env `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS=300000`, plus a `budget` failure kind |
+| Internal LLM calls | memory extraction (we turned it off) | extra structured calls per turn: freshness classifier, finalization status, closure judgment (3 of the 7 calls in our mock run) | none; counted in `stats.llm_calls` and the budget |
+| Prompt layout | run message was the first user message | a `CURRENT TASK: ...` user message comes first | test now finds the run message among user messages |
+| Public root API | `Agent`, `tool`, errors, `APIRuntime`, `OpenMinionConfig` | adds `Handoff` and `subagent` exports | none yet |
+| `openminion setup` presets | top-level `providers` block | same values, stored per agent under `model_connections`; new `cortensor-router` preset | none; our generated config still loads |
+| Still the same | identity block truncation (#4), schema not sent for `output_type` (#5), `"<agent>: "` text prefix (#7) | re-checked with the mock server | none |
+
 ## Next blocks (not built yet)
 
 - [ ] First real-model run on Cortensor Portal (`oss-20b`); record latency, request count and JSON compliance.
 - [ ] A/B the same day on OpenRouter `openai/gpt-4.1-mini` vs Cortensor `oss-20b` (`SCOUT_PROVIDER` switch only).
 - [ ] `run_stream(on_delta=...)` progress output for long Cortensor runs.
-- [ ] A `subagent` reviewer that double-checks DO_IT verdicts against the announcement text.
+- [ ] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (0.1.22 exports `Handoff` and `subagent` from the package root).
 - [ ] Daily schedule (cron / GitHub Actions) that commits `briefs/LATEST.md`.
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

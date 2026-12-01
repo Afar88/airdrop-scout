@@ -19,9 +19,27 @@ from .config import ProviderChoice, write_config
 from .models import ScoutReport, schema_hint
 from .timeutil import WAT
 
+# openminion 0.1.22 caps every turn at 100,000 LLM tokens (prompt + tool output,
+# summed over all calls, including its own internal classifier/closure calls).
+# A full scout turn re-sends the announcements on each step and goes over that,
+# and the turn then ends with a plain-text "exceed the remaining token budget"
+# reply instead of an exception. The documented env override is read when the
+# runtime is built, so it is set (unless the user set it) before Agent(...).
+BUDGET_ENV = "OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS"
+DEFAULT_TURN_TOKENS = 300_000
+_BUDGET_MARKERS = ("exceed the remaining token budget", "exceed the remaining token budget.")
+
+
+def apply_turn_token_budget(env: dict | None = None) -> int:
+    env = os.environ if env is None else env
+    wanted = (env.get("SCOUT_MAX_TOTAL_TOKENS") or "").strip() or str(DEFAULT_TURN_TOKENS)
+    env.setdefault(BUDGET_ENV, wanted)
+    return int(env[BUDGET_ENV])
+
+
 # Kept short on purpose: in openminion 0.1.10 `Agent(instructions=...)` lands in
 # the [IDENTITY] block, which is truncated to roughly 640-890 characters
-# depending on the brain phase (WHAT_WE_LEARNED.md, finding 3). The full method
+# depending on the brain phase (WHAT_WE_LEARNED.md, finding 4; still true in 0.1.22). The full method
 # and the JSON schema therefore travel in the run message instead.
 INSTRUCTIONS = (
     "You are Airdrop Scout, a careful, read-only triage agent for Binance campaign "
@@ -83,6 +101,7 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
               max_details: int = 8, force_list_tool: bool = True) -> RunOutcome:
     """One bounded agent run with an explicit session, deadline and clean close."""
     config_path = write_config(choice, config_dir)
+    apply_turn_token_budget()
     session_id = session_id or f"airdrop-scout-{datetime.now(WAT).strftime('%Y%m%d-%H%M%S')}"
     try:
         # `with` closes the runtime the Agent created, even on errors.
@@ -104,6 +123,13 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
     except TurnTimeoutError as exc:
         return RunOutcome(False, error_kind="timeout", error=str(exc), session_id=session_id)
     except AgentOutputValidationError as exc:
+        raw = exc.raw_text or ""
+        if any(m in raw for m in _BUDGET_MARKERS):
+            return RunOutcome(False, error_kind="budget",
+                              error=f"OpenMinion turn token budget exhausted ({BUDGET_ENV}="
+                                    f"{os.environ.get(BUDGET_ENV)}); raise SCOUT_MAX_TOTAL_TOKENS "
+                                    f"or lower --max-details",
+                              raw_text=raw, session_id=session_id)
         return RunOutcome(False, error_kind="validation", error=str(exc)[:1000],
                           raw_text=exc.raw_text or "", session_id=session_id)
     return RunOutcome(True, report=result.output, raw_text=result.text,

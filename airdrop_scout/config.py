@@ -3,8 +3,9 @@
 We write a project-local agents.json and hand it to `Agent(config_path=...)`,
 so the user's ~/.openminion config is never touched. The provider blocks below
 mirror what `openminion setup --provider <id> --model <model> --no-chat`
-writes in openminion 0.1.10 (checked by running setup in an isolated
-OPENMINION_HOME), trimmed to the documented fields: provider, model,
+writes in openminion 0.1.10 and again in 0.1.22 (checked by running setup in an
+isolated OPENMINION_HOME; 0.1.22 stores the same values per agent under
+`model_connections`, and this top-level `providers` form still loads), trimmed to the documented fields: provider, model,
 api_key_env, base_url, timeout_seconds.
 
 Env:
@@ -99,7 +100,7 @@ def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> d
     agent = {
         "name": AGENT_ID,
         "provider": p["provider"],
-        # Required in 0.1.10: without a channel the gateway rejects the turn
+        # Required since 0.1.10 (still set on 0.1.22): without a channel the gateway rejects the turn
         # with "inbound authenticity denied (reason=invalid_channel)".
         "default_channel": "console",
     }

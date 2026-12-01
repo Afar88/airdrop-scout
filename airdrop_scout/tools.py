@@ -14,7 +14,15 @@ call). Returning one big JSON string would be cut to its first 1200 chars
 NOTE: this module deliberately does NOT use `from __future__ import annotations`.
 In openminion 0.1.10 `@tool` builds its argument model from raw (string)
 annotations, so `Annotated[...]` under PEP 563 fails at run time with
-"class-not-fully-defined" (see WHAT_WE_LEARNED.md, finding 1).
+"class-not-fully-defined" (see WHAT_WE_LEARNED.md, finding 1). Fixed upstream
+(openminion#383), but kept this way so the module works on either version.
+
+Since openminion ~0.1.2x a plain `@tool` is classified as a local WRITE with
+unknown reversibility and the default action policy asks for confirmation
+before it runs (with no approval_callback the turn ends on the confirmation
+prompt). The three read-only lookups are therefore declared
+`@tool(min_scope="READ_ONLY", idempotent=True)`, the decorator's documented
+form for read-only lookups. `mark_seen` stays a write: the app calls it itself.
 """
 
 import re
@@ -65,7 +73,7 @@ def chunk_text(text: str, size: int = CHUNK, max_chunks: int = MAX_CHUNKS) -> li
     return chunks[:max_chunks]
 
 
-@tool(idempotent=True)
+@tool(min_scope="READ_ONLY", idempotent=True)
 def list_recent_campaigns(
     days: Annotated[int, Field(description="Look-back window in days (1-14).")] = 2,
     offset: Annotated[int, Field(description="Paging offset; use next_offset from the previous call.")] = 0,
@@ -100,7 +108,7 @@ def eligibility_lines(text: str, limit: int = 16) -> list[str]:
     return out
 
 
-@tool(idempotent=True)
+@tool(min_scope="READ_ONLY", idempotent=True)
 def fetch_campaign_details(
     url_or_code: Annotated[str, Field(description="Binance announcement URL or its 32-character article code.")],
     max_chars: Annotated[int, Field(description="Max characters of announcement text to return (500-15000).")] = DEFAULT_MAX_CHARS,
@@ -126,7 +134,7 @@ def fetch_campaign_details(
     return d
 
 
-@tool(idempotent=True)
+@tool(min_scope="READ_ONLY", idempotent=True)
 def check_seen(code: Annotated[str, Field(description="Binance article code.")]) -> dict:
     """Return whether this campaign was already covered by an earlier daily brief."""
     return {"code": code, "seen": SEEN.has(code)}
