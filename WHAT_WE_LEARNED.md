@@ -236,7 +236,7 @@ Date 2026-10-24, `google/gemma-4-31b-it:free`, `--days 2`, openminion 0.1.10.
 - **Tool calling:** Gemma called the forced tool correctly. Then it chose not to
   call `fetch_campaign_details`, because both campaigns had "Trade ..." titles.
   The method allows that ("titles that obviously require trading can be marked
-  SKIP without fetching"). So `nigeria` stayed `"unclear"` and `deadline_utc`
+  SKIP without fetching"). So `nigeria` (now the `region` field, global by default) stayed `"unclear"` and `deadline_utc`
   stayed `""` instead of being made up, which is the right behaviour.
 - **JSON compliance:** the final answer passed `ScoutReport` validation on the
   first try, with no `AgentOutputValidationError` and no repair round, even
@@ -442,6 +442,22 @@ Not an OpenMinion finding; it widens what the tools can see.
 - **Real smoke run** (tools only, `SCOUT_EXCHANGES=kucoin`): `--days 3` listed 1 (a Pix payments
   notice), `--days 7` listed 4 (the Pix notice and 3 listing campaigns, all SKIP). Log:
   [`runs/2026-12-01-kucoin-smoke.log`](runs/2026-12-01-kucoin-smoke.log).
+
+## 18. Global by default, one optional country (2026-12-01)
+
+Not an OpenMinion finding; a product decision recorded so the prompts make sense.
+
+- The first versions hard-coded one country (Nigeria) in the scout prompt, the verifier prompt,
+  the `nigeria` JSON field, the dry-run heuristic and the brief. Now `SCOUT_COUNTRY` (or
+  `--country`) sets it and **empty means global**: region limits go to red flags and never make
+  a campaign SKIP on their own. With a country set, a campaign is SKIP only when it excludes that
+  country (or a group that clearly contains it).
+- The JSON field is now `region` (`available` / `excluded` / `unclear`); Pydantic's
+  `AliasChoices("region", "nigeria")` keeps older briefs loadable, and the verifier still accepts
+  an `aspect` of `nigeria`.
+- The prompt text is built per run from the setting, so the identity block stays short
+  (item 4): the scout instructions are 413 characters, the verifier's 369.
+- Still fixed: times are shown in WAT (UTC+1). That is a display choice, not a filter.
 
 ## Data-source quirks (not OpenMinion)
 

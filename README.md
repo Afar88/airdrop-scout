@@ -45,7 +45,8 @@ Step 2 prints a brief and a line like
 Step 3 ends with `111 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
 
-**What to expect (real brief, 2026-12-01, trimmed):**
+**What to expect (real brief, 2026-12-01, trimmed; made before the country setting existed, when the rule was fixed to
+Nigeria, so the pick shows a `Nigeria:` line; the default global run shows `Region:` instead):**
 
 ```markdown
 ## 🟢 DO IT — [Word of the Day: Test Your Knowledge on "Trust in Binance AI" to Unlock BNB Rewards!](https://www.binance.com/en/support/announcement/detail/06c340f8882b42738a57dee5708be286)
@@ -76,10 +77,12 @@ reward needs trading volume. That line reads
 ## Why I built it
 
 I live in Nigeria. Exchanges post many "airdrop" and campaign announcements each week. Most of
-them need trading volume, a deposit, or are closed to Nigeria. The few that are free (a quiz, a
+them need trading volume, a deposit, or are closed to some countries. The few that are free (a quiz, a
 post, a check-in) are buried in long terms and conditions. Reading every one by hand takes time,
 and missing the region line can cost money. Airdrop Scout reads them for me, keeps only the free
 or under-$1 ones with no trading, and gives me the steps and the deadline in my own time zone.
+It is global by default, so anyone can use it; the region check I need is one setting
+(`SCOUT_COUNTRY=Nigeria`, see [Country rule](#country-rule)).
 
 ## How to use it
 

@@ -29,7 +29,7 @@ def honest_final(msgs):
             "code": c["code"], "title": c["title"], "url": c["url"],
             "verdict": "SKIP" if c["keyword_hint"] == "PAID" else "MAYBE",
             "est_cost_usd": None, "needs_trading_volume": c["keyword_hint"] == "PAID",
-            "nigeria": "unclear", "steps": [], "reward": "",
+            "region": "unclear", "steps": [], "reward": "",
             "deadline_utc": (d["times"][-1]["utc"] if d and d.get("times") else ""),
             "red_flags": [], "reason": "scripted",
         })

@@ -10,10 +10,10 @@ SAMPLE = {
     "summary": "One cheap campaign worth doing.",
     "campaigns": [
         {"code": "a" * 32, "title": "Trade to win", "url": "https://x/a", "verdict": "SKIP",
-         "est_cost_usd": None, "needs_trading_volume": True, "nigeria": "unclear",
+         "est_cost_usd": None, "needs_trading_volume": True, "region": "unclear",
          "reason": "Needs trading volume."},
         {"code": "b" * 32, "title": "Hold RLUSD", "url": "https://x/b", "verdict": "DO_IT",
-         "est_cost_usd": 0.01, "needs_trading_volume": False, "nigeria": "available",
+         "est_cost_usd": 0.01, "needs_trading_volume": False, "region": "available",
          "steps": ["Hold 0.01 RLUSD in Spot"], "reward": "600,000 XRP pool",
          "deadline_utc": "2026-11-20 00:00", "red_flags": ["weekly APR set by Binance"],
          "reason": "Only 0.01 RLUSD needed."},

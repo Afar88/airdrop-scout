@@ -22,7 +22,7 @@ EXCHANGE_LABEL = {"binance": "Binance", "okx": "OKX", "bitget": "Bitget", "kucoi
 
 
 def _region_label() -> str:
-    """'Nigeria' when SCOUT_COUNTRY=Nigeria, 'Region' in global mode."""
+    """The chosen country's name (SCOUT_COUNTRY, e.g. 'Nigeria'), or 'Region' in global mode (default)."""
     return region.country() or "Region"
 
 

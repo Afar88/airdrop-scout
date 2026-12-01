@@ -17,7 +17,7 @@ CODE = "a" * 32
 
 def camp(verdict="DO_IT", deadline="2026-12-07 00:00", code=CODE):
     return CampaignVerdict(code=code, title="Quiz", url="https://x/" + code, verdict=verdict,
-                           est_cost_usd=0, needs_trading_volume=False, nigeria="available",
+                           est_cost_usd=0, needs_trading_volume=False, region="available",
                            deadline_utc=deadline, reason="fits")
 
 
