@@ -15,7 +15,7 @@ Ollama or NEAR AI Cloud, picked by environment variables; Cortensor Portal is wi
 verifier only, with a "lite" verifier sized for its gateway). Portal answers, and once gave a real
 verdict, but no Portal check has passed validation yet: see [Cortensor Portal](#cortensor-portal).
 
-**Demo video (2 min):** https://www.youtube.com/watch?v=a2f2aSxvz9E
+**Demo video (74 s):** https://youtu.be/MSqWsr4ntFE
 
 > Read-only. It never signs in, touches a wallet, or places a trade. Not financial advice.
 
@@ -280,7 +280,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 135 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 135 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (20 sections plus a top-10 feedback list: bugs, rough edges, 0.1.10 → 0.1.22 changes, Portal runs), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; whole agent or verifier only, plus a Portal-sized "lite" verifier. 9 real Portal attempts logged on 2026-12-01 ([Cortensor Portal](#cortensor-portal)): Portal answers and gave one real verdict, but no check has passed validation yet; findings on latency, reasoning tokens and SDK overhead in [WHAT_WE_LEARNED.md §19–20](WHAT_WE_LEARNED.md). |
 | Bonus: bug reports + fix PRs | 4 original OpenMinion bugs reported, each confirmed by a maintainer, each with a fix PR: 3 merged (#383, #405, #436), 1 in review (#528). See [OpenMinion contributions](#openminion-contributions). |
@@ -307,7 +307,7 @@ are in [`verify/`](verify/).
 
 ## Links
 
-- Demo video: https://www.youtube.com/watch?v=a2f2aSxvz9E
+- Demo video: https://youtu.be/MSqWsr4ntFE
 - DoraHacks BUIDL: https://dorahacks.io/buidl/50259
 - [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md): how the pieces fit and which OpenMinion feature each uses
 - [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md): every finding, with dates and logs
