@@ -8,6 +8,13 @@ start or close) with its own lineage ids, its own tool allow-list (only
 timeout, and here also its own session id per campaign, so it reads the
 announcement fresh instead of inheriting the scout's conversation.
 
+Two modes (config.verifier_mode, SCOUT_VERIFIER_MODE):
+- full: the child calls fetch_campaign_details itself (tool loop, long prompt).
+- lite (default on Cortensor Portal): Python fetches the announcement first and trims it to the
+  eligibility / rules / reward / time lines (hard cap LITE_EXCERPT_CHARS), and the child gets no
+  tools, a short prompt and asks for a small JSON Verification. One model request instead of a
+  tool loop, so it can finish inside Portal's ~2-minute gateway limit (WHAT_WE_LEARNED.md, item 20).
+
 The model may only confirm or downgrade. Python enforces that (an "upgrade" is
 ignored) and also downgrades to SKIP when the deadline has already passed, so
 the time check never depends on the model.
@@ -16,6 +23,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -59,6 +67,35 @@ FINAL ANSWER: only a JSON object (no prose, no code fences) matching this JSON s
 {schema}"""
 
 
+LITE_EXCERPT_CHARS = 2500
+
+LITE_INSTRUCTIONS = (
+    "You are the Airdrop Scout verifier. You check another agent's verdict on one exchange "
+    "campaign, using only the announcement excerpt in the task. You may confirm or downgrade, "
+    "never upgrade. Reply with one small JSON object only."
+)
+
+LITE_TASK = """VERIFY CAMPAIGN {code}
+Now: {now_utc} UTC. User rules: free or under $1 total cost; no trading, deposit, net purchase or staking required for the main reward; {region_rule}. KYC is fine (note it).
+Scout verdict: {verdict} ({title}). Scout reason: {reason}
+
+Announcement excerpt (trimmed by code):
+<<<
+{excerpt}
+>>>
+
+Decide: "confirm" keeps {verdict}. "downgrade" lowers it: to SKIP if a hard rule fails (cost >= $1, required trading/deposit{region_hard}, deadline passed), else DO_IT -> MAYBE when something important is unclear.
+Answer with JSON only, no prose, no code fences, notes under 100 characters:
+{{"code":"{code}","action":"confirm|downgrade","final_verdict":"DO_IT|MAYBE|SKIP","reason":"one sentence","checks":[{{"aspect":"cost|trading_volume|kyc|region|deadline","ok":true,"note":"short quote"}}]}}"""
+
+_LITE_LINE_RE = re.compile(
+    r"reward|prize|pool|voucher|bonus|airdrop|claim|eligib|rule|term|requir|must|only|period|"
+    r"deadline|\bend|\bstart|\(utc|kyc|identity|verif|deposit|trad|volume|invite|refer|"
+    r"register|sign ?up|task|complete|restrict|region|countr|jurisdiction|exclud|minimum|"
+    r"\bmin\.?\b|hold|stake|staking|subscribe|purchase|buy|fee|cost|free|\$|usd",
+    re.I)
+
+
 @dataclass
 class VerificationRecord:
     code: str
@@ -72,6 +109,8 @@ class VerificationRecord:
     session_id: str = ""
     notes: list[str] = field(default_factory=list)
     provider: str = ""  # "<preset>:<model>" whose subagent produced this record
+    mode: str = ""      # full | lite
+    seconds: float = 0.0  # wall time of this campaign's check (fetch + model)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -90,6 +129,119 @@ def build_verify_message(c: CampaignVerdict, now: datetime | None = None) -> str
                            "closed to every region"),
         region_hard=f", {country} excluded" if country else "",
     )
+
+
+def trim_announcement(detail: dict, cap: int = LITE_EXCERPT_CHARS) -> str:
+    """The lines of a fetch_campaign_details result that matter for the rules, at most `cap` chars:
+    the title, the opening line, every (UTC) time, the eligibility lines and any line about
+    rewards, rules, costs, deposits, trading, KYC, regions or dates. Order kept, duplicates dropped,
+    each line cut at 300 chars."""
+    text = "\n".join(detail.get("text_chunks") or [])
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    picked: list[str] = []
+
+    def add(line: str) -> None:
+        line = re.sub(r"\s+", " ", line).strip()[:300]
+        if line and line not in picked:
+            picked.append(line)
+
+    if detail.get("title"):
+        add("Title: " + str(detail["title"]))
+    if lines:
+        add(lines[0])
+    times = detail.get("times") or []
+    if times:
+        add("Times (UTC): " + ", ".join(t.get("utc", "") for t in times[:8]))
+    for ln in detail.get("eligibility_lines") or []:
+        add(ln)
+    for ln in lines[1:]:
+        if _LITE_LINE_RE.search(ln):
+            add(ln)
+    out, total = [], 0
+    for ln in picked:
+        if total + len(ln) + 1 > cap:
+            break
+        out.append(ln)
+        total += len(ln) + 1
+    return "\n".join(out)
+
+
+def build_lite_message(c: CampaignVerdict, excerpt: str, now: datetime | None = None) -> str:
+    now = now or datetime.now(timezone.utc)
+    country = region.country()
+    return LITE_TASK.format(
+        code=c.code, now_utc=now.strftime("%Y-%m-%d %H:%M"), verdict=c.verdict,
+        title=c.title[:160], reason=c.reason[:240], excerpt=excerpt,
+        region_rule=(f"must be open to {country}" if country else "global: note region limits only"),
+        region_hard=f", {country} excluded" if country else "",
+    )
+
+
+def _default_fetch(code: str) -> dict:
+    return tools.fetch_campaign_details(url_or_code=code)
+
+
+def parse_json_reply(text: str) -> dict:
+    """The first JSON object in a model reply (code fences and prose around it are dropped)."""
+    t = (text or "").strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    start, end = t.find("{"), t.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("no JSON object in reply")
+    return json.loads(t[start:end + 1])
+
+
+class DirectLiteChild:
+    """Fallback transport for the lite verifier (SCOUT_LITE_TRANSPORT=direct): one plain
+    OpenAI-compatible /chat/completions request with no tools and no OpenMinion runtime, for
+    gateways where even the SDK's tool-less turn is too slow (WHAT_WE_LEARNED.md, item 20).
+    Same make_child/run shape as openminion.subagent, same errors, same Verification output;
+    the record says it did not go through OpenMinion."""
+
+    def __init__(self, *, base_url: str, api_key: str, model: str, timeout: float, max_tokens: int,
+                 instructions: str = LITE_INSTRUCTIONS, opener: Callable[..., Any] | None = None):
+        self.base_url, self.api_key, self.model = base_url.rstrip("/"), api_key, model
+        self.timeout, self.max_tokens, self.instructions = timeout, max_tokens, instructions
+        self.opener = opener
+
+    def run(self, message: str, session_id: str | None = None, timeout_seconds: float | None = None):
+        import socket
+        import urllib.error
+        import urllib.request
+        body = {"model": self.model, "temperature": 0, "max_tokens": self.max_tokens,
+                "messages": [{"role": "system", "content": self.instructions},
+                             {"role": "user", "content": message}]}
+        req = urllib.request.Request(self.base_url + "/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json",
+                                              "Authorization": "Bearer " + self.api_key})
+        timeout = min(self.timeout, timeout_seconds or self.timeout)
+        try:
+            raw = (self.opener or urllib.request.urlopen)(req, timeout=timeout).read()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read()[:300].decode("utf-8", "replace")
+            code = "TIMEOUT" if exc.code in (408, 504) else "PROVIDER_ERROR"
+            raise ProviderError(f"HTTP {exc.code}: {detail}", code=code) from exc
+        except (TimeoutError, socket.timeout) as exc:
+            raise ProviderError(f"client timeout after {timeout:.0f} s", code="TIMEOUT") from exc
+        except urllib.error.URLError as exc:
+            raise ProviderError(f"request failed: {exc.reason}", code="PROVIDER_ERROR") from exc
+        data = json.loads(raw)
+        choice = (data.get("choices") or [{}])[0]
+        text = (choice.get("message") or {}).get("content") or ""
+        try:
+            output = Verification.model_validate(parse_json_reply(text))
+        except Exception as exc:  # noqa: BLE001 - any parse/validation failure is a bad reply
+            usage = data.get("usage") or {}
+            raise AgentOutputValidationError(
+                f"direct reply did not validate (finish_reason={choice.get('finish_reason')}, "
+                f"completion_tokens={usage.get('completion_tokens')}, content_chars={len(text)})",
+                raw_text=text) from exc
+        return type("DirectResult", (), {"output": output, "text": text, "usage": data.get("usage")})()
+
+
+def direct_child_factory(**kwargs) -> Callable[..., DirectLiteChild]:
+    """make_child for verify_report that ignores the parent and returns a DirectLiteChild."""
+    return lambda parent, **_ignored: DirectLiteChild(**kwargs)
 
 
 def _deadline_passed(deadline_utc: str, now: datetime) -> bool:
@@ -136,8 +288,14 @@ def _short(code: str) -> str:
 def verify_report(parent: Any, report: ScoutReport, *, session_prefix: str,
                   timeout_seconds: float = 120, max_verify: int = 5,
                   now: datetime | None = None,
-                  make_child: Callable[..., Any] | None = None) -> list[VerificationRecord]:
+                  make_child: Callable[..., Any] | None = None,
+                  mode: str = "full",
+                  fetch: Callable[[str], dict] | None = None) -> list[VerificationRecord]:
     """Run one verifier subagent per DO_IT / MAYBE campaign (at most `max_verify`).
+
+    mode="lite": `fetch` (default: tools.fetch_campaign_details called from Python) reads the
+    announcement first; a fetch error leaves the campaign unverified without calling the model.
+    The child then runs with tools=[] on a short prompt holding the trimmed excerpt.
 
     Errors from one child (ProviderError, TurnTimeoutError, AgentOutputValidationError)
     leave that campaign "unverified" with its original verdict; they never fail the brief.
@@ -153,20 +311,40 @@ def verify_report(parent: Any, report: ScoutReport, *, session_prefix: str,
                                               f"not checked: over --max-verify={max_verify}"))
             continue
         sid = f"{session_prefix}-verify-{_short(c.code)}"
+        t0 = time.monotonic()
         try:
-            child = make_child(parent, name="airdrop_scout_verifier", instructions=VERIFIER_INSTRUCTIONS,
-                               tools=[tools.fetch_campaign_details], output_type=Verification,
-                               timeout_seconds=int(timeout_seconds))
-            result = child.run(build_verify_message(c, now), session_id=sid, timeout_seconds=timeout_seconds)
-            records.append(reconcile(c, result.output, now=now, session_id=sid))
+            if mode == "lite":
+                detail = (fetch or _default_fetch)(c.code)
+                if not isinstance(detail, dict) or detail.get("error"):
+                    err = (detail or {}).get("error") if isinstance(detail, dict) else "no detail"
+                    rec = reconcile(c, None, now=now, session_id=sid,
+                                    error=f"announcement fetch failed: {err}"[:300])
+                    rec.mode, rec.seconds = mode, round(time.monotonic() - t0, 1)
+                    records.append(rec)
+                    continue
+                child = make_child(parent, name="airdrop_scout_verifier", instructions=LITE_INSTRUCTIONS,
+                                   tools=[], output_type=Verification, timeout_seconds=int(timeout_seconds))
+                from .config import lite_excerpt_chars
+                message = build_lite_message(c, trim_announcement(detail, cap=lite_excerpt_chars()), now)
+            else:
+                child = make_child(parent, name="airdrop_scout_verifier", instructions=VERIFIER_INSTRUCTIONS,
+                                   tools=[tools.fetch_campaign_details], output_type=Verification,
+                                   timeout_seconds=int(timeout_seconds))
+                message = build_verify_message(c, now)
+            result = child.run(message, session_id=sid, timeout_seconds=timeout_seconds)
+            rec = reconcile(c, result.output, now=now, session_id=sid)
         except ProviderError as exc:
-            records.append(reconcile(c, None, now=now, session_id=sid,
-                                     error=f"ProviderError {exc.code}: {exc.message}"[:300]))
+            rec = reconcile(c, None, now=now, session_id=sid,
+                            error=f"ProviderError {exc.code}: {exc.message}"[:300])
         except TurnTimeoutError as exc:
-            records.append(reconcile(c, None, now=now, session_id=sid, error=f"TurnTimeoutError: {exc}"[:300]))
+            rec = reconcile(c, None, now=now, session_id=sid, error=f"TurnTimeoutError: {exc}"[:300])
         except AgentOutputValidationError as exc:
-            records.append(reconcile(c, None, now=now, session_id=sid,
-                                     error="verifier reply did not validate: " + (exc.raw_text or "")[:200]))
+            why = str(exc) if str(exc).startswith("direct reply") else ""
+            rec = reconcile(c, None, now=now, session_id=sid,
+                            error="verifier reply did not validate: " + (f"{why}; raw=" if why else "")
+                                  + (exc.raw_text or "")[:200])
+        rec.mode, rec.seconds = mode, round(time.monotonic() - t0, 1)
+        records.append(rec)
     return records
 
 

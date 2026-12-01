@@ -12,7 +12,8 @@ Actions and can post the brief to Telegram.
 
 **Built for:** Cortensor Hackathon #5 (OpenMinion track). Runs on OpenRouter, OpenAI,
 Ollama or NEAR AI Cloud, picked by environment variables; Cortensor Portal is wired too (whole agent or
-verifier only), but its real run on 2026-12-01 timed out: see [Cortensor Portal](#cortensor-portal).
+verifier only, with a "lite" verifier sized for its gateway), but no Portal check has finished yet:
+see [Cortensor Portal](#cortensor-portal).
 
 **Demo video (2 min):** https://www.youtube.com/watch?v=a2f2aSxvz9E
 
@@ -43,7 +44,7 @@ python -m airdrop_scout --days 3 --no-mark-seen
 
 Step 2 prints a brief and a line like
 `[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
-Step 3 ends with `115 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+Step 3 ends with `133 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
 
 **What to expect (real brief, 2026-12-01, trimmed; made before the country setting existed, when the rule was fixed to
@@ -131,7 +132,7 @@ Add these repository secrets (Settings → Secrets and variables → Actions). A
 | --- | --- |
 | `OPENROUTER_API_KEY` | The full agent (scout + verifier). Default model `google/gemma-4-31b-it:free`; repo variable `SCOUT_MODEL` changes it. Without it the job runs the tools-only brief and says so. |
 | `NEAR_AI_API_KEY` | Backup: if OpenRouter answers 402, 429 or another provider error, the run retries once on NEAR AI Cloud. With only this key, NEAR AI is the main provider. |
-| `CORTENSOR_API_KEY` | Opt-in, with the repo **variable** `SCOUT_VERIFIER_PROVIDER=cortensor-portal`: the verifier runs on Cortensor Portal (at most 2 checks, 300 s each). Read [Cortensor Portal](#cortensor-portal) first: on 2026-12-01 it did not finish a check. |
+| `CORTENSOR_API_KEY` | Opt-in, with the repo **variable** `SCOUT_VERIFIER_PROVIDER=cortensor-portal`: the verifier runs on Cortensor Portal in lite mode (at most 2 checks). Read [Cortensor Portal](#cortensor-portal) first: on 2026-12-01 no check finished (7 attempts, full and lite). |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | After the commit, [`scripts/send_telegram.py`](scripts/send_telegram.py) posts a short summary: count per exchange, each DO IT (name, what to do, reward, deadline in WAT, link), skipped count, and the mode. A Telegram error never fails the job. |
 
 The country rule comes from the repository **variable** `SCOUT_COUNTRY` (not a secret); leave
@@ -165,15 +166,46 @@ the whole agent (`SCOUT_PROVIDER=cortensor-portal`), or only the verifier subage
 the scout runs on OpenRouter or NEAR AI. `scripts/verify_saved.py` re-runs only the verifier on a
 saved brief, to test a provider without a new scout turn.
 
-**Honest status (real run, 2026-12-01, [`runs/2026-12-01-portal.log`](runs/2026-12-01-portal.log)):**
-the API key works and small direct calls work (gemma4 even returned a correct tool call, in 90 s),
-but **no verifier check finished through OpenMinion in 3 attempts**: gemma4 → HTTP 504 after about
-2 minutes; gemma4 again → HTTP 502 "Model returned a function that was not advertised in this
-request"; oss-20b → HTTP 504 after about 2 minutes. The verifier's full prompt (instructions, tool
-schema, `submit_output`) seems too slow for the Portal gateway's time limit, and gemma4 can name a
-tool that was not offered. Each failure left the pick "unverified" with its original verdict; the
-brief still came out (scout on NEAR AI, 80 s). Portal stays opt-in; details in
-[WHAT_WE_LEARNED.md §19](WHAT_WE_LEARNED.md).
+**Lite verifier (default on Portal).** `SCOUT_VERIFIER_MODE=lite` (auto when the verifier's
+provider is `cortensor-portal`; `full` forces the tool-using verifier) makes each check one short
+model turn instead of a tool loop:
+
+1. Python fetches the announcement and keeps only the title, opening line, `(UTC)` times,
+   eligibility lines and lines about rewards, rules, costs, deposits, trading, KYC and regions,
+   capped at `SCOUT_LITE_EXCERPT_CHARS` (default 2,500).
+2. `openminion.subagent(..., tools=[], output_type=Verification)` gets a short prompt with that
+   excerpt and asks for one small JSON object (confirm or downgrade only; Python still blocks
+   upgrades and checks the deadline).
+3. The verifier's own runtime has a client timeout under the gateway limit
+   (`SCOUT_LITE_TIMEOUT`, default 110 s) and `max_tokens` (`SCOUT_LITE_MAX_TOKENS`, default 1,500).
+
+`SCOUT_LITE_TRANSPORT=direct` sends the same prompt as one plain OpenAI-compatible request with
+no OpenMinion runtime. It's a fallback for slow gateways and doesn't count as SDK use; the record
+says so in its notes.
+
+```bash
+python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20b            # lite, SDK
+python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20b --transport direct
+```
+
+**Honest status (real runs, 2026-12-01): no Portal check has finished yet.**
+
+| Run | Model | Mode | Result |
+| --- | --- | --- | --- |
+| [`portal.log`](runs/2026-12-01-portal.log) #1 | gemma4 | full (tools) | HTTP 504 after about 130 s |
+| #2 | gemma4 | full | HTTP 502 "Model returned a function that was not advertised" (78 s) |
+| #3 | oss-20b | full | HTTP 504 after 124 s |
+| [`portal-lite.log`](runs/2026-12-01-portal-lite.log) #1 | oss-20b | lite, SDK | client timeout at 110 s (first request) |
+| #2 | qwen | lite, SDK | client timeout at 110 s (first request) |
+| #3 | oss-20b | lite, direct (3.4k-char prompt) | client timeout at 110 s |
+| #4 | oss-20b | lite, direct (1.9k-char prompt, max_tokens 1,000, 118 s) | **HTTP 200 in 103.5 s**, but the reply was empty |
+
+So a small enough request does come back inside the gateway limit, but the answer was empty. The
+likely cause is that oss-20b spent its token limit on reasoning; we didn't record that run's
+`finish_reason`, but the client records it now. Through OpenMinion even the tool-less turn didn't
+finish, because the SDK adds about 7.9 KB of system context and a second "freshness" classifier
+call to every turn ([WHAT_WE_LEARNED.md §20](WHAT_WE_LEARNED.md)). Every failure left the pick
+`unverified` with its original verdict, and the brief still came out. Portal stays opt-in.
 
 ## How it works
 
@@ -205,7 +237,8 @@ brief still came out (scout on NEAR AI, 80 s). Portal stays opt-in; details in
    returns a `ScoutReport` that OpenMinion validates.
 2. **Verifier subagent.** For each DO IT and MAYBE, `openminion.subagent(...)` makes a second
    agent on the same runtime with only `fetch_campaign_details`. It re-reads the announcement
-   and returns a typed `Verification`. Python only lets it confirm or downgrade, and downgrades to
+   and returns a typed `Verification`. On Cortensor Portal it runs in lite mode instead: Python
+   pre-fetches a trimmed excerpt and the subagent gets no tools (see [Cortensor Portal](#cortensor-portal)). Python only lets it confirm or downgrade, and downgrades to
    SKIP itself when the deadline has passed.
 3. **Exchanges.** Binance (CMS article API), Bitget (`api.bitget.com` announcements API + its
    article pages), OKX (`/api/v5/support/announcements` + its help pages) and KuCoin

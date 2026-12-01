@@ -28,6 +28,15 @@ Verifier on another provider (see verifier_choice):
                            e.g. cortensor-portal (needs CORTENSOR_API_KEY); empty = same as scout
   SCOUT_VERIFIER_MODEL     model id for it (default: the preset's; Portal: gemma4)
   CORTENSOR_BASE_URL       Portal endpoint override (default https://api.cortensor.app/v1; tests)
+  SCOUT_VERIFIER_MODE      full | lite | auto (default auto = lite on cortensor-portal, else full).
+                           lite: Python fetches and trims the announcement, the subagent gets no
+                           tools, a short prompt and a small JSON answer, with a client timeout
+                           under Portal's ~2-minute gateway limit (see verifier.verify_report).
+  SCOUT_LITE_TIMEOUT       lite per-request client timeout in seconds (default 110)
+  SCOUT_LITE_MAX_TOKENS    lite max_tokens per request (default 1500)
+  SCOUT_LITE_EXCERPT_CHARS lite announcement excerpt cap in characters (default 2500)
+  SCOUT_LITE_TRANSPORT     sdk (default: openminion.subagent with tools=[]) | direct (one plain
+                           OpenAI-compatible request, no OpenMinion; fallback for slow gateways)
 """
 from __future__ import annotations
 
@@ -153,6 +162,43 @@ def verifier_choice(primary: ProviderChoice, env: dict[str, str] | None = None) 
     return choice
 
 
+LITE_DEFAULT_TIMEOUT = 110      # seconds; Portal's gateway answers 504 at ~124-130 s
+LITE_DEFAULT_MAX_TOKENS = 1500  # room for a reasoning model's thinking plus a ~600-char JSON reply
+LITE_AUTO_PRESETS = ("cortensor-portal",)
+
+
+def verifier_mode(preset: str, env: dict[str, str] | None = None) -> str:
+    """'lite' or 'full' for a verifier running on `preset` (SCOUT_VERIFIER_MODE, default auto)."""
+    env = dict(os.environ if env is None else env)
+    mode = (env.get("SCOUT_VERIFIER_MODE") or "auto").strip().lower()
+    if mode in ("full", "lite"):
+        return mode
+    if mode != "auto":
+        raise ValueError(f"SCOUT_VERIFIER_MODE={mode!r} not supported; pick full, lite or auto")
+    return "lite" if preset in LITE_AUTO_PRESETS else "full"
+
+
+def lite_excerpt_chars(env: dict[str, str] | None = None) -> int:
+    env = dict(os.environ if env is None else env)
+    return _positive(env, "SCOUT_LITE_EXCERPT_CHARS", 2500)
+
+
+def lite_transport(env: dict[str, str] | None = None) -> str:
+    env = dict(os.environ if env is None else env)
+    t = (env.get("SCOUT_LITE_TRANSPORT") or "sdk").strip().lower()
+    if t not in ("sdk", "direct"):
+        raise ValueError(f"SCOUT_LITE_TRANSPORT={t!r} not supported; pick sdk or direct")
+    return t
+
+
+def _positive(env: dict, key: str, default: int) -> int:
+    try:
+        v = int(float((env.get(key) or "").strip() or default))
+    except ValueError:
+        return default
+    return v if v > 0 else default
+
+
 def fallback_choice(primary: ProviderChoice, env: dict[str, str] | None = None) -> ProviderChoice | None:
     """The NEAR AI Cloud fallback for `primary`, or None when it cannot or should not run:
     NEAR_AI_API_KEY unset, SCOUT_FALLBACK=0, or the primary already is NEAR AI.
@@ -165,7 +211,11 @@ def fallback_choice(primary: ProviderChoice, env: dict[str, str] | None = None) 
     return _preset_choice(FALLBACK_PRESET, env)
 
 
-def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> dict:
+def build_config(choice: ProviderChoice, env: dict[str, str] | None = None, *, lite: bool = False) -> dict:
+    """OpenMinion config for `choice`. lite=True (the lite verifier's own runtime) caps the
+    per-request client timeout (SCOUT_LITE_TIMEOUT, default 110 s, never above the preset's) and
+    sets max_tokens (SCOUT_LITE_MAX_TOKENS, default 1500), which the openai adapter sends when a
+    request has none of its own."""
     env = dict(os.environ if env is None else env)
     p = PRESETS[choice.preset]
     agent = {
@@ -201,15 +251,20 @@ def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> d
         block["api_key_env"] = p["key_env"]
     if p.get("provider_identity"):
         block["provider_identity"] = dict(p["provider_identity"])
+    if lite:
+        block["timeout_seconds"] = min(p["timeout_seconds"],
+                                       _positive(env, "SCOUT_LITE_TIMEOUT", LITE_DEFAULT_TIMEOUT))
+        block["max_tokens"] = _positive(env, "SCOUT_LITE_MAX_TOKENS", LITE_DEFAULT_MAX_TOKENS)
     cfg["providers"] = {p["provider"]: block}
     return cfg
 
 
-def write_config(choice: ProviderChoice, directory: Path | str, name: str = "agents.json") -> Path:
+def write_config(choice: ProviderChoice, directory: Path | str, name: str = "agents.json",
+                 *, lite: bool = False) -> Path:
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / name
-    path.write_text(json.dumps(build_config(choice), indent=2) + "\n")
+    path.write_text(json.dumps(build_config(choice, lite=lite), indent=2) + "\n")
     return path
 
 

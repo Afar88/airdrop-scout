@@ -96,6 +96,12 @@ def main(argv: list[str] | None = None) -> int:
         print(str(e), file=sys.stderr)
         return 1
     on_portal = (verifier or choice).preset == "cortensor-portal"
+    from .config import verifier_mode
+    try:
+        lite = verifier_mode((verifier or choice).preset) == "lite"
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 1
 
     from .agent import run_scout
     fallback = fallback_choice(choice)
@@ -107,7 +113,8 @@ def main(argv: list[str] | None = None) -> int:
                     session_id=a.session, max_details=a.max_details,
                     force_list_tool=not a.no_force_list, verify=not a.no_verify,
                     max_verify=a.max_verify, verifier=verifier,
-                    verify_timeout_seconds=a.verify_timeout or (600 if on_portal else 120))
+                    verify_timeout_seconds=a.verify_timeout or (300 if on_portal and lite else
+                                                                 600 if on_portal else 120))
     if not res.ok:
         print(f"[scout] {res.error_kind} failure (session={res.session_id}): {res.error}", file=sys.stderr)
         if res.raw_text:

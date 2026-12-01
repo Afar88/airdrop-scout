@@ -1,0 +1,74 @@
+{
+  "attempt_1_oss-20b_lite_sdk": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+      "checks": [],
+      "error": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+      "session_id": "verify-saved-20261201-163011-verify-3a34aacb",
+      "notes": [],
+      "provider": "cortensor-portal:oss-20b",
+      "mode": "lite",
+      "seconds": 116.5
+    }
+  ],
+  "attempt_2_qwen_lite_sdk": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+      "checks": [],
+      "error": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+      "session_id": "verify-saved-20261201-163331-verify-3a34aacb",
+      "notes": [],
+      "provider": "cortensor-portal:qwen",
+      "mode": "lite",
+      "seconds": 115.0
+    }
+  ],
+  "attempt_3_oss-20b_lite_direct": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError TIMEOUT: client timeout after 110 s",
+      "checks": [],
+      "error": "ProviderError TIMEOUT: client timeout after 110 s",
+      "session_id": "verify-saved-20261201-163714-verify-3a34aacb",
+      "notes": [
+        "lite-direct: plain OpenAI-compatible request, not through OpenMinion"
+      ],
+      "provider": "cortensor-portal:oss-20b",
+      "mode": "lite",
+      "seconds": 110.5
+    }
+  ],
+  "attempt_4_oss-20b_lite_direct_small": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "verifier reply did not validate: ",
+      "checks": [],
+      "error": "verifier reply did not validate: ",
+      "session_id": "verify-saved-20261201-164005-verify-3a34aacb",
+      "notes": [
+        "lite-direct: plain OpenAI-compatible request, not through OpenMinion"
+      ],
+      "provider": "cortensor-portal:oss-20b",
+      "mode": "lite",
+      "seconds": 103.5
+    }
+  ]
+}

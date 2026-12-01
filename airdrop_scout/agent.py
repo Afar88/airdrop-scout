@@ -18,7 +18,7 @@ from openminion import (
 from . import region, tools
 from typing import Callable
 
-from .config import ProviderChoice, write_config
+from .config import ProviderChoice, lite_transport, verifier_mode, write_config
 from .models import ScoutReport, schema_hint
 from .timeutil import WAT
 from .verifier import VERIFIER_INSTRUCTIONS, verify_report
@@ -137,6 +137,10 @@ def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, day
     """One bounded agent run with an explicit session, deadline and clean close."""
     config_path = write_config(choice, config_dir, config_name)
     apply_turn_token_budget()
+    if verify and verifier is None and verifier_mode(choice.preset) == "lite":
+        # Lite verifier (default on Cortensor Portal): it needs its own runtime with the short client
+        # timeout and max_tokens, so it runs after the scout on a separate parent like below.
+        verifier = choice
     try:
         # `with` closes the runtime the Agent created, even on errors.
         with Agent(
@@ -217,13 +221,21 @@ def _reverify_on(fallback: ProviderChoice, report: ScoutReport, failed: list, *,
 
 
 def _verify_on(verifier: ProviderChoice, report: ScoutReport, *, config_dir: Path, session_id: str,
-               max_verify: int, verify_timeout_seconds: float) -> list:
-    config_path = write_config(verifier, config_dir, f"agents-verifier-{verifier.preset}.json")
+               max_verify: int, verify_timeout_seconds: float, mode: str | None = None) -> list:
+    """Verifier subagents on `verifier`'s own runtime. mode None = verifier_mode(preset): lite on
+    Cortensor Portal (pre-fetched excerpt, no tools, client timeout under the gateway's limit)."""
+    mode = mode or verifier_mode(verifier.preset)
+    if mode == "lite" and lite_transport() == "direct":
+        return _verify_direct(verifier, report, session_id=session_id, max_verify=max_verify,
+                              verify_timeout_seconds=verify_timeout_seconds)
+    config_path = write_config(verifier, config_dir, f"agents-verifier-{verifier.preset}"
+                               + ("-lite" if mode == "lite" else "") + ".json", lite=mode == "lite")
     try:
         with Agent(name="airdrop_scout", config_path=str(config_path), agent_id="scout",
                    instructions=VERIFIER_INSTRUCTIONS, session_id=session_id) as parent:
             records = verify_report(parent, report, session_prefix=session_id,
-                                    timeout_seconds=verify_timeout_seconds, max_verify=max_verify)
+                                    timeout_seconds=verify_timeout_seconds, max_verify=max_verify,
+                                    mode=mode)
     except ProviderError as exc:  # the verifier runtime itself could not start
         from .verifier import reconcile
         now = datetime.now(timezone.utc)
@@ -231,6 +243,25 @@ def _verify_on(verifier: ProviderChoice, report: ScoutReport, *, config_dir: Pat
                    for c in report.campaigns if c.verdict in ("DO_IT", "MAYBE")][:max_verify]
     for r in records:
         r.provider = label(verifier)
+        r.mode = r.mode or mode
+    return records
+
+
+def _verify_direct(verifier: ProviderChoice, report: ScoutReport, *, session_id: str, max_verify: int,
+                   verify_timeout_seconds: float) -> list:
+    """Lite verifier over a plain OpenAI-compatible call (SCOUT_LITE_TRANSPORT=direct): no
+    OpenMinion runtime, so it does NOT count as SDK usage; kept as a fallback for slow gateways."""
+    from .config import build_config
+    from .verifier import direct_child_factory
+    block = next(iter(build_config(verifier, lite=True).get("providers", {}).values()), {})
+    key = os.environ.get(block.get("api_key_env") or "", "")
+    make_child = direct_child_factory(base_url=block["base_url"], api_key=key, model=verifier.model,
+                                      timeout=block["timeout_seconds"], max_tokens=block["max_tokens"])
+    records = verify_report(None, report, session_prefix=session_id, timeout_seconds=verify_timeout_seconds,
+                            max_verify=max_verify, mode="lite", make_child=make_child)
+    for r in records:
+        r.provider = label(verifier)
+        r.notes.append("lite-direct: plain OpenAI-compatible request, not through OpenMinion")
     return records
 
 

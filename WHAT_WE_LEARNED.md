@@ -489,7 +489,56 @@ requests per 2 h, 1,000 per 7 days, so we kept to 3 direct probes and 3 verifier
   runtime, so the scout and the verifier can use different providers in one run. In the daily
   workflow it is opt-in (repo variable) and capped at 2 checks of 300 s.
 - **Next to try:** a shorter verifier turn for Portal (pre-fetched announcement text, no tools,
-  plain JSON reply), and `qwen`, which we did not try to stay inside the request budget.
+  plain JSON reply), and `qwen`, which we did not try to stay inside the request budget. Done
+  in §20.
+
+## 20. A "lite" verifier for Portal, and what a tool-less OpenMinion turn still sends (2026-12-01)
+
+We built `SCOUT_VERIFIER_MODE=lite`, which is automatic when the verifier runs on
+`cortensor-portal`. Python fetches the announcement and trims it to the rule, reward and time
+lines (2,500 characters at most). `openminion.subagent(..., tools=[], output_type=Verification)`
+then gets a short prompt and asks for one small JSON object. The verifier's own runtime has
+`timeout_seconds` 110 and `max_tokens` 1,500 in its `openai` provider block; the adapter sends
+`max_tokens` when a request has none of its own.
+
+**What OpenMinion still sends with `tools=[]`** (seen on the mock server,
+`tests/test_verifier_lite.py`):
+
+- **Entry call:** no `tools` key at all, so the 502 "function not advertised" can't happen there.
+  But the system message is about 7.9 KB before our prompt: the task-update contract, the
+  `enabled_tools` list of built-in tools, the `[TASK HEADER]` style overrides and the active
+  state JSON. Our lite prompt (about 3.4 KB, or about 1.9 KB with a 900-character excerpt) is the
+  smaller part.
+- **Freshness classifier:** a second request after the entry call, with
+  `tool_choice=submit_output`, because a tool-less entry reply has no typed freshness contract
+  (`loop/orchestration.py::_apply_entry_freshness`). If it fails, the turn continues
+  (`classifier_failed`). It still costs one more Portal request, and 2 if the reply isn't valid.
+  We found no setting to turn it off; the only skip is a message that starts with a registered
+  tool name.
+
+**Real Portal runs** ([`runs/2026-12-01-portal-lite.log`](runs/2026-12-01-portal-lite.log), saved
+report with 1 MAYBE pick, `scripts/verify_saved.py`; 4 attempts to stay inside the free plan):
+
+1. oss-20b, lite, SDK: client timeout at 110 s on the entry request.
+2. qwen, lite, SDK: client timeout at 110 s on the entry request.
+3. oss-20b, lite, **direct** (`SCOUT_LITE_TRANSPORT=direct`: one plain OpenAI-compatible request,
+   no OpenMinion), 3.4 KB prompt: client timeout at 110 s.
+4. oss-20b, lite, direct, 900-character excerpt (1.9 KB prompt), `max_tokens` 1,000, 118 s timeout:
+   **HTTP 200 in 103.5 s, but `content` was empty.** We didn't record `finish_reason` in that
+   build. It's most likely `length`: the reasoning used up the token limit, as gemma4 did with
+   `max_tokens` 200 in §19. The client now records `finish_reason`, `completion_tokens` and the
+   content length.
+
+**What it means:** Portal's latency depends on the size of the request. Only the smallest request
+got back inside the gateway's ~124 s limit, and the OpenMinion turn adds about 7.9 KB plus a second
+request on top of any prompt. So no tool-using or tool-less OpenMinion verifier turn finished on
+the hosted Portal on 2026-12-01, and the direct fallback came back empty. We didn't try gemma4 in
+lite mode, to stay inside the 4-attempt budget.
+
+**Next to try:** the direct call with `max_tokens` about 3,000 and a 600-character excerpt, which
+gives the reasoning room and stays small. After that, gemma4 in lite mode. Upstream, a way to
+skip the freshness classifier and trim the runtime context for a typed, tool-less subagent would
+help every slow provider.
 
 ## Data-source quirks (not OpenMinion)
 

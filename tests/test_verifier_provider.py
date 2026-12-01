@@ -14,7 +14,8 @@ import test_agent_mock as tam
 
 ENV_KEYS = ("SCOUT_PROVIDER", "SCOUT_MODEL", "SCOUT_BASE_URL", "OPENROUTER_API_KEY", "OPENAI_API_KEY",
             "CORTENSOR_API_KEY", "CORTENSOR_BASE_URL", "NEAR_AI_API_KEY", "NEAR_AI_BASE_URL",
-            "NEAR_AI_MODEL", "SCOUT_FALLBACK", "SCOUT_VERIFIER_PROVIDER", "SCOUT_VERIFIER_MODEL")
+            "NEAR_AI_MODEL", "SCOUT_FALLBACK", "SCOUT_VERIFIER_PROVIDER", "SCOUT_VERIFIER_MODEL",
+            "SCOUT_VERIFIER_MODE", "SCOUT_LITE_TIMEOUT", "SCOUT_LITE_MAX_TOKENS")
 
 
 def test_verifier_choice_rules():
@@ -75,8 +76,9 @@ def scout_and_portal(tmp_path, monkeypatch, offline_tools):
 
 
 @pytest.mark.integration
-def test_verifier_runs_on_portal_while_scout_stays_on_near(scout_and_portal, tmp_path):
+def test_verifier_runs_on_portal_while_scout_stays_on_near(scout_and_portal, tmp_path, monkeypatch):
     scout, portal = scout_and_portal
+    monkeypatch.setenv("SCOUT_VERIFIER_MODE", "full")      # the tool-using verifier; lite is tested below
     from airdrop_scout.agent import run_scout
     choice = choose_provider()
     v = verifier_choice(choice)
