@@ -10,6 +10,33 @@ OpenAI-compatible server in `tests/mock_openai.py`.
 **2026-12-01:** upgraded to **openminion 0.1.22**. What changed and what broke is in
 §12; items 4, 5 and 7 were re-checked on 0.1.22 and still hold.
 
+## Top 10 actionable feedback (short version)
+
+1. **Bugs we reported and fixed:** `@tool` + postponed annotations (§1, #376 → PR #383, merged),
+   `run_state="completed"` after a runtime error (§2, #384 → PR #405, in 0.1.12), model/dataclass
+   tool args as dicts (§10a, #435 → PR #436, in 0.1.14), aliased tool args via `Agent.run`
+   (#454 → PR #528, in review).
+2. **A tool that needs approval should not look like success.** On 0.1.22 a plain `@tool` asks
+   for confirmation; with no `approval_callback` the turn returns the prompt as its answer.
+   Raise or return a typed "approval required" status, and say in the docs that lookups need
+   `min_scope="READ_ONLY"` (§12).
+3. **Token budget exhaustion should be typed.** Going over the 100k per-turn budget ends the turn
+   with plain text, not an exception (§12).
+4. **Send the `output_type` schema** (or use provider `response_format`), and drop the "Never
+   expose raw JSON" line when a typed output is asked for (§5).
+5. **Warn when `instructions` are truncated** (about 650–890 characters kept), or keep them out of
+   the identity budget (§4).
+6. **Document the tool-result limits** (1,200 chars per string, 16 items) and tell the model when
+   it was cut (§6).
+7. **Make the documented minimal config work from the SDK** (default `console` channel) and don't
+   save a session for a denied turn (§3).
+8. **`AgentRunResult.text` should be the raw reply** without the `"<agent>: "` prefix (§7).
+9. **Let a typed, tool-less subagent be small:** an option to skip the freshness classifier and
+   trim the ~7.9 KB system context; it decides whether a turn fits a slow gateway (§20).
+10. **Portal:** document the ~124 s gateway cut-off and that `oss-20b` / `gemma4` spend
+    `max_tokens` on a separate `reasoning` field first (an empty `content` with
+    `finish_reason=length`); even a tiny prompt took about 30 s (§19–20).
+
 ---
 
 ## 1. `@tool` breaks with `from __future__ import annotations` + `Annotated` [bug, fixed upstream PR]

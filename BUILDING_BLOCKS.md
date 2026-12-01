@@ -1,6 +1,24 @@
-# Building blocks
+# Building Blocks Tested
 
-How Airdrop Scout is put together, and which OpenMinion features each piece uses.
+How Airdrop Scout is put together, which OpenMinion features each piece uses, and what worked
+and what didn't. Details and repros for every "didn't" are in [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+
+## Worked / didn't (openminion 0.1.22, 2026-12-01)
+
+| Building block | Used for | Worked | Didn't / rough edge |
+| --- | --- | --- | --- |
+| Agent execution (`Agent.run`, `session_id`, `timeout_seconds`, `with`) | scout turn, one session per run | Real runs on OpenRouter and NEAR AI Cloud; clean close; per-run timeout raises `TurnTimeoutError` | Before 0.1.12 an internal error came back as `run_state="completed"` (§2, fixed by our PR #405) |
+| Tools (`@tool`, `Annotated` args) | 3 read-only lookups the model calls | Tool loop, arg descriptions, URL-grounding guard | `from __future__ import annotations` broke `@tool` (§1, fixed by our PR #383); model/dataclass args arrived as dicts (§10a, fixed by our PR #436); aliased args rejected via `Agent.run` (#454, our PR #528 in review); results cut to 1,200 chars / 16 items with no doc (§6) |
+| Permissions (`min_scope`) | mark lookups `READ_ONLY` | `min_scope="READ_ONLY"` skips the confirmation gate | On 0.1.22 a plain `@tool` needs approval, and with no `approval_callback` the turn "succeeds" with the approval prompt as its answer (§12) |
+| Typed output (`output_type`, `AgentOutputValidationError.raw_text`) | `ScoutReport`, `Verification` | Validation and raw text on failure | The schema is never sent to the model; we put it in the run message (§5); `result.text` has an `"<agent>: "` prefix (§7) |
+| Delegation (`openminion.subagent`) | verifier: one child per DO IT / MAYBE pick | Caught a real wrong DO IT (downgraded to MAYBE, NEAR AI run) | A tool-less subagent still sends ~7.9 KB of system context plus a freshness classifier call (§20) |
+| Models / providers (`agents.json`, `config_path`, `agent_id`) | OpenRouter, NEAR AI Cloud, OpenAI, Ollama, Cortensor Portal | Any OpenAI-compatible host is a `base_url`; typed `ProviderError` with `status_code` drives the 402/429 fallback | Documented minimal config fails from the SDK (§3); Portal: 9 attempts, one real verdict that failed validation, none passed (§19–20) |
+| Instructions | persona | Short persona works | `instructions` truncated to ~650–890 chars without warning (§4) |
+| Diagnostics (`result.stats`, log level) | run logs in `runs/` | `runtime.log_level` silences the INFO flood | `stats` under-counted LLM calls on 0.1.10 (§8; all 7 counted on 0.1.22); the 100k-token turn budget ends a turn with plain text, not an exception (§12) |
+| Memory | not used (own `seen.json`) | Turning it off saves one LLM call per run | n/a |
+| Scheduling | GitHub Actions, not OpenMinion tasks | Daily job + tools-only fallback | n/a |
+
+## How the pieces fit
 
 ```
              ┌──────────────── python -m airdrop_scout ────────────────┐
@@ -14,7 +32,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
                              ▼
    ┌──────────────── OpenMinion runtime (0.1.22) ───────────────┐
    │ brain loop: freshness → tool calls → finalize → judge       │
-   │ provider: cortensor-portal | openrouter | openai | ollama   │
+   │ provider: portal | openrouter | openai | ollama | near-ai   │
    └───────┬───────────────────────────────┬─────────────────────┘
            │ @tool                         │ final JSON text
            ▼                               ▼
@@ -44,7 +62,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Provider config | `airdrop_scout/config.py` | `config_path`, `agent_id`, provider blocks with `api_key_env`, `runtime.memory_enabled`, `runtime.log_level`, `OPENMINION_HOME` / `OPENMINION_DATA_ROOT` | Mirrors `openminion setup` presets; never writes secrets |
 | Provider fallback | `airdrop_scout/agent.py` (`run_scout(fallback=...)`), `config.fallback_choice` | a second project-local config (`agents-near-ai.json`, OpenMinion `openai` provider block with NEAR AI Cloud `base_url` + `api_key_env=NEAR_AI_API_KEY`) and a fresh `Agent`; `ProviderError.details["status_code"]` | On a scout `ProviderError` the whole run retries once on NEAR AI; verifier-only provider errors re-verify just those campaigns (a never-run NEAR `Agent` lends its runtime to `subagent`). Provider recorded in the report JSON |
 | Verifier | `airdrop_scout/verifier.py` | `subagent(parent, instructions, tools, output_type, timeout_seconds)` (package root, 0.1.22), typed `Verification` output, per-campaign `session_id` | Child shares the parent runtime; only `fetch_campaign_details`; Python clamps the result to confirm/downgrade |
-| Lite verifier (Portal) | `verifier.verify_report(mode="lite")`, `config.verifier_mode`, `build_config(lite=True)` | `subagent(..., tools=[], output_type=Verification)` on its own parent `Agent`; provider block `timeout_seconds` 110 + `max_tokens` 1500 | Python pre-fetches and trims the announcement (≤2,500 chars); auto on `cortensor-portal`. `SCOUT_LITE_TRANSPORT=direct` = plain HTTP fallback, not SDK. Real Portal runs 2026-12-01: none finished (WHAT_WE_LEARNED §20) |
+| Lite verifier (Portal) | `verifier.verify_report(mode="lite")`, `config.verifier_mode`, `build_config(lite=True)` | `subagent(..., tools=[], output_type=Verification)` on its own parent `Agent`; provider block `timeout_seconds` 110 + `max_tokens` 1500 | Python pre-fetches and trims the announcement (≤2,500 chars); auto on `cortensor-portal`. `SCOUT_LITE_TRANSPORT=direct` = plain HTTP fallback, not SDK. Real Portal runs 2026-12-01: one real oss-20b answer (direct transport) that failed validation on a copied placeholder, fixed after; no check passed yet (WHAT_WE_LEARNED §20) |
 | Memory | `airdrop_scout/memory.py` | none (OpenMinion memory off on purpose) | JSON seen-store, capped at 1000 codes |
 | Brief | `airdrop_scout/brief.py` | none | WAT conversion in Python, not by the model |
 | Dry run | `airdrop_scout/dryrun.py` | calls the decorated tools directly | Keyword heuristics; no model |
@@ -67,7 +85,7 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 
 ## Next blocks (not built yet)
 
-- [ ] First real-model run on Cortensor Portal (`oss-20b`) that returns a valid answer. On 2026-12-01: 7 attempts (full and lite, oss-20b/qwen/gemma4); the best was HTTP 200 in 103.5 s with an empty reply (WHAT_WE_LEARNED §19–20).
+- [ ] First Cortensor Portal check that passes validation. On 2026-12-01: 9 attempts (full and lite, oss-20b/qwen/gemma4); the best was a real oss-20b verdict over the direct transport in 97.2 s that failed validation on a copied placeholder, fixed after the run but not re-run (WHAT_WE_LEARNED §19–20).
 - [ ] A/B the same day on OpenRouter `openai/gpt-4.1-mini` vs Cortensor `oss-20b` (`SCOUT_PROVIDER` switch only).
 - [ ] `run_stream(on_delta=...)` progress output for long Cortensor runs.
 - [x] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (`openminion.subagent`, 2026-12-01).
@@ -80,4 +98,5 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [x] Portal-friendly verifier: `SCOUT_VERIFIER_MODE=lite` (pre-fetched trimmed text, `tools=[]`, small JSON, 110 s client timeout, `max_tokens`), auto on Portal, plus a `direct` transport fallback (2026-12-01). Built and tested offline; on real Portal it hasn't returned a valid answer yet.
 - [x] KuCoin feed (`api.kucoin.com/api/v3/announcements`, activities), seen key `kucoin:<annId>` (2026-12-01).
 - [ ] Bybit feed once a non-geo-blocked route exists (API answers 403 from US IPs).
-- [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.
+- [x] Upstream: items 1, 2 and 10a reported and fixed (#376 → PR #383, #384 → PR #405, #435 → PR #436, all merged); #454 → PR #528 in review.
+- [ ] Upstream: open issues for items 3–8 in WHAT_WE_LEARNED.md (minimal config, instruction truncation, schema not sent, tool-result limits, text prefix, stats).

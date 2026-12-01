@@ -71,10 +71,12 @@ reward needs trading volume. That line reads
 
 ### What to look at
 
-1. **Today's brief from the daily run:** [`briefs/LATEST.md`](briefs/LATEST.md) (dated copies in [`briefs/`](briefs/)).
+1. **Newest brief:** [`briefs/LATEST.md`](briefs/LATEST.md) (dated copies in [`briefs/`](briefs/)). The daily job overwrites it
+   from its first scheduled run (2026-12-02 10:30 UTC); the 2026-12-01 copy came from a local real-model run.
 2. **The daily job:** the [Actions tab → daily-scout](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml), 10:30 UTC (11:30 WAT) every day, plus a "Run workflow" button.
 3. **Real run logs:** [`runs/`](runs/), for example the NEAR fallback run with a real verifier verdict: [`runs/2026-12-01-near-fallback.log`](runs/2026-12-01-near-fallback.log).
-4. **What we learned about OpenMinion:** [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) and [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md).
+4. **Building Blocks Tested** (what we used, what worked, what didn't): [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md).
+5. **What We Learned** (bugs, rough edges and actionable OpenMinion / Portal feedback, each with a no-key repro): [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
 
 ## Why I built it
 
@@ -279,8 +281,9 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
 | Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 135 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
-| Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (16 sections: bugs, rough edges, 0.1.10 → 0.1.22 changes), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
-| Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; a real `ProviderError(AUTH_ERROR)` from the Portal shows the config reaches it. A full Portal run is waiting on Portal access. |
+| Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (20 sections plus a top-10 feedback list: bugs, rough edges, 0.1.10 → 0.1.22 changes, Portal runs), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
+| Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; whole agent or verifier only, plus a Portal-sized "lite" verifier. 9 real Portal attempts logged on 2026-12-01 ([Cortensor Portal](#cortensor-portal)): Portal answers and gave one real verdict, but no check has passed validation yet; findings on latency, reasoning tokens and SDK overhead in [WHAT_WE_LEARNED.md §19–20](WHAT_WE_LEARNED.md). |
+| Bonus: bug reports + fix PRs | 4 original OpenMinion bugs reported, each confirmed by a maintainer, each with a fix PR: 3 merged (#383, #405, #436), 1 in review (#528). See [OpenMinion contributions](#openminion-contributions). |
 
 ## OpenMinion contributions
 
@@ -288,7 +291,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- | --- |
 | Bug: `@tool` breaks with `from __future__ import annotations` + `Annotated` | [issue #376](https://github.com/openminion/openminion/issues/376) | Fixed |
 | Fix for #376 | [PR #383](https://github.com/openminion/openminion/pull/383) | ✅ Merged |
-| Bug: `Agent.run` says `completed` after an internal runtime error | [issue #384](https://github.com/openminion/openminion/issues/384) | Fixed in v0.1.12 |
+| Bug: `Agent.run` says `completed` after an internal runtime error | [issue #384](https://github.com/openminion/openminion/issues/384) | Fixed in v0.1.12 (issue left open for the maintainer's release checks) |
 | Fix for #384 | [PR #405](https://github.com/openminion/openminion/pull/405) | ✅ Merged |
 | Bug: Pydantic model / dataclass `@tool` arguments arrive as plain dicts | [issue #435](https://github.com/openminion/openminion/issues/435) | Fixed in v0.1.14 |
 | Fix for #435 | [PR #436](https://github.com/openminion/openminion/pull/436) | ✅ Merged |
