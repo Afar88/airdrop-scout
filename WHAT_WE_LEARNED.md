@@ -459,6 +459,38 @@ Not an OpenMinion finding; a product decision recorded so the prompts make sense
   (item 4): the scout instructions are 413 characters, the verifier's 369.
 - Still fixed: times are shown in WAT (UTC+1). That is a display choice, not a filter.
 
+## 19. Cortensor Portal as the verifier provider (2026-12-01)
+
+Hosted Portal: `https://api.cortensor.app/v1`, OpenAI-compatible, Bearer key. `GET /v1/models`
+lists `gemma4`, `oss-120b`, `oss-20b`, `qwen` (oss-120b is disabled for use). Free plan: 100
+requests per 2 h, 1,000 per 7 days, so we kept to 3 direct probes and 3 verifier attempts.
+
+- **Direct calls work, slowly.** gemma4 text with `max_tokens` 200: 200 in 35.6 s but empty
+  `content` and `finish_reason=length` (the tokens went somewhere we cannot see; give it room).
+  oss-20b text: correct JSON in 79.7 s. gemma4 with one tool and `tool_choice=auto`: a correct
+  `tool_calls` entry in 89.5 s. So "no tool calling on hosted routes" was not what we saw for a
+  tiny request.
+- **Through OpenMinion, the verifier never finished** (scout on NEAR AI `openai/gpt-4.1-mini`,
+  `--days 3`, global, 4 exchanges, 1 MAYBE to verify, `--max-verify 1`):
+  1. gemma4, full run: `ProviderError TIMEOUT ... HTTP 504` after about 130 s.
+  2. gemma4, verifier only (`scripts/verify_saved.py` on the saved report): `PROVIDER_ERROR ...
+     HTTP 502: Model returned a function that was not advertised in this request` after 78 s.
+     The Portal gateway checks tool names, and gemma4 called one it was not given.
+  3. oss-20b, verifier only: `HTTP 504` after 124 s.
+  A 504 at about 2 minutes on every larger request points to a gateway limit shorter than
+  OpenMinion's 480 s provider timeout; the verifier turn (identity block, tool schema, the
+  structured `submit_output` step) is far bigger than the probes.
+- **What held up:** the failure stayed contained. Each check came back `unverified` with the
+  original verdict and the provider error in the brief and `-verify.json`; the run exited 0. With
+  OpenRouter as the scout and NEAR AI as the fallback, Portal provider errors on the verifier are
+  re-checked on NEAR AI (finding 15).
+- **Wiring:** `SCOUT_VERIFIER_PROVIDER=cortensor-portal` (+ `CORTENSOR_API_KEY`) runs the verifier
+  on a separate parent `Agent` built from a Portal config; `openminion.subagent` borrows that
+  runtime, so the scout and the verifier can use different providers in one run. In the daily
+  workflow it is opt-in (repo variable) and capped at 2 checks of 300 s.
+- **Next to try:** a shorter verifier turn for Portal (pre-fetched announcement text, no tools,
+  plain JSON reply), and `qwen`, which we did not try to stay inside the request budget.
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint

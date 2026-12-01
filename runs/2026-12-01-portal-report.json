@@ -1,0 +1,137 @@
+{
+  "summary": "Free and low-cost participation campaigns without mandatory trading volumes are available worth exploring on KuCoin and Binance. Binance offers engaging referral and quiz activities fit for the user's profile, while KuCoin's zero-fee Pix USDT purchase is a useful service but requires payment, thus skipped.",
+  "campaigns": [
+    {
+      "code": "kucoin:351988",
+      "exchange": "kucoin",
+      "title": "Buy USDT with Pix Now Available! Enjoy Zero Fees!",
+      "url": "https://www.kucoin.com/announcement/en-Buy-USDT-with-Pix-Now-Available-Enjoy-Zero-Fees?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Log in to KuCoin.",
+        "Go to Buy Crypto and select BRL as payment currency and USDT as crypto.",
+        "Select Pix payment method and complete any additional verification.",
+        "Scan Pix QR code or copy-paste Pix payment code to complete transfer."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires deposit to buy USDT, thus not free or under $1."
+      ],
+      "reason": "Requires payment beyond $1, not fitting user's no-deposit and free/under $1 cost profile."
+    },
+    {
+      "code": "6656520f1f3444b1a29716254ea2c41d",
+      "exchange": "binance",
+      "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-01",
+      "url": "https://www.binance.com/en/support/announcement/detail/6656520f1f3444b1a29716254ea2c41d",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-01 05:00",
+      "red_flags": [
+        "Requires margin trading activity and eligibility.",
+        "Not available in some restricted regions.",
+        "Complex requirements for use including risk assessments."
+      ],
+      "reason": "Requires trading volume and margin activity, excluded by user's no trading volume rule."
+    },
+    {
+      "code": "bitget:12560603902035",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for BACUSDT\u3001EBAYUSDT\u3001WDCUSDT\u3001KMBUSDT\u3001PYPLUSDT\u3001PEPUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902035",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-04 01:00",
+      "red_flags": [
+        "Involves holding futures positions and margin impacts.",
+        "Not suitable without trading volume."
+      ],
+      "reason": "Involves trading positions and futures, not free or under $1 and requires trading volume."
+    },
+    {
+      "code": "f0af5f4dd2864cd288b8b74ce01952f5",
+      "exchange": "binance",
+      "title": "Binance Exchange Adds New Tencent, Minimax, and Z.AI bStocks Trading Pairs on Binance Spot/Convert and Extends Zero Maker Fee Promotion - 2026-12-01",
+      "url": "https://www.binance.com/en/support/announcement/detail/f0af5f4dd2864cd288b8b74ce01952f5",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires trading bStocks tokens; not within no-trading volume profile.",
+        "Access and trading restrictions vary by region."
+      ],
+      "reason": "Requires trading volume and likely deposit; excluded by user's rules."
+    },
+    {
+      "code": "99195de7c4424c39a2629b245aac6c07",
+      "exchange": "binance",
+      "title": "December Affiliate Dual-Star Program: Hit Dual Targets, Enjoy New Invited User Rewards & Share the 450,000 USDC Prize Pool!",
+      "url": "https://www.binance.com/en/support/announcement/detail/99195de7c4424c39a2629b245aac6c07",
+      "verdict": "SKIP",
+      "est_cost_usd": 30.0,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Join the program by clicking 'Join Now' on the promotion page.",
+        "Invite friends to register and trade.",
+        "Achieve required trading volumes and first-time trader criteria."
+      ],
+      "reward": "Up to 2,000 USDC in token vouchers (for affiliates) and up to 12 USDC for new invited users.",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires minimum $30 top-up and spot/margin/futures trading volume.",
+        "Requires referrals to trade; not fitting no trading volume profile."
+      ],
+      "reason": "Requires deposit and trading volume, excluded for user's no deposit and no trading volume requirement."
+    },
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "exchange": "binance",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/3a34aacba88641caa0be195b556347ee",
+      "verdict": "MAYBE",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Join the tournament by clicking 'Join Now' on the activity page.",
+        "Invite new users with your Referral Pro Link or ID.",
+        "Accumulate referral points as referred users complete onboarding tasks including deposits and trades."
+      ],
+      "reward": "Up to 1,000 USDC in token vouchers for referrers; up to 15 USDC for new referred users.",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Requires deposits and trading volume from referrals.",
+        "Terms limit eligibility based on region and referral activity."
+      ],
+      "reason": "Likely requires referral trading volume and deposits, unclear if user can do only quizzes/posts with minimal deposits."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ]
+}

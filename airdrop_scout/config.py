@@ -22,6 +22,12 @@ Fallback (NEAR AI Cloud, OpenAI-compatible, see fallback_choice):
                    is cheaper but its scout turn did not finish in 300 s on 2026-12-01)
   NEAR_AI_BASE_URL default https://cloud-api.near.ai/v1 (used by tests)
   SCOUT_FALLBACK   set to 0 to turn the fallback off
+
+Verifier on another provider (see verifier_choice):
+  SCOUT_VERIFIER_PROVIDER  run the verifier subagents on this preset instead of the scout's,
+                           e.g. cortensor-portal (needs CORTENSOR_API_KEY); empty = same as scout
+  SCOUT_VERIFIER_MODEL     model id for it (default: the preset's; Portal: gemma4)
+  CORTENSOR_BASE_URL       Portal endpoint override (default https://api.cortensor.app/v1; tests)
 """
 from __future__ import annotations
 
@@ -119,6 +125,33 @@ def _preset_choice(name: str, env: dict, model_override: str | None = None) -> P
 
 FALLBACK_PRESET = "near-ai"
 
+# Portal model for the verifier: gemma4 answered a tool call in ~90 s on 2026-12-01 (oss-120b is
+# disabled on the hosted API; WHAT_WE_LEARNED.md §19).
+VERIFIER_DEFAULT_MODEL = {"cortensor-portal": "gemma4"}
+
+
+def verifier_choice(primary: ProviderChoice, env: dict[str, str] | None = None) -> ProviderChoice | None:
+    """The provider for the verifier subagents when SCOUT_VERIFIER_PROVIDER names one that differs
+    from the scout's; None means the verifier runs on the scout's runtime as before. A preset whose
+    key is missing is ignored (returns None) so the daily run never breaks on an unset secret."""
+    env = dict(os.environ if env is None else env)
+    name = (env.get("SCOUT_VERIFIER_PROVIDER") or "").strip().lower()
+    name = {"cortensor": "cortensor-portal", "portal": "cortensor-portal", "near": "near-ai",
+            "nearai": "near-ai"}.get(name, name)
+    if not name or name in ("same", "scout"):
+        return None
+    if name not in PRESETS or name == "echo":
+        raise ValueError(f"SCOUT_VERIFIER_PROVIDER={name!r} not supported; pick one of "
+                         f"{sorted(p for p in PRESETS if p != 'echo')}")
+    model = (env.get("SCOUT_VERIFIER_MODEL") or "").strip() or VERIFIER_DEFAULT_MODEL.get(name)
+    choice = _preset_choice(name, env, model_override=model)
+    key_env = PRESETS[name]["key_env"]
+    if key_env and not env.get(key_env):
+        return None
+    if choice.preset == primary.preset and choice.model == primary.model:
+        return None
+    return choice
+
 
 def fallback_choice(primary: ProviderChoice, env: dict[str, str] | None = None) -> ProviderChoice | None:
     """The NEAR AI Cloud fallback for `primary`, or None when it cannot or should not run:
@@ -158,6 +191,8 @@ def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> d
         base_url = env.get("OLLAMA_BASE_URL") or base_url
     if p.get("base_url_env"):
         base_url = env.get(p["base_url_env"]) or base_url
+    elif choice.preset == "cortensor-portal" and env.get("CORTENSOR_BASE_URL"):
+        base_url = env["CORTENSOR_BASE_URL"]       # used by tests; SCOUT_BASE_URL still works too
     elif env.get("SCOUT_BASE_URL"):
         base_url = env["SCOUT_BASE_URL"]
     base_url = base_url.rstrip("/")

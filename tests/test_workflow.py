@@ -19,6 +19,10 @@ def test_workflow_schedule_dispatch_and_secret():
     assert run["env"]["OPENROUTER_API_KEY"] == "${{ secrets.OPENROUTER_API_KEY }}"
     # optional NEAR AI Cloud fallback key: passed through, never required
     assert run["env"]["NEAR_AI_API_KEY"] == "${{ secrets.NEAR_AI_API_KEY }}"
+    # optional Cortensor Portal key for the verifier, opt-in by repo variable
+    assert run["env"]["CORTENSOR_API_KEY"] == "${{ secrets.CORTENSOR_API_KEY }}"
+    assert run["env"]["SCOUT_VERIFIER_PROVIDER"] == "${{ vars.SCOUT_VERIFIER_PROVIDER || '' }}"
+    assert run["env"]["SCOUT_COUNTRY"] == "${{ vars.SCOUT_COUNTRY || '' }}"
     assert "scripts/daily_run.sh" in run["run"]
     steps = wf["jobs"]["scout"]["steps"]
     names = [st.get("name") for st in steps]
@@ -66,3 +70,18 @@ def test_daily_script_near_key_skips_shell_retry(tmp_path):
     assert r.stdout.count("PROVIDER:openrouter") == 2          # one agent run + tools-only
     assert "retrying once" not in r.stdout and "fallback=near-ai:" in r.stdout
     assert "mode=tools-only-fallback" in (tmp_path / "out").read_text()
+
+
+def test_daily_script_portal_verifier_caps_checks(tmp_path):
+    fake = tmp_path / "py"
+    fake.write_text('#!/usr/bin/env bash\necho "ARGS:$*"\n')
+    fake.chmod(0o755)
+    import os
+    base = {k: v for k, v in os.environ.items() if k not in ("CORTENSOR_API_KEY", "NEAR_AI_API_KEY")}
+    env = dict(base, PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"), OPENROUTER_API_KEY="x",
+               SCOUT_VERIFIER_PROVIDER="cortensor-portal", CORTENSOR_API_KEY="c")
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=True)
+    assert "--max-verify 2 --verify-timeout 300" in r.stdout and "Verifier on Cortensor Portal" in r.stdout
+    env.pop("CORTENSOR_API_KEY")
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=True)
+    assert "--max-verify" not in r.stdout and "CORTENSOR_API_KEY is not set" in r.stdout

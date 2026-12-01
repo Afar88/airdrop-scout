@@ -1,0 +1,47 @@
+{
+  "attempt_1_gemma4_in_full_run": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai timeout: HTTP 504). Please retry.",
+      "checks": [],
+      "error": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai timeout: HTTP 504). Please retry.",
+      "session_id": "airdrop-scout-20261201-170134-cortensor-portal-verify-3a34aacb",
+      "notes": [],
+      "provider": "cortensor-portal:gemma4"
+    }
+  ],
+  "attempt_2_gemma4_verify_only": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 502: Model returned a function that was not advertised in this request.). Please retry or switch models. Provider request ID: gw-89ef43c3-f29c-410e-bc9c-7ace64372afe.",
+      "checks": [],
+      "error": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 502: Model returned a function that was not advertised in this request.). Please retry or switch models. Provider request ID: gw-89ef43c3-f29c-410e-bc9c-7ace64372afe.",
+      "session_id": "verify-saved-20261201-160619-verify-3a34aacb",
+      "notes": [],
+      "provider": "cortensor-portal:gemma4"
+    }
+  ],
+  "attempt_3_oss-20b_verify_only": [
+    {
+      "code": "3a34aacba88641caa0be195b556347ee",
+      "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+      "original_verdict": "MAYBE",
+      "final_verdict": "MAYBE",
+      "status": "unverified",
+      "reason": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai timeout: HTTP 504). Please retry.",
+      "checks": [],
+      "error": "ProviderError TIMEOUT: The configured model provider timed out before it could return a decision (openai timeout: HTTP 504). Please retry.",
+      "session_id": "verify-saved-20261201-160800-verify-3a34aacb",
+      "notes": [],
+      "provider": "cortensor-portal:oss-20b"
+    }
+  ]
+}

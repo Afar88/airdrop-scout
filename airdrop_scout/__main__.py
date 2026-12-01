@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{e}", file=sys.stderr)
         return 1
 
-    from .config import choose_provider, fallback_choice, isolate_openminion_home
+    from .config import choose_provider, fallback_choice, isolate_openminion_home, verifier_choice
     data_root = isolate_openminion_home(PROJECT)  # must run before openminion builds a runtime
 
     from . import tools
@@ -90,17 +90,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{choice.key_env} is not set for SCOUT_PROVIDER={choice.preset}.", file=sys.stderr)
         return 1
     timeout = a.timeout or (900 if choice.preset == "cortensor-portal" else 300)
+    try:
+        verifier = None if a.no_verify else verifier_choice(choice)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    on_portal = (verifier or choice).preset == "cortensor-portal"
 
     from .agent import run_scout
     fallback = fallback_choice(choice)
     print(f"[scout] provider={choice.preset} model={choice.model} timeout={timeout:g}s "
-          f"fallback={'%s:%s' % (fallback.preset, fallback.model) if fallback else 'none (NEAR_AI_API_KEY unset)'}",
+          f"fallback={'%s:%s' % (fallback.preset, fallback.model) if fallback else ('none (scout is already on NEAR AI)' if choice.preset == 'near-ai' else 'none (NEAR_AI_API_KEY unset)')}"
+          + (f" verifier={verifier.preset}:{verifier.model}" if verifier else ""),
           file=sys.stderr)
     res = run_scout(choice, fallback=fallback, config_dir=data_root, days=a.days, timeout_seconds=timeout,
                     session_id=a.session, max_details=a.max_details,
                     force_list_tool=not a.no_force_list, verify=not a.no_verify,
-                    max_verify=a.max_verify,
-                    verify_timeout_seconds=a.verify_timeout or (600 if choice.preset == "cortensor-portal" else 120))
+                    max_verify=a.max_verify, verifier=verifier,
+                    verify_timeout_seconds=a.verify_timeout or (600 if on_portal else 120))
     if not res.ok:
         print(f"[scout] {res.error_kind} failure (session={res.session_id}): {res.error}", file=sys.stderr)
         if res.raw_text:

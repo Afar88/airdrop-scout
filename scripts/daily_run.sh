@@ -12,6 +12,9 @@
 # - provider error (exit 2), no NEAR key -> one retry after SCOUT_RETRY_WAIT seconds (default 60).
 # - model run still fails    -> falls back to the tools-only brief so the day still has one; exits 0
 #                               but prints a warning (and FAILED=1 in $GITHUB_OUTPUT when present).
+# - SCOUT_VERIFIER_PROVIDER=cortensor-portal + CORTENSOR_API_KEY -> verifier subagents on Cortensor
+#                               Portal (slow: at most 2 checks, 300 s each, to fit the 30-min job and
+#                               the free plan's 100 requests / 2 h). Without the key it is ignored.
 # Never prints the key.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -43,7 +46,17 @@ if [ "$PRIMARY" = openrouter ]; then
   export SCOUT_PROVIDER=openrouter
   note "Running the full agent: SCOUT_PROVIDER=openrouter model=${SCOUT_MODEL:-<preset default>} days=$DAYS fallback=$([ -n "${NEAR_AI_API_KEY:-}" ] && echo "near-ai:${NEAR_AI_MODEL:-openai/gpt-4.1-mini}" || echo none)"
 fi
-run_agent() { "$PY" -m airdrop_scout --days "$DAYS" --timeout "${SCOUT_TIMEOUT:-600}"; }
+VERIFY_ARGS=()
+case "${SCOUT_VERIFIER_PROVIDER:-}" in
+  cortensor*|portal)
+    if [ -n "${CORTENSOR_API_KEY:-}" ]; then
+      VERIFY_ARGS=(--max-verify "${SCOUT_MAX_VERIFY:-2}" --verify-timeout "${SCOUT_VERIFY_TIMEOUT:-300}")
+      note "Verifier on Cortensor Portal (model=${SCOUT_VERIFIER_MODEL:-gemma4}, max 2 checks)."
+    else
+      note "SCOUT_VERIFIER_PROVIDER=${SCOUT_VERIFIER_PROVIDER} but CORTENSOR_API_KEY is not set; the verifier stays on the scout's provider."
+    fi;;
+esac
+run_agent() { "$PY" -m airdrop_scout --days "$DAYS" --timeout "${SCOUT_TIMEOUT:-600}" "${VERIFY_ARGS[@]}"; }
 run_agent
 rc=$?
 if [ "$rc" -eq 2 ] && [ -z "${NEAR_AI_API_KEY:-}" ]; then

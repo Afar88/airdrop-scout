@@ -10,8 +10,9 @@ country** (`SCOUT_COUNTRY`, default global; see [Country rule](#country-rule)). 
 daily brief with steps, reward, deadline in **WAT** and red flags. It runs every day on GitHub
 Actions and can post the brief to Telegram.
 
-**Built for:** Cortensor Hackathon #5 (OpenMinion track). Runs on Cortensor Portal, OpenRouter,
-OpenAI, Ollama or NEAR AI Cloud, picked by environment variables.
+**Built for:** Cortensor Hackathon #5 (OpenMinion track). Runs on OpenRouter, OpenAI,
+Ollama or NEAR AI Cloud, picked by environment variables; Cortensor Portal is wired too (whole agent or
+verifier only), but its real run on 2026-12-01 timed out: see [Cortensor Portal](#cortensor-portal).
 
 **Demo video (2 min):** https://www.youtube.com/watch?v=a2f2aSxvz9E
 
@@ -42,7 +43,7 @@ python -m airdrop_scout --days 3 --no-mark-seen
 
 Step 2 prints a brief and a line like
 `[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
-Step 3 ends with `111 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+Step 3 ends with `115 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
 
 **What to expect (real brief, 2026-12-01, trimmed; made before the country setting existed, when the rule was fixed to
@@ -104,7 +105,8 @@ It is global by default, so anyone can use it; the region check I need is one se
 Useful options: `--days N` (look-back window), `--dry-run` (no model), `--no-verify`,
 `--max-verify N` (default 5), `--max-details N` (announcements the agent may open, default 8),
 `--timeout S`, `--verify-timeout S`, `--session ID`, `--out DIR`, `--country NAME`.
-Environment: `SCOUT_COUNTRY` (default empty = global), `SCOUT_EXCHANGES` (default `binance,okx,bitget,kucoin`), `SCOUT_MODEL`, `NEAR_AI_MODEL`,
+Environment: `SCOUT_COUNTRY` (default empty = global), `SCOUT_VERIFIER_PROVIDER` / `SCOUT_VERIFIER_MODEL`
+(run the verifier on another provider, e.g. `cortensor-portal`), `SCOUT_EXCHANGES` (default `binance,okx,bitget,kucoin`), `SCOUT_MODEL`, `NEAR_AI_MODEL`,
 `SCOUT_FALLBACK=0` (turn the backup off), `SCOUT_MAX_TOTAL_TOKENS` (default 300000), `OKX_HOST`.
 
 Output files:
@@ -129,6 +131,7 @@ Add these repository secrets (Settings → Secrets and variables → Actions). A
 | --- | --- |
 | `OPENROUTER_API_KEY` | The full agent (scout + verifier). Default model `google/gemma-4-31b-it:free`; repo variable `SCOUT_MODEL` changes it. Without it the job runs the tools-only brief and says so. |
 | `NEAR_AI_API_KEY` | Backup: if OpenRouter answers 402, 429 or another provider error, the run retries once on NEAR AI Cloud. With only this key, NEAR AI is the main provider. |
+| `CORTENSOR_API_KEY` | Opt-in, with the repo **variable** `SCOUT_VERIFIER_PROVIDER=cortensor-portal`: the verifier runs on Cortensor Portal (at most 2 checks, 300 s each). Read [Cortensor Portal](#cortensor-portal) first: on 2026-12-01 it did not finish a check. |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | After the commit, [`scripts/send_telegram.py`](scripts/send_telegram.py) posts a short summary: count per exchange, each DO IT (name, what to do, reward, deadline in WAT, link), skipped count, and the mode. A Telegram error never fails the job. |
 
 The country rule comes from the repository **variable** `SCOUT_COUNTRY` (not a secret); leave
@@ -152,6 +155,25 @@ clearly contains it). The scout prompt, the verifier's `region` check, the tools
 setting; the brief header says `country rule: global` or `country rule: Nigeria`, and each pick
 shows `**Region:**` (global) or `**Nigeria:**`. The JSON field is `region`; older briefs with a
 `nigeria` field still load. Deadlines are still shown in WAT.
+
+### Cortensor Portal
+
+The hosted Portal (`https://api.cortensor.app/v1`, OpenAI-compatible, Bearer key, models
+`gemma4`, `oss-20b`, `qwen`; `oss-120b` disabled; free plan 100 requests / 2 h) is wired two ways:
+the whole agent (`SCOUT_PROVIDER=cortensor-portal`), or only the verifier subagent
+(`SCOUT_VERIFIER_PROVIDER=cortensor-portal`, model `SCOUT_VERIFIER_MODEL`, default `gemma4`) while
+the scout runs on OpenRouter or NEAR AI. `scripts/verify_saved.py` re-runs only the verifier on a
+saved brief, to test a provider without a new scout turn.
+
+**Honest status (real run, 2026-12-01, [`runs/2026-12-01-portal.log`](runs/2026-12-01-portal.log)):**
+the API key works and small direct calls work (gemma4 even returned a correct tool call, in 90 s),
+but **no verifier check finished through OpenMinion in 3 attempts**: gemma4 → HTTP 504 after about
+2 minutes; gemma4 again → HTTP 502 "Model returned a function that was not advertised in this
+request"; oss-20b → HTTP 504 after about 2 minutes. The verifier's full prompt (instructions, tool
+schema, `submit_output`) seems too slow for the Portal gateway's time limit, and gemma4 can name a
+tool that was not offered. Each failure left the pick "unverified" with its original verdict; the
+brief still came out (scout on NEAR AI, 80 s). Portal stays opt-in; details in
+[WHAT_WE_LEARNED.md §19](WHAT_WE_LEARNED.md).
 
 ## How it works
 
@@ -220,7 +242,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 111 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 115 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://www.youtube.com/watch?v=a2f2aSxvz9E) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (16 sections: bugs, rough edges, 0.1.10 → 0.1.22 changes), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; a real `ProviderError(AUTH_ERROR)` from the Portal shows the config reaches it. A full Portal run is waiting on Portal access. |
 
@@ -270,6 +292,7 @@ airdrop_scout/
   timeutil.py      UTC / UTC+8 → WAT
 scripts/daily_run.sh       the daily job
 scripts/send_telegram.py   Telegram summary (stdlib only)
+scripts/verify_saved.py    re-run only the verifier on a saved brief (provider tests)
 .github/workflows/         daily-scout.yml
 tests/                     offline tests + saved exchange responses + mock OpenAI server
 briefs/  runs/             daily briefs, real run logs
@@ -279,7 +302,7 @@ repro/  verify/            upstream bug repros and verification harnesses
 ## Tests
 
 ```bash
-pytest            # 111 offline tests, no key, no network
+pytest            # 115 offline tests, no key, no network
 pytest -m live     # 2 tests against the real Binance API
 ```
 

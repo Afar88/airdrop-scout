@@ -132,7 +132,8 @@ def _config_name(choice: ProviderChoice, primary: bool) -> str:
 
 def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, days: int,
               timeout_seconds: float, session_id: str, max_details: int, force_list_tool: bool,
-              verify: bool, max_verify: int, verify_timeout_seconds: float) -> RunOutcome:
+              verify: bool, max_verify: int, verify_timeout_seconds: float,
+              verifier: ProviderChoice | None = None) -> RunOutcome:
     """One bounded agent run with an explicit session, deadline and clean close."""
     config_path = write_config(choice, config_dir, config_name)
     apply_turn_token_budget()
@@ -150,7 +151,7 @@ def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, day
         ) as agent:
             result = agent.run(build_message(days, max_details), timeout_seconds=timeout_seconds)
             records = []
-            if verify and result.output is not None:
+            if verify and result.output is not None and verifier is None:
                 # Second pass: one openminion.subagent per DO_IT / MAYBE, on this runtime.
                 records = verify_report(agent, result.output, session_prefix=session_id,
                                         timeout_seconds=verify_timeout_seconds, max_verify=max_verify)
@@ -172,6 +173,12 @@ def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, day
                           raw_text=exc.raw_text or "", session_id=session_id)
     for r in records:
         r.provider = label(choice)
+    if verify and result.output is not None and verifier is not None:
+        # Second pass on another provider (SCOUT_VERIFIER_PROVIDER, e.g. Cortensor Portal): a parent
+        # Agent on that config that never runs a turn itself; openminion.subagent borrows its runtime.
+        records = _verify_on(verifier, result.output, config_dir=config_dir,
+                             session_id=f"{session_id}-{verifier.preset}", max_verify=max_verify,
+                             verify_timeout_seconds=verify_timeout_seconds)
     return RunOutcome(True, report=result.output, raw_text=result.text,
                       session_id=result.session_id or session_id,
                       stats=result.stats, metadata=result.metadata, verifications=records)
@@ -209,6 +216,24 @@ def _reverify_on(fallback: ProviderChoice, report: ScoutReport, failed: list, *,
     return records
 
 
+def _verify_on(verifier: ProviderChoice, report: ScoutReport, *, config_dir: Path, session_id: str,
+               max_verify: int, verify_timeout_seconds: float) -> list:
+    config_path = write_config(verifier, config_dir, f"agents-verifier-{verifier.preset}.json")
+    try:
+        with Agent(name="airdrop_scout", config_path=str(config_path), agent_id="scout",
+                   instructions=VERIFIER_INSTRUCTIONS, session_id=session_id) as parent:
+            records = verify_report(parent, report, session_prefix=session_id,
+                                    timeout_seconds=verify_timeout_seconds, max_verify=max_verify)
+    except ProviderError as exc:  # the verifier runtime itself could not start
+        from .verifier import reconcile
+        now = datetime.now(timezone.utc)
+        records = [reconcile(c, None, now=now, error=f"ProviderError {exc.code}: {exc.message}"[:300])
+                   for c in report.campaigns if c.verdict in ("DO_IT", "MAYBE")][:max_verify]
+    for r in records:
+        r.provider = label(verifier)
+    return records
+
+
 def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
               timeout_seconds: float = 600, session_id: str | None = None,
               max_details: int = 8, force_list_tool: bool = True,
@@ -216,6 +241,7 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
               verify_timeout_seconds: float = 120,
               fallback: ProviderChoice | None = None,
               fallback_timeout_seconds: float | None = None,
+              verifier: ProviderChoice | None = None,
               log: Callable[[str], None] = _stderr) -> RunOutcome:
     """Scout + verifier on `choice`; on a provider error, once more on `fallback`.
 
@@ -230,7 +256,7 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
     session_id = session_id or f"airdrop-scout-{datetime.now(WAT).strftime('%Y%m%d-%H%M%S')}"
     common = dict(config_dir=config_dir, days=days, max_details=max_details,
                   force_list_tool=force_list_tool, verify=verify, max_verify=max_verify,
-                  verify_timeout_seconds=verify_timeout_seconds)
+                  verify_timeout_seconds=verify_timeout_seconds, verifier=verifier)
     out = _run_once(choice, config_name=_config_name(choice, True), timeout_seconds=timeout_seconds,
                     session_id=session_id, **common)
     out.provider = label(choice)

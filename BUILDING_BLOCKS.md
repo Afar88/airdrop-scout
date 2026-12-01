@@ -75,6 +75,8 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [x] OKX and Bitget feeds beside Binance, `exchange` field, seen keys `exchange:id` (2026-12-01).
 - [x] Daily brief summary to Telegram (2026-12-01).
 - [x] Country rule: `SCOUT_COUNTRY` / `--country` (default global); `region` field replaces `nigeria` (old briefs still load); a campaign is skipped for region only when it excludes the chosen country (2026-12-01).
+- [x] Verifier on another provider: `SCOUT_VERIFIER_PROVIDER` (e.g. Cortensor Portal) via a second parent `Agent` + `openminion.subagent`; real Portal attempts on 2026-12-01 hit HTTP 504/502, so it is opt-in (2026-12-01).
+- [ ] Portal-friendly verifier: pre-fetched text, no tools, plain JSON, to fit the gateway's ~2-minute limit.
 - [x] KuCoin feed (`api.kucoin.com/api/v3/announcements`, activities), seen key `kucoin:<annId>` (2026-12-01).
 - [ ] Bybit feed once a non-geo-blocked route exists (API answers 403 from US IPs).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.
