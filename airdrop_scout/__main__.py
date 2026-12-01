@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     load_dotenv(Path(a.env_file))
 
-    from .config import choose_provider, isolate_openminion_home
+    from .config import choose_provider, fallback_choice, isolate_openminion_home
     data_root = isolate_openminion_home(PROJECT)  # must run before openminion builds a runtime
 
     from . import tools
@@ -74,8 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     timeout = a.timeout or (900 if choice.preset == "cortensor-portal" else 300)
 
     from .agent import run_scout
-    print(f"[scout] provider={choice.preset} model={choice.model} timeout={timeout:g}s", file=sys.stderr)
-    res = run_scout(choice, config_dir=data_root, days=a.days, timeout_seconds=timeout,
+    fallback = fallback_choice(choice)
+    print(f"[scout] provider={choice.preset} model={choice.model} timeout={timeout:g}s "
+          f"fallback={'%s:%s' % (fallback.preset, fallback.model) if fallback else 'none (NEAR_AI_API_KEY unset)'}",
+          file=sys.stderr)
+    res = run_scout(choice, fallback=fallback, config_dir=data_root, days=a.days, timeout_seconds=timeout,
                     session_id=a.session, max_details=a.max_details,
                     force_list_tool=not a.no_force_list, verify=not a.no_verify,
                     max_verify=a.max_verify,
@@ -90,11 +93,14 @@ def main(argv: list[str] | None = None) -> int:
 
     from .verifier import apply_verifications, records_json
     report = apply_verifications(res.report, res.verifications)
-    md = render(report, provider=f"{choice.preset}:{choice.model}", verifications=res.verifications,
-                verify_enabled=not a.no_verify)
+    md = render(report, provider=res.provider, verifications=res.verifications,
+                verify_enabled=not a.no_verify, attempts=res.attempts)
     (out / f"{stamp}.md").write_text(md)
     (out / "LATEST.md").write_text(md)
-    (out / f"{stamp}.json").write_text(report.model_dump_json(indent=2))
+    payload = report.model_dump()
+    payload["provider"] = res.provider            # which provider answered the scout turn
+    payload["provider_attempts"] = res.attempts   # every provider tried, in order
+    (out / f"{stamp}.json").write_text(json.dumps(payload, indent=2) + "\n")
     if not a.no_verify:
         (out / f"{stamp}-verify.json").write_text(records_json(res.verifications) + "\n")
     if not a.no_mark_seen:

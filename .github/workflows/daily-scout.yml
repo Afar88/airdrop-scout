@@ -2,7 +2,11 @@
 #
 # Needs the repo secret OPENROUTER_API_KEY (Settings → Secrets and variables → Actions).
 # Without it the job still runs, in the no-key tools-only mode, and says so in the log.
-# Optional repo variables: SCOUT_MODEL (default below), SCOUT_DAYS (default 2).
+# Optional repo secret NEAR_AI_API_KEY: when OpenRouter answers 402 (no credit), 429
+# (rate limit) or another provider error, the run is retried once on NEAR AI Cloud
+# (https://cloud-api.near.ai/v1). Without it nothing changes.
+# Optional repo variables: SCOUT_MODEL (default below), SCOUT_DAYS (default 2),
+# NEAR_AI_MODEL (fallback model, default openai/gpt-4.1-mini).
 name: daily-scout
 
 on:
@@ -42,6 +46,9 @@ jobs:
         id: scout
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Optional fallback provider; empty when the secret is not set.
+          NEAR_AI_API_KEY: ${{ secrets.NEAR_AI_API_KEY }}
+          NEAR_AI_MODEL: ${{ vars.NEAR_AI_MODEL || 'openai/gpt-4.1-mini' }}
           # A free model by default so a key without credits still works; set the repo
           # variable SCOUT_MODEL (for example openai/gpt-4.1-mini) to change it.
           SCOUT_MODEL: ${{ vars.SCOUT_MODEL || 'google/gemma-4-31b-it:free' }}

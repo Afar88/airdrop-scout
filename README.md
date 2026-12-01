@@ -21,9 +21,10 @@ No time to install? Watch the [2-minute demo](https://www.youtube.com/watch?v=a2
 git clone https://github.com/Afar88/airdrop-scout && cd airdrop-scout
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m airdrop_scout --dry-run --days 3 --no-mark-seen   # no key: live Binance tools, no model
-pytest -q                                                   # 61 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
+pytest -q                                                   # 71 offline tests, incl. a real OpenMinion Agent + verifier subagent vs a local mock server
 # Full agent run with a FREE key (https://openrouter.ai/keys) and a free model:
 SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... SCOUT_MODEL=google/gemma-4-31b-it:free python -m airdrop_scout --days 2 --no-mark-seen
+# Optional backup: add NEAR_AI_API_KEY=... (https://cloud.near.ai) and a 402/429 from OpenRouter retries once on NEAR AI Cloud
 ```
 
 You should see a markdown brief printed and saved to `briefs/`: this week's Binance campaigns sorted into **DO IT / MAYBE / Skipped**, with cost, trading-volume and Nigeria checks and deadlines in WAT, and a **Verifier** line under each DO IT / MAYBE from a second OpenMinion agent that re-read the announcement. No-key alternative: a local [Ollama](https://ollama.com) with `SCOUT_PROVIDER=ollama` (pulls nothing itself; run `ollama pull llama3.1` first).
@@ -86,6 +87,12 @@ Exit codes: `0` ok · `1` no key/config · `2` `ProviderError` · `3` `TurnTimeo
 
 To turn on the full run, add the secret under Settings → Secrets and variables → Actions →
 New repository secret, name `OPENROUTER_API_KEY`. The workflow never creates or prints it.
+
+Optional backup provider: add a second repository secret named **`NEAR_AI_API_KEY`** (a NEAR AI
+Cloud key from https://cloud.near.ai). When OpenRouter answers 402 (no credit), 429 (rate limit)
+or another provider error, the run retries scout + verifier once on NEAR AI Cloud
+(`https://cloud-api.near.ai/v1`, model `openai/gpt-4.1-mini`, repo variable `NEAR_AI_MODEL` to change)
+and the brief says which provider answered. Without it, nothing changes.
 `seen.json` stays git-ignored for local runs; the job adds it with `git add -f`.
 
 ## How OpenMinion is used
@@ -135,6 +142,14 @@ with `provider_config_overrides`. The top-level `providers` block the scout writ
 | `openrouter` | `openrouter` | `openai/gpt-4.1-mini` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
 | `openai` | `openai` | `gpt-4.1-mini` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
 | `ollama` | `ollama` | `llama3.1` | `http://127.0.0.1:11434` | none |
+| `near-ai` (also the fallback) | `openai` (OpenAI-compatible) | `openai/gpt-4.1-mini` | `https://cloud-api.near.ai/v1` | `NEAR_AI_API_KEY` |
+
+**Provider fallback.** With `NEAR_AI_API_KEY` set, a `ProviderError` on the primary scout turn
+(402, 429, 5xx or any other provider error) re-runs scout + verifier once on NEAR AI; if only some
+verifier subagents hit a provider error, just those campaigns are re-verified on NEAR AI. Timeouts,
+bad JSON and the token budget never fall back. The log prints `[provider] answered by ...`, the
+brief header names the model, and `briefs/<date>.json` gets `provider` and `provider_attempts`
+(each verify record gets `provider`). `NEAR_AI_MODEL` / `NEAR_AI_BASE_URL` override; `SCOUT_FALLBACK=0` turns it off.
 
 `SCOUT_MODEL` and `SCOUT_BASE_URL` override the model and endpoint. Secrets are never written
 to `agents.json`; only `api_key_env` names are.
@@ -142,7 +157,7 @@ to `agents.json`; only `api_key_env` names are.
 ## Tests
 
 ```bash
-pytest              # 61 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
+pytest              # 71 offline tests: tools, parsing, WAT conversion, config, brief, CLI,
                     # and a real OpenMinion Agent against a scripted local OpenAI-compatible server
 pytest -m live      # 2 tests against the real Binance API
 ```
@@ -158,6 +173,13 @@ a model judges campaigns.
 
 ## Status
 
+- ✅ **NEAR AI fallback (2026-12-01):** 71 offline tests pass (mocked 402 and 429 → NEAR used; NEAR also
+  failing; verifier-only 402 → re-verify on NEAR; no NEAR key → tools-only path). Real run, `--days 3`:
+  OpenRouter `google/gemma-4-31b-it:free` answered HTTP 429, the run retried on NEAR AI Cloud
+  `openai/gpt-4.1-mini`, which finished scout + verifier in 159 s (7 LLM calls, ~84k input tokens).
+  **The verifier returned a real verdict: DO IT → MAYBE (downgraded)** on Binance "Word of the Day"
+  because part of the reward needs trading volume. An earlier attempt with NEAR's
+  `z-ai/glm-5.3-flash` timed out at 300 s. Log + brief + report: [`runs/2026-12-01-near-fallback.log`](runs/2026-12-01-near-fallback.log).
 - ✅ **2026-12-01: upgraded to `openminion==0.1.22`** (from 0.1.10). 47 offline + 2 live tests pass.
   Two changes in 0.1.22 broke the agent and were fixed in app code (details in
   [WHAT_WE_LEARNED.md §12](WHAT_WE_LEARNED.md)): plain `@tool` functions now need

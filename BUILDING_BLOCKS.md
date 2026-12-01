@@ -40,12 +40,13 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 | Agent run | `airdrop_scout/agent.py` | `Agent`, `session_id`, `timeout_seconds`, `forced_tools`, context-manager close, `ProviderError` / `TurnTimeoutError` | Returns a `RunOutcome` instead of raising |
 | Turn budget | `airdrop_scout/agent.py` | `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS` env override (0.1.22 default 100k tokens per turn) | Set to 300k (or `SCOUT_MAX_TOTAL_TOKENS`) before the runtime is built; budget exhaustion is reported as its own failure (exit 6) |
 | Provider config | `airdrop_scout/config.py` | `config_path`, `agent_id`, provider blocks with `api_key_env`, `runtime.memory_enabled`, `runtime.log_level`, `OPENMINION_HOME` / `OPENMINION_DATA_ROOT` | Mirrors `openminion setup` presets; never writes secrets |
+| Provider fallback | `airdrop_scout/agent.py` (`run_scout(fallback=...)`), `config.fallback_choice` | a second project-local config (`agents-near-ai.json`, OpenMinion `openai` provider block with NEAR AI Cloud `base_url` + `api_key_env=NEAR_AI_API_KEY`) and a fresh `Agent`; `ProviderError.details["status_code"]` | On a scout `ProviderError` the whole run retries once on NEAR AI; verifier-only provider errors re-verify just those campaigns (a never-run NEAR `Agent` lends its runtime to `subagent`). Provider recorded in the report JSON |
 | Verifier | `airdrop_scout/verifier.py` | `subagent(parent, instructions, tools, output_type, timeout_seconds)` (package root, 0.1.22), typed `Verification` output, per-campaign `session_id` | Child shares the parent runtime; only `fetch_campaign_details`; Python clamps the result to confirm/downgrade |
 | Memory | `airdrop_scout/memory.py` | none (OpenMinion memory off on purpose) | JSON seen-store, capped at 1000 codes |
 | Brief | `airdrop_scout/brief.py` | none | WAT conversion in Python, not by the model |
 | Dry run | `airdrop_scout/dryrun.py` | calls the decorated tools directly | Keyword heuristics; no model |
 | Offline provider | `tests/mock_openai.py` | real `Agent` against a scripted `/v1/chat/completions` | Proves wiring, tool loop and error types without a key |
-| Daily job | `.github/workflows/daily-scout.yml`, `scripts/daily_run.sh` | the same CLI (`SCOUT_PROVIDER=openrouter`) | No secret → `--dry-run` tools-only brief; failed run → one retry, then tools-only fallback; bot commit to `main` |
+| Daily job | `.github/workflows/daily-scout.yml`, `scripts/daily_run.sh` | the same CLI (`SCOUT_PROVIDER=openrouter`) | No secret → `--dry-run` tools-only brief; optional `NEAR_AI_API_KEY` secret → in-run NEAR fallback (no shell retry then), or NEAR as primary if only that key exists; failed run → tools-only fallback; bot commit to `main` |
 | Repros | `repro/*.py` | none | Upstream bug reports (see WHAT_WE_LEARNED.md) |
 
 ## What changed from 0.1.10 to 0.1.22 (2026-12-01)
@@ -67,4 +68,5 @@ How Airdrop Scout is put together, and which OpenMinion features each piece uses
 - [ ] `run_stream(on_delta=...)` progress output for long Cortensor runs.
 - [x] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (`openminion.subagent`, 2026-12-01).
 - [x] Daily schedule: `.github/workflows/daily-scout.yml` (10:30 UTC) commits the dated brief and `seen.json` (2026-12-01).
+- [x] Provider fallback OpenRouter → NEAR AI Cloud on 402/429/provider errors, recorded in the report (2026-12-01).
 - [ ] Upstream: open issues for items 1–3 and 6–8 in WHAT_WE_LEARNED.md, and a fix PR for item 1.

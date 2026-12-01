@@ -1,0 +1,41 @@
+[
+  {
+    "code": "06c340f8882b42738a57dee5708be286",
+    "title": "Word of the Day: Test Your Knowledge on \u201cTrust in Binance AI\u201d to Unlock BNB Rewards!",
+    "original_verdict": "DO_IT",
+    "final_verdict": "MAYBE",
+    "status": "downgraded",
+    "reason": "Trading volume requirement is present for part of the reward, which does not fully fit the rule of no trading volume required, so the verdict is downgraded to MAYBE.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No direct cost mentioned; free to participate by achieving correct answers, no spending required."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Users must reach cumulative trading volume of $50 in non-zero fee trades or $30 in NEWT trading to share full 10 BNB reward pool."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Only users who complete account verification shall be able to participate and receive rewards."
+      },
+      {
+        "aspect": "nigeria",
+        "ok": true,
+        "note": "No mention of Nigeria being restricted, and not in the EEA restricted list."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Activity Period ends at 2026-12-06 23:59 UTC, which has not yet passed given current date 2026-12-01 15:13 UTC."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261201-161155-near-ai-verify-06c340f8",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini"
+  }
+]

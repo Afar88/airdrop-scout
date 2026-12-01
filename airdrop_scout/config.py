@@ -15,6 +15,13 @@ Env:
   OPENROUTER_API_KEY / OPENAI_API_KEY / CORTENSOR_API_KEY
   OLLAMA_BASE_URL  default http://127.0.0.1:11434
   SCOUT_BASE_URL   optional endpoint override (any OpenAI-compatible URL; used by tests)
+
+Fallback (NEAR AI Cloud, OpenAI-compatible, see fallback_choice):
+  NEAR_AI_API_KEY  enables one retry on NEAR AI Cloud when the primary provider errors
+  NEAR_AI_MODEL    default openai/gpt-4.1-mini (non-reasoning, fast tool calls; z-ai/glm-5.3-flash
+                   is cheaper but its scout turn did not finish in 300 s on 2026-12-01)
+  NEAR_AI_BASE_URL default https://cloud-api.near.ai/v1 (used by tests)
+  SCOUT_FALLBACK   set to 0 to turn the fallback off
 """
 from __future__ import annotations
 
@@ -63,6 +70,18 @@ PRESETS: dict[str, dict] = {
             "wire_protocol_family": "openai_chat_completions",
         },
     },
+    # NEAR AI Cloud is OpenAI-compatible (GET /v1/models, POST /v1/chat/completions,
+    # Bearer key), so it rides the same `openai` provider block as Cortensor, only
+    # with its own base URL and key env. Used as the fallback, or as SCOUT_PROVIDER=near-ai.
+    "near-ai": {
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "key_env": "NEAR_AI_API_KEY",
+        "base_url": "https://cloud-api.near.ai/v1",
+        "timeout_seconds": 180,
+        "model_env": "NEAR_AI_MODEL",
+        "base_url_env": "NEAR_AI_BASE_URL",
+    },
     "echo": {"provider": "echo", "model": "echo", "key_env": None},
 }
 
@@ -86,12 +105,31 @@ def choose_provider(env: dict[str, str] | None = None) -> ProviderChoice:
     name = (env.get("SCOUT_PROVIDER") or "").strip().lower()
     if not name:
         name = next((p for p in AUTO_ORDER if env.get(PRESETS[p]["key_env"])), "echo")
-    if name == "cortensor":
-        name = "cortensor-portal"
+    name = {"cortensor": "cortensor-portal", "near": "near-ai", "nearai": "near-ai"}.get(name, name)
     if name not in PRESETS:
         raise ValueError(f"SCOUT_PROVIDER={name!r} not supported; pick one of {sorted(PRESETS)}")
+    return _preset_choice(name, env, model_override=env.get("SCOUT_MODEL"))
+
+
+def _preset_choice(name: str, env: dict, model_override: str | None = None) -> ProviderChoice:
     p = PRESETS[name]
-    return ProviderChoice(name, p["provider"], (env.get("SCOUT_MODEL") or p["model"]).strip(), p["key_env"])
+    model = model_override or (env.get(p["model_env"]) if p.get("model_env") else None) or p["model"]
+    return ProviderChoice(name, p["provider"], model.strip(), p["key_env"])
+
+
+FALLBACK_PRESET = "near-ai"
+
+
+def fallback_choice(primary: ProviderChoice, env: dict[str, str] | None = None) -> ProviderChoice | None:
+    """The NEAR AI Cloud fallback for `primary`, or None when it cannot or should not run:
+    NEAR_AI_API_KEY unset, SCOUT_FALLBACK=0, or the primary already is NEAR AI.
+    SCOUT_MODEL is the primary's model id and is not applied here (NEAR_AI_MODEL is)."""
+    env = dict(os.environ if env is None else env)
+    if (env.get("SCOUT_FALLBACK") or "1").strip().lower() in ("0", "false", "no", "off"):
+        return None
+    if primary.preset == FALLBACK_PRESET or not env.get(PRESETS[FALLBACK_PRESET]["key_env"]):
+        return None
+    return _preset_choice(FALLBACK_PRESET, env)
 
 
 def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> dict:
@@ -118,7 +156,11 @@ def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> d
     base_url = p["base_url"]
     if choice.preset == "ollama":
         base_url = env.get("OLLAMA_BASE_URL") or base_url
-    base_url = (env.get("SCOUT_BASE_URL") or base_url).rstrip("/")
+    if p.get("base_url_env"):
+        base_url = env.get(p["base_url_env"]) or base_url
+    elif env.get("SCOUT_BASE_URL"):
+        base_url = env["SCOUT_BASE_URL"]
+    base_url = base_url.rstrip("/")
     block["base_url"] = base_url
     if p["key_env"]:
         block["api_key_env"] = p["key_env"]
@@ -128,10 +170,10 @@ def build_config(choice: ProviderChoice, env: dict[str, str] | None = None) -> d
     return cfg
 
 
-def write_config(choice: ProviderChoice, directory: Path | str) -> Path:
+def write_config(choice: ProviderChoice, directory: Path | str, name: str = "agents.json") -> Path:
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / "agents.json"
+    path = directory / name
     path.write_text(json.dumps(build_config(choice), indent=2) + "\n")
     return path
 

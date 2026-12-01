@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,10 +16,12 @@ from openminion import (
 )
 
 from . import tools
+from typing import Callable
+
 from .config import ProviderChoice, write_config
 from .models import ScoutReport, schema_hint
 from .timeutil import WAT
-from .verifier import verify_report
+from .verifier import VERIFIER_INSTRUCTIONS, verify_report
 
 # openminion 0.1.22 caps every turn at 100,000 LLM tokens (prompt + tool output,
 # summed over all calls, including its own internal classifier/closure calls).
@@ -90,6 +93,24 @@ class RunOutcome:
     stats: dict = field(default_factory=dict)
     metadata: dict = field(default_factory=dict)
     verifications: list = field(default_factory=list)  # list[verifier.VerificationRecord]
+    provider: str = ""        # "<preset>:<model>" that produced this outcome
+    status_code: int | None = None  # HTTP status of a provider failure, when OpenMinion reports it
+    attempts: list = field(default_factory=list)  # one dict per provider tried, in order
+
+
+def label(choice: ProviderChoice) -> str:
+    return f"{choice.preset}:{choice.model}"
+
+
+def _stderr(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
+
+
+def _status_of(exc: ProviderError) -> int | None:
+    try:
+        return int((exc.details or {}).get("status_code"))
+    except (TypeError, ValueError):
+        return None
 
 
 def build_message(days: int, max_details: int = 8, now: datetime | None = None) -> str:
@@ -98,15 +119,16 @@ def build_message(days: int, max_details: int = 8, now: datetime | None = None) 
                        max_details=max_details, schema=schema_hint())
 
 
-def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
-              timeout_seconds: float = 600, session_id: str | None = None,
-              max_details: int = 8, force_list_tool: bool = True,
-              verify: bool = True, max_verify: int = 5,
-              verify_timeout_seconds: float = 120) -> RunOutcome:
+def _config_name(choice: ProviderChoice, primary: bool) -> str:
+    return "agents.json" if primary else f"agents-{choice.preset}.json"
+
+
+def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, days: int,
+              timeout_seconds: float, session_id: str, max_details: int, force_list_tool: bool,
+              verify: bool, max_verify: int, verify_timeout_seconds: float) -> RunOutcome:
     """One bounded agent run with an explicit session, deadline and clean close."""
-    config_path = write_config(choice, config_dir)
+    config_path = write_config(choice, config_dir, config_name)
     apply_turn_token_budget()
-    session_id = session_id or f"airdrop-scout-{datetime.now(WAT).strftime('%Y%m%d-%H%M%S')}"
     try:
         # `with` closes the runtime the Agent created, even on errors.
         with Agent(
@@ -128,7 +150,7 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
     except ProviderError as exc:
         return RunOutcome(False, error_kind="provider",
                           error=f"{exc.code}: {exc.message} details={json.dumps(exc.details, default=str)[:600]}",
-                          session_id=session_id)
+                          session_id=session_id, status_code=_status_of(exc))
     except TurnTimeoutError as exc:
         return RunOutcome(False, error_kind="timeout", error=str(exc), session_id=session_id)
     except AgentOutputValidationError as exc:
@@ -141,6 +163,101 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
                               raw_text=raw, session_id=session_id)
         return RunOutcome(False, error_kind="validation", error=str(exc)[:1000],
                           raw_text=exc.raw_text or "", session_id=session_id)
+    for r in records:
+        r.provider = label(choice)
     return RunOutcome(True, report=result.output, raw_text=result.text,
                       session_id=result.session_id or session_id,
                       stats=result.stats, metadata=result.metadata, verifications=records)
+
+
+def _attempt(choice: ProviderChoice, out: RunOutcome, stage: str) -> dict:
+    return {"stage": stage, "provider": label(choice), "ok": out.ok, "error_kind": out.error_kind,
+            "status_code": out.status_code, "error": out.error[:300]}
+
+
+def _is_provider_failure(record) -> bool:
+    return record.status == "unverified" and (record.error or "").startswith("ProviderError")
+
+
+def _reverify_on(fallback: ProviderChoice, report: ScoutReport, failed: list, *, config_dir: Path,
+                 session_id: str, max_verify: int, verify_timeout_seconds: float) -> list:
+    """Re-run the verifier subagent on `fallback` for campaigns whose check hit a provider error.
+    The parent here is a fresh Agent on the fallback config that never runs a turn itself:
+    openminion.subagent only borrows its runtime."""
+    codes = {r.code for r in failed}
+    sub = report.model_copy(update={"campaigns": [c for c in report.campaigns if c.code in codes]})
+    config_path = write_config(fallback, config_dir, _config_name(fallback, primary=False))
+    try:
+        with Agent(name="airdrop_scout", config_path=str(config_path), agent_id="scout",
+                   instructions=VERIFIER_INSTRUCTIONS, session_id=session_id) as parent:
+            records = verify_report(parent, sub, session_prefix=session_id,
+                                    timeout_seconds=verify_timeout_seconds, max_verify=max_verify)
+    except ProviderError as exc:  # the fallback runtime itself could not start
+        for r in failed:
+            r.notes.append(f"{label(fallback)} fallback failed too: {exc.code}: {exc.message}"[:300])
+        return failed
+    for r in records:
+        r.provider = label(fallback)
+        r.notes.append("re-verified on the fallback provider after a provider error")
+    return records
+
+
+def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
+              timeout_seconds: float = 600, session_id: str | None = None,
+              max_details: int = 8, force_list_tool: bool = True,
+              verify: bool = True, max_verify: int = 5,
+              verify_timeout_seconds: float = 120,
+              fallback: ProviderChoice | None = None,
+              fallback_timeout_seconds: float | None = None,
+              log: Callable[[str], None] = _stderr) -> RunOutcome:
+    """Scout + verifier on `choice`; on a provider error, once more on `fallback`.
+
+    - The scout turn fails with ProviderError (HTTP 402 no credit, 429 rate limit, 5xx or any
+      other provider error): the whole run (scout and verifier) is retried once on `fallback`.
+    - The scout succeeds but some verifier subagents hit a provider error: only those
+      campaigns are re-verified once on `fallback` (the scout's report is kept).
+    - `fallback` is None (NEAR_AI_API_KEY unset): behaviour is unchanged; the caller's
+      tools-only fallback still applies.
+    Timeouts, bad JSON and the token budget are not provider errors and never fall back.
+    """
+    session_id = session_id or f"airdrop-scout-{datetime.now(WAT).strftime('%Y%m%d-%H%M%S')}"
+    common = dict(config_dir=config_dir, days=days, max_details=max_details,
+                  force_list_tool=force_list_tool, verify=verify, max_verify=max_verify,
+                  verify_timeout_seconds=verify_timeout_seconds)
+    out = _run_once(choice, config_name=_config_name(choice, True), timeout_seconds=timeout_seconds,
+                    session_id=session_id, **common)
+    out.provider = label(choice)
+    attempts = [_attempt(choice, out, "scout")]
+    if not out.ok and out.error_kind == "provider":
+        if fallback is None:
+            log(f"[fallback] {label(choice)} provider error (HTTP {out.status_code or '?'}); "
+                "no fallback provider configured (NEAR_AI_API_KEY unset)")
+        else:
+            log(f"[fallback] {label(choice)} provider error (HTTP {out.status_code or '?'}); "
+                f"retrying scout + verifier once on {label(fallback)}")
+            primary_error = out.error
+            out = _run_once(fallback, config_name=_config_name(fallback, False),
+                            timeout_seconds=fallback_timeout_seconds or timeout_seconds,
+                            session_id=f"{session_id}-{fallback.preset}", **common)
+            out.provider = label(fallback)
+            attempts.append(_attempt(fallback, out, "scout"))
+            if not out.ok:
+                out.error = f"{out.error} (after primary {label(choice)} failed: {primary_error[:200]})"
+    elif out.ok and fallback is not None:
+        failed = [r for r in out.verifications if _is_provider_failure(r)]
+        if failed:
+            log(f"[fallback] {len(failed)} verifier check(s) on {label(choice)} hit a provider error; "
+                f"re-verifying them once on {label(fallback)}")
+            redo = {r.code: r for r in _reverify_on(
+                fallback, out.report, failed, config_dir=config_dir,
+                session_id=f"{session_id}-{fallback.preset}", max_verify=max_verify,
+                verify_timeout_seconds=fallback_timeout_seconds or verify_timeout_seconds)}
+            out.verifications = [redo.get(r.code, r) for r in out.verifications]
+            attempts.append({"stage": "verifier", "provider": label(fallback),
+                             "ok": not any(_is_provider_failure(r) for r in redo.values()),
+                             "rechecked": sorted(redo)})
+    out.attempts = attempts
+    log(f"[provider] answered by {out.provider if out.ok else 'none'}"
+        + (f" (verifier: {', '.join(sorted({r.provider for r in out.verifications if r.provider}))})"
+           if out.verifications else ""))
+    return out

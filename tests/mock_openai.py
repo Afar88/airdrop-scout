@@ -16,7 +16,7 @@ class ScriptedLLM:
                  first_tool: tuple[str, dict] | None = None, verify_mode: str = "confirm"):
         self.final_payload_fn = final_payload_fn
         self.delay = delay
-        self.mode = mode  # script | bad_json | auth_error
+        self.mode = mode  # script | bad_json | auth_error | http_402 | http_429 | verify_402
         self.requests: list[dict] = []
         self.first_tool = first_tool
         self.internal_calls: list[str] = []
@@ -29,7 +29,13 @@ class ScriptedLLM:
             time.sleep(self.delay)
         if self.mode == "auth_error":
             return 401, {"error": {"message": "Invalid API key", "type": "authentication_error", "code": "invalid_api_key"}}
+        if self.mode == "http_402":  # OpenRouter's "no credit" reply
+            return 402, {"error": {"message": "This request requires more credits, or fewer max_tokens.", "code": 402}}
+        if self.mode == "http_429":  # OpenRouter free-model upstream rate limit
+            return 429, {"error": {"message": "Provider returned error", "code": 429}}
         msgs = body.get("messages", [])
+        if self.mode == "verify_402" and _verify_code(msgs):  # scout works, verifier runs out of credit
+            return 402, {"error": {"message": "This request would exceed your available credits.", "code": 402}}
         forced = ((body.get("tool_choice") or {}) if isinstance(body.get("tool_choice"), dict) else {}).get("function", {}).get("name")
         if forced == "submit_output":
             # OpenMinion's internal structured phases (e.g. memory fact extraction)

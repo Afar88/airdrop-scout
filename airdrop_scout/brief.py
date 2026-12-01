@@ -25,13 +25,15 @@ def _verifier_line(v) -> str:
     head = _VBADGE.get(v.status, v.status)
     if v.status == "downgraded":
         head += f" from {label}"
+    if getattr(v, "provider", ""):
+        head += f" by {v.provider}"
     text = v.reason or v.error
     return f"- **Verifier:** {head}" + (f" — {text}" if text else "")
 
 
 def render(report: ScoutReport, *, provider: str = "", now: datetime | None = None,
            errors: Iterable[str] = (), verifications: Iterable = (),
-           verify_enabled: bool = False) -> str:
+           verify_enabled: bool = False, attempts: Iterable[dict] = ()) -> str:
     """`report` should already carry verified verdicts (verifier.apply_verifications);
     `verifications` adds one "Verifier" line per checked campaign."""
     now = now or datetime.now(timezone.utc)
@@ -81,6 +83,12 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
         down = sum(1 for v in checked.values() if v.status == "downgraded")
         lines += [f"_Verifier: {n} DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; "
                   f"{down} downgraded._", ""]
+    attempts = list(attempts)
+    if len(attempts) > 1:
+        tried = "; ".join(f"{a.get('stage')} on {a.get('provider')}: "
+                          + ("ok" if a.get("ok") else f"failed (HTTP {a.get('status_code') or '?'})")
+                          for a in attempts)
+        lines += [f"_Provider fallback used: {tried}._", ""]
     for e in errors:
         lines.append(f"> ⚠️ {e}")
     lines += ["", "_Read-only scout. Not financial advice; always check the official announcement._", ""]

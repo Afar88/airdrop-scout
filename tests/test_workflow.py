@@ -17,6 +17,8 @@ def test_workflow_schedule_dispatch_and_secret():
     assert wf["permissions"]["contents"] == "write"
     run = next(s for s in wf["jobs"]["scout"]["steps"] if s.get("id") == "scout")
     assert run["env"]["OPENROUTER_API_KEY"] == "${{ secrets.OPENROUTER_API_KEY }}"
+    # optional NEAR AI Cloud fallback key: passed through, never required
+    assert run["env"]["NEAR_AI_API_KEY"] == "${{ secrets.NEAR_AI_API_KEY }}"
     assert "scripts/daily_run.sh" in run["run"]
     commit = wf["jobs"]["scout"]["steps"][-1]["run"]
     assert "git add briefs/" in commit and "git add -f seen.json" in commit
@@ -27,3 +29,33 @@ def test_daily_script_syntax_and_modes():
     text = SCRIPT.read_text()
     assert '--dry-run' in text and 'OPENROUTER_API_KEY' in text and 'SCOUT_PROVIDER=openrouter' in text
     assert 'no-key tools-only mode' in text
+    assert 'NEAR_AI_API_KEY' in text and 'SCOUT_PROVIDER=near-ai' in text
+
+
+def test_daily_script_no_keys_runs_tools_only(tmp_path):
+    # With neither key the script must take the tools-only branch (fake python records the call).
+    fake = tmp_path / "py"
+    fake.write_text('#!/usr/bin/env bash\necho "ARGS:$*"\n')
+    fake.chmod(0o755)
+    import os
+    env = {k: v for k, v in os.environ.items() if k not in ("OPENROUTER_API_KEY", "NEAR_AI_API_KEY")}
+    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"))
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=True)
+    assert "ARGS:-m airdrop_scout --dry-run" in r.stdout
+    assert (tmp_path / "out").read_text().strip() == "mode=tools-only"
+
+
+def test_daily_script_near_key_skips_shell_retry(tmp_path):
+    # OpenRouter fails (exit 2) with a NEAR key set: Python already tried NEAR once, so no
+    # second shell retry; the script goes straight to the tools-only fallback brief.
+    fake = tmp_path / "py"
+    fake.write_text('#!/usr/bin/env bash\necho "ARGS:$* PROVIDER:$SCOUT_PROVIDER"\n'
+                    'case "$*" in *--dry-run*) exit 0;; *) exit 2;; esac\n')
+    fake.chmod(0o755)
+    import os
+    env = dict(os.environ, PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"),
+               OPENROUTER_API_KEY="x", NEAR_AI_API_KEY="y", SCOUT_RETRY_WAIT="0")
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=True)
+    assert r.stdout.count("PROVIDER:openrouter") == 2          # one agent run + tools-only
+    assert "retrying once" not in r.stdout and "fallback=near-ai:" in r.stdout
+    assert "mode=tools-only-fallback" in (tmp_path / "out").read_text()

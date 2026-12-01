@@ -363,6 +363,33 @@ still imports only from the `openminion` package root.
   log and summary, and leaves `seen.json` alone, so the first real run after the
   secret is added still sees everything.
 
+## 15. A second provider as a fallback: NEAR AI Cloud (2026-12-01)
+
+- **No new client needed.** NEAR AI Cloud speaks the OpenAI API (`GET /v1/models`,
+  `POST /v1/chat/completions`, Bearer key) at `https://cloud-api.near.ai/v1`, so it is
+  just OpenMinion's `openai` provider block with another `base_url` and
+  `api_key_env`, exactly like Cortensor Portal. We write it to its own
+  `agents-near-ai.json` and open a fresh `Agent` on it; the primary config is untouched.
+- **What counts as "provider failed".** OpenMinion turns OpenRouter's 402 into
+  `ProviderError(code="PROVIDER_ERROR")` and 429 into `code="RATE_LIMITED"`; both carry
+  `details["status_code"]`. We fall back on any `ProviderError`, never on
+  `TurnTimeoutError`, bad JSON or the token budget (another provider would not fix those).
+- **Verifier-only failures.** The 402 earlier today hit only the verifier subagent, after the
+  scout had finished. Re-running the scout would waste the good report, so only the failed
+  campaigns are re-verified. `openminion.subagent(parent, ...)` only borrows
+  `parent`'s runtime, so a NEAR `Agent` that never runs a turn of its own works as the parent.
+- **Pick a non-reasoning model for the tool loop.** `/v1/models` listed 65 models with prices.
+  The cheapest tool-calling one, `z-ai/glm-5.3-flash` ($0.08 / $0.50 per M tokens), answered a
+  test tool call fine, but its reasoning made each scout step ~20 s and the real turn hit the
+  300 s deadline after the first 5 tool calls (attempt 1 in the log).
+  `openai/gpt-4.1-mini` on NEAR ($0.40 / $1.60 per M) finished scout + verifier in 159 s,
+  ~84k input tokens (about $0.04), so it is the default; `NEAR_AI_MODEL` changes it.
+- **Real result.** OpenRouter free Gemma answered 429 again, the fallback fired, and the NEAR
+  verifier subagent gave the first real-model verdict: DO IT → MAYBE on the Binance
+  "Word of the Day" quiz (part of the reward needs trading volume). `runs/2026-12-01-near-fallback.log`.
+- **Daily job.** With `NEAR_AI_API_KEY` set the shell's own 60 s retry is skipped (the Python run
+  already tried a second provider once), which keeps NEAR spend to at most one run per day.
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint

@@ -69,6 +69,7 @@ class VerificationRecord:
     error: str = ""
     session_id: str = ""
     notes: list[str] = field(default_factory=list)
+    provider: str = ""  # "<preset>:<model>" whose subagent produced this record
 
     def to_dict(self) -> dict:
         return asdict(self)
