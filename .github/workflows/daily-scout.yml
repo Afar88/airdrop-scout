@@ -1,4 +1,8 @@
-# Daily Airdrop Scout run: 10:30 UTC = 11:30 WAT, plus a manual "Run workflow" button.
+# Daily Airdrop Scout run with three scheduled tries a day, plus a manual "Run workflow" button.
+# GitHub can delay or drop scheduled runs when it is busy (especially on the hour), so the job is
+# scheduled at three off-peak minutes: 10:17, 12:47 and 15:23 UTC (11:17, 13:47, 16:23 WAT).
+# The "check" job skips a scheduled try when a run already succeeded today (UTC), so the scout
+# runs at most once a day on schedule. Manual runs always go ahead.
 #
 # Needs the repo secret OPENROUTER_API_KEY (Settings → Secrets and variables → Actions).
 # Without it the job still runs, in the no-key tools-only mode, and says so in the log.
@@ -17,7 +21,9 @@ name: daily-scout
 
 on:
   schedule:
-    - cron: "30 10 * * *"
+    - cron: "17 10 * * *"
+    - cron: "47 12 * * *"
+    - cron: "23 15 * * *"
   workflow_dispatch:
     inputs:
       days:
@@ -27,13 +33,39 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: daily-scout
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.guard.outputs.skip }}
+    steps:
+      - name: Skip if today's run already succeeded
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          today=$(date -u +%Y-%m-%d)
+          n=$(gh run list -R "${{ github.repository }}" --workflow daily-scout.yml --status success \
+                --created ">=${today}" --json databaseId --jq 'length' 2>/dev/null || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "Already ran successfully today (${today} UTC); skipping this try."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   scout:
+    needs: check
+    if: ${{ needs.check.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

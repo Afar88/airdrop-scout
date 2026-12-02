@@ -89,7 +89,7 @@ and what didn't. Details and repros for every "didn't" are in [WHAT_WE_LEARNED.m
 - [ ] A/B the same day on OpenRouter `openai/gpt-4.1-mini` vs Cortensor `oss-20b` (`SCOUT_PROVIDER` switch only).
 - [ ] `run_stream(on_delta=...)` progress output for long Cortensor runs.
 - [x] A verifier agent that double-checks DO_IT / MAYBE verdicts against the announcement text (`openminion.subagent`, 2026-12-01).
-- [x] Daily schedule: `.github/workflows/daily-scout.yml` (10:30 UTC) commits the dated brief and `seen.json` (2026-12-01).
+- [x] Daily schedule: `.github/workflows/daily-scout.yml` (three off-peak tries a day, 10:17 / 12:47 / 15:23 UTC, skipping once a run succeeded that day; changed 2026-12-02 after GitHub dropped the first scheduled run) commits the dated brief and `seen.json` (2026-12-01).
 - [x] Provider fallback OpenRouter → NEAR AI Cloud on 402/429/provider errors, recorded in the report (2026-12-01).
 - [x] OKX and Bitget feeds beside Binance, `exchange` field, seen keys `exchange:id` (2026-12-01).
 - [x] Daily brief summary to Telegram (2026-12-01).

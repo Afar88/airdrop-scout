@@ -72,8 +72,8 @@ reward needs trading volume. That line reads
 ### What to look at
 
 1. **Newest brief:** [`briefs/LATEST.md`](briefs/LATEST.md) (dated copies in [`briefs/`](briefs/)). The daily job overwrites it
-   from its first scheduled run (2026-12-02 10:30 UTC); the 2026-12-01 copy came from a local real-model run.
-2. **The daily job:** the [Actions tab → daily-scout](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml), 10:30 UTC (11:30 WAT) every day, plus a "Run workflow" button.
+   on each daily run; the 2026-12-01 copy came from a local real-model run. (GitHub skipped the first scheduled try on 2026-12-02, so the schedule now has three tries a day.)
+2. **The daily job:** the [Actions tab → daily-scout](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml), once a day: three scheduled tries at 10:17, 12:47 and 15:23 UTC (11:17, 13:47, 16:23 WAT), where a try skips itself once a run has succeeded that day, because GitHub can delay or drop scheduled runs. Plus a "Run workflow" button.
 3. **Real run logs:** [`runs/`](runs/), for example the NEAR fallback run with a real verifier verdict: [`runs/2026-12-01-near-fallback.log`](runs/2026-12-01-near-fallback.log).
 4. **Building Blocks Tested** (what we used, what worked, what didn't): [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md).
 5. **What We Learned** (bugs, rough edges and actionable OpenMinion / Portal feedback, each with a no-key repro): [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
