@@ -1,0 +1,58 @@
+[
+  {
+    "code": "kucoin:351988",
+    "title": "Buy USDT with Pix Now Available! Enjoy Zero Fees!",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "unverified",
+    "reason": "verifier reply did not validate: scout: I couldn't provide a grounded current finance answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources ",
+    "checks": [],
+    "error": "verifier reply did not validate: scout: I couldn't provide a grounded current finance answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources ",
+    "session_id": "airdrop-scout-20261202-204113-near-ai-verify-kucoin-351988",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 24.5
+  },
+  {
+    "code": "05eeda9d94484204b67d2fb8dd7ebd38",
+    "title": "Binance Will List Monad (MON) with Seed Tag Applied",
+    "original_verdict": "MAYBE",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "The campaign requires a trading deposit and trading volume, which are hard exclusion rules, and has significant regional restrictions.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Listing Fee: 0 BNB (free, no cost mentioned)."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Users need to deposit MON to prepare for trading, and trading is required as quizzes must be passed every 90 days to maintain trading eligibility."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Users need to complete account verification to participate in trading."
+      },
+      {
+        "aspect": "region",
+        "ok": false,
+        "note": "Trading is restricted in several countries including USA, Canada, Cuba, Crimea, Iran, Netherlands, North Korea, Syria, and some other regions."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Deadline is 2026-12-03 10:00 UTC, which is not passed yet (current time 2026-12-02 19:43 UTC)."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261202-204113-near-ai-verify-05eeda9d",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 26.2
+  }
+]

@@ -1,0 +1,195 @@
+{
+  "summary": "Most Binance campaigns from the last 2 days require trading volume and/or deposits above $1, making them SKIP for your profile. The KuCoin Pix campaign is worth considering for zero fees on USDT purchases, while Bitget announcements are just informational about dividends and not suitable as campaigns.",
+  "campaigns": [
+    {
+      "code": "7419ef617cc540e0a98651bd999f25de",
+      "exchange": "binance",
+      "title": "Binance Alpha Trading Competition: Trade Doppler Finance (XDP) and Share $200K Worth of Rewards (2026-12-02)",
+      "url": "https://www.binance.com/en/support/announcement/detail/7419ef617cc540e0a98651bd999f25de",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join the trading competition on Binance Alpha or Binance Wallet",
+        "Trade Doppler Finance (XDP) to accumulate trading volume",
+        "Rankings and rewards based on trading volume during promotion periods"
+      ],
+      "reward": "Total $200,000 worth of XDP tokens shared among top traders",
+      "deadline_utc": "2026-12-16 13:00",
+      "red_flags": [
+        "Requires trading volume",
+        "Trading competition rules complex",
+        "Token rewards have claim deadlines"
+      ],
+      "reason": "Requires significant trading volume which does not fit user's criteria."
+    },
+    {
+      "code": "2751a27fb79f41968a3273d535b6158c",
+      "exchange": "binance",
+      "title": "Binance Will Add Monad (MON) on Earn, Buy Crypto, Convert, VIP Loan & Margin",
+      "url": "https://www.binance.com/en/support/announcement/detail/2751a27fb79f41968a3273d535b6158c",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Access new Monad (MON) token features on Binance Earn, Buy Crypto, Margin and VIP Loan"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires deposits or trading for benefits",
+        "Restricted in some countries"
+      ],
+      "reason": "Involves margin trading and financial products with minimum investment or trading volume."
+    },
+    {
+      "code": "2e7517b6f18b4f719142a9618e20c1b6",
+      "exchange": "binance",
+      "title": "Spot Trading Tournament Season 13: Trade to Share Up to 1,000,000 MMT Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/2e7517b6f18b4f719142a9618e20c1b6",
+      "verdict": "SKIP",
+      "est_cost_usd": 500.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join trading tournament by registering",
+        "Trade minimum $500 total volume in eligible pairs",
+        "Win MMT token vouchers based on rankings"
+      ],
+      "reward": "Up to 1,000,000 MMT token vouchers total",
+      "deadline_utc": "2026-12-09 10:00",
+      "red_flags": [
+        "Minimum $500 trading volume required",
+        "Trading tournament rules complex"
+      ],
+      "reason": "Minimum trading volume far exceeds user's criteria."
+    },
+    {
+      "code": "05eeda9d94484204b67d2fb8dd7ebd38",
+      "exchange": "binance",
+      "title": "Binance Will List Monad (MON) with Seed Tag Applied",
+      "url": "https://www.binance.com/en/support/announcement/detail/05eeda9d94484204b67d2fb8dd7ebd38",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Deposit Monad (MON) to prepare for trading",
+        "Pass quizzes every 90 days to maintain trading eligibility"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-03 10:00",
+      "red_flags": [
+        "Requires account verification",
+        "Restricted in several countries including USA",
+        "Involves trading with risk"
+      ],
+      "reason": "Requires trading and possible region limitations; cost unclear."
+    },
+    {
+      "code": "bitget:12560603902135",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for GOOGLUSDT\u3001UNHUSDT\u3001ADIUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902135",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions to receive dividends",
+        "Avoid short positions to prevent deductions"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-05 01:00",
+      "red_flags": [
+        "Involves futures trading",
+        "Potential margin risks for short positions"
+      ],
+      "reason": "Not suitable for non-trading or low-spend users."
+    },
+    {
+      "code": "kucoin:351988",
+      "exchange": "kucoin",
+      "title": "Buy USDT with Pix Now Available! Enjoy Zero Fees!",
+      "url": "https://www.kucoin.com/announcement/en-Buy-USDT-with-Pix-Now-Available-Enjoy-Zero-Fees?lang=en_US",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Log in to KuCoin",
+        "Select BRL as payment and USDT as cryptocurrency",
+        "Choose Pix payment method",
+        "Complete transfer via Pix QR or code",
+        "Enjoy zero fees on USDT purchase"
+      ],
+      "reward": "Zero fees on USDT purchases via Pix",
+      "deadline_utc": "",
+      "red_flags": [],
+      "reason": "Free to participate and does not require trading; good fit for user."
+    },
+    {
+      "code": "6656520f1f3444b1a29716254ea2c41d",
+      "exchange": "binance",
+      "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-01",
+      "url": "https://www.binance.com/en/support/announcement/detail/6656520f1f3444b1a29716254ea2c41d",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Use new bStocks as collateral assets in margin trading"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-01 05:00",
+      "red_flags": [
+        "Involves margin trading",
+        "Restricted in many regions",
+        "Not available outside approved jurisdictions"
+      ],
+      "reason": "Requires margin trading and likely deposit; user criteria exclude this."
+    },
+    {
+      "code": "bitget:12560603902035",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for BACUSDT\u3001EBAYUSDT\u3001WDCUSDT\u3001KMBUSDT\u3001PYPLUSDT\u3001PEPUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902035",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions before settlement date",
+        "Be aware of funding fee deductions for short positions"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-04 01:00",
+      "red_flags": [
+        "Futures and margin trading involved",
+        "Risks for short position holders"
+      ],
+      "reason": "Not suitable for user due to trading and margin involvement."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ]
+}
