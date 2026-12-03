@@ -1,0 +1,194 @@
+{
+  "summary": "Most campaigns require trading volume or deposits, which are unsuitable. The Permacast (PWT) Listing Campaign on KuCoin offers learn-and-earn and referral rewards but requires some trading volume; mark as SKIP. All other campaigns involve futures trading or spot trading tournaments needing volume, so mark those SKIP due to volume or deposit requirements.",
+  "campaigns": [
+    {
+      "code": "6d2f55a874044670a33a1153282eb34c",
+      "exchange": "binance",
+      "title": "Earn Up to 6% APR on Incremental USDC Balance in Binance Futures and Portfolio Margin Accounts (2026-12-03)",
+      "url": "https://www.binance.com/en/support/announcement/detail/6d2f55a874044670a33a1153282eb34c",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Increase the USDC balance in USD\u24c8-M Futures or Portfolio Margin Account",
+        "Trade USDC-M Futures to unlock APR reward tiers"
+      ],
+      "reward": "Up to 6% APR tiered rewards on incremental USDC balance",
+      "deadline_utc": "2026-12-30 23:59",
+      "red_flags": [
+        "KYC required",
+        "Needs weekly USDC-M Futures trading volume of at least 10,000 USDC",
+        "Requires Futures trading volume, not suitable for no-volume user"
+      ],
+      "reason": "Requires futures trading volume; user profile excludes trading volume, so SKIP."
+    },
+    {
+      "code": "bitget:12560603902241",
+      "exchange": "bitget",
+      "title": "Bitget lists 12 Hong Kong stock Quanto perpetual futures, including CATLHKD (CATL) and ZIJINHKD (Zijin Mining)",
+      "url": "https://www.bitget.com/support/articles/12560603902241",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade any of the listed Quanto perpetual futures on Bitget"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Futures trading required",
+        "Margin and funding fees apply",
+        "Not suitable for no trading volume user"
+      ],
+      "reason": "Requires futures trading volume, excluded by user profile."
+    },
+    {
+      "code": "e6d30217cb274e508ef3aa9a85ad5bc1",
+      "exchange": "binance",
+      "title": "Spot Trading Tournament Season 14: Trade to Share Up to 400 BNB Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/e6d30217cb274e508ef3aa9a85ad5bc1",
+      "verdict": "SKIP",
+      "est_cost_usd": 500.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register for the tournament",
+        "Trade minimum 500 USD volume of eligible spot trading pairs on Binance"
+      ],
+      "reward": "Up to 400 BNB token vouchers in various reward tiers",
+      "deadline_utc": "2026-12-10 10:00",
+      "red_flags": [
+        "Minimum trade volume 500 USD required",
+        "Excludes users who do not trade minimum volume"
+      ],
+      "reason": "Requires minimum 500 USD spot trading volume, which user does not want."
+    },
+    {
+      "code": "kucoin:363539",
+      "exchange": "kucoin",
+      "title": "Permacast (PWT) Listing Campaign \u2014 153,400 PWT Giveaway",
+      "url": "https://www.kucoin.com/announcement/en-permacast-pwt-listing-campaign-153400-pwt-giveaway?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": 250.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Complete at least 250 USD spot trading volume of PWT",
+        "Optionally invite 3 new users who complete KYC for extra rewards",
+        "Complete learning content and quizzes after December 8 to earn additional rewards"
+      ],
+      "reward": "Share of 153,400 PWT across trading, lucky draw, and learn & earn activities",
+      "deadline_utc": "2026-12-10 09:00",
+      "red_flags": [
+        "Minimum 250 USD trading volume required for Lucky Draw",
+        "KYC required",
+        "Referral invites requested",
+        "Trading volume requirement excludes no-volume user"
+      ],
+      "reason": "Requires spot trading volume of at least 250 USD; user excludes trading volume, so SKIP."
+    },
+    {
+      "code": "bitget:12560603902236",
+      "exchange": "bitget",
+      "title": "CATLHKDUSDT now launched for futures trading and trading bots",
+      "url": "https://www.bitget.com/support/articles/12560603902236",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade CATLHKDUSDT futures on Bitget"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Futures trading required",
+        "Trading volume and margin required"
+      ],
+      "reason": "Requires futures trading volume, which user excludes."
+    },
+    {
+      "code": "986b1f7331e34da19c4e84eac2fe569f",
+      "exchange": "binance",
+      "title": "Notice on New Stocks on Binance Stock Trading and Recurring Buy - 2026-12-03",
+      "url": "https://www.binance.com/en/support/announcement/detail/986b1f7331e34da19c4e84eac2fe569f",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade new stocks or set up recurring buy plans"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Trading required for access",
+        "Possibly country-restricted",
+        "Not suitable due to trading volume requirement"
+      ],
+      "reason": "Requires trading which user does not want."
+    },
+    {
+      "code": "3a0a137ca77d4871a5be98734ae76653",
+      "exchange": "binance",
+      "title": "Binance Futures Will Launch Multiple TradFi USD\u24c8-Margined Perpetual Contracts (2026-12-03)",
+      "url": "https://www.binance.com/en/support/announcement/detail/3a0a137ca77d4871a5be98734ae76653",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade specified perpetual contracts on Binance Futures"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Futures trading required",
+        "Margin and volume needed to participate"
+      ],
+      "reason": "Futures trading volume needed, excluded by user preferences."
+    },
+    {
+      "code": "2751a27fb79f41968a3273d535b6158c",
+      "exchange": "binance",
+      "title": "Binance Will Add Monad (MON) on Earn, Buy Crypto, Convert, VIP Loan & Margin",
+      "url": "https://www.binance.com/en/support/announcement/detail/2751a27fb79f41968a3273d535b6158c",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Buy, sell, or borrow Monad (MON) on Binance",
+        "Use MON in margin, earn, or loan products"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires purchases or borrowings",
+        "Margin and loan usage require trading or deposit"
+      ],
+      "reason": "Requires more than $1 deposit or trading, excluded by user preferences."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ]
+}

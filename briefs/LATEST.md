@@ -1,35 +1,23 @@
 # Airdrop Scout — daily brief
 
-_Generated 2026-12-02 20:43 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
+_Generated 2026-12-03 16:22 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
 
-Most Binance campaigns from the last 2 days require trading volume and/or deposits above $1, making them SKIP for your profile. The KuCoin Pix campaign is worth considering for zero fees on USDT purchases, while Bitget announcements are just informational about dividends and not suitable as campaigns.
+Most campaigns require trading volume or deposits, which are unsuitable. The Permacast (PWT) Listing Campaign on KuCoin offers learn-and-earn and referral rewards but requires some trading volume; mark as SKIP. All other campaigns involve futures trading or spot trading tournaments needing volume, so mark those SKIP due to volume or deposit requirements.
 
 _Campaigns by exchange: Binance 5, Bitget 2, KuCoin 1_
 
-## 🟢 DO IT — [KuCoin] [Buy USDT with Pix Now Available! Enjoy Zero Fees!](https://www.kucoin.com/announcement/en-Buy-USDT-with-Pix-Now-Available-Enjoy-Zero-Fees?lang=en_US)
-- **Deadline:** not stated
-- **Cost:** free · **Trading volume:** no · **Region:** available
-- **Reward:** Zero fees on USDT purchases via Pix
-- **Do this:**
-  1. Log in to KuCoin
-  2. Select BRL as payment and USDT as cryptocurrency
-  3. Choose Pix payment method
-  4. Complete transfer via Pix QR or code
-  5. Enjoy zero fees on USDT purchase
-- _Why:_ Free to participate and does not require trading; good fit for user.
-- **Verifier:** ⚠️ not verified by near-ai:openai/gpt-4.1-mini — verifier reply did not validate: scout: I couldn't provide a grounded current finance answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources 
-
 ## Skipped
 
-- [Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-01](https://www.binance.com/en/support/announcement/detail/6656520f1f3444b1a29716254ea2c41d) — Requires margin trading and likely deposit; user criteria exclude this.
-- [Binance Will List Monad (MON) with Seed Tag Applied](https://www.binance.com/en/support/announcement/detail/05eeda9d94484204b67d2fb8dd7ebd38) — Requires trading and possible region limitations; cost unclear. **Verifier:** ⬇️ downgraded from MAYBE by near-ai:openai/gpt-4.1-mini — The campaign requires a trading deposit and trading volume, which are hard exclusion rules, and has significant regional restrictions.
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for BACUSDT、EBAYUSDT、WDCUSDT、KMBUSDT、PYPLUSDT、PEPUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902035) — Not suitable for user due to trading and margin involvement.
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for GOOGLUSDT、UNHUSDT、ADIUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902135) — Not suitable for non-trading or low-spend users.
-- [Spot Trading Tournament Season 13: Trade to Share Up to 1,000,000 MMT Token Vouchers](https://www.binance.com/en/support/announcement/detail/2e7517b6f18b4f719142a9618e20c1b6) — Minimum trading volume far exceeds user's criteria.
-- [Binance Alpha Trading Competition: Trade Doppler Finance (XDP) and Share $200K Worth of Rewards (2026-12-02)](https://www.binance.com/en/support/announcement/detail/7419ef617cc540e0a98651bd999f25de) — Requires significant trading volume which does not fit user's criteria.
-- [Binance Will Add Monad (MON) on Earn, Buy Crypto, Convert, VIP Loan & Margin](https://www.binance.com/en/support/announcement/detail/2751a27fb79f41968a3273d535b6158c) — Involves margin trading and financial products with minimum investment or trading volume.
+- [KuCoin] [Permacast (PWT) Listing Campaign — 153,400 PWT Giveaway](https://www.kucoin.com/announcement/en-permacast-pwt-listing-campaign-153400-pwt-giveaway?lang=en_US) — Requires spot trading volume of at least 250 USD; user excludes trading volume, so SKIP.
+- [Spot Trading Tournament Season 14: Trade to Share Up to 400 BNB Token Vouchers](https://www.binance.com/en/support/announcement/detail/e6d30217cb274e508ef3aa9a85ad5bc1) — Requires minimum 500 USD spot trading volume, which user does not want.
+- [Earn Up to 6% APR on Incremental USDC Balance in Binance Futures and Portfolio Margin Accounts (2026-12-03)](https://www.binance.com/en/support/announcement/detail/6d2f55a874044670a33a1153282eb34c) — Requires futures trading volume; user profile excludes trading volume, so SKIP.
+- [Bitget] [Bitget lists 12 Hong Kong stock Quanto perpetual futures, including CATLHKD (CATL) and ZIJINHKD (Zijin Mining)](https://www.bitget.com/support/articles/12560603902241) — Requires futures trading volume, excluded by user profile.
+- [Bitget] [CATLHKDUSDT now launched for futures trading and trading bots](https://www.bitget.com/support/articles/12560603902236) — Requires futures trading volume, which user excludes.
+- [Notice on New Stocks on Binance Stock Trading and Recurring Buy - 2026-12-03](https://www.binance.com/en/support/announcement/detail/986b1f7331e34da19c4e84eac2fe569f) — Requires trading which user does not want.
+- [Binance Futures Will Launch Multiple TradFi USDⓈ-Margined Perpetual Contracts (2026-12-03)](https://www.binance.com/en/support/announcement/detail/3a0a137ca77d4871a5be98734ae76653) — Futures trading volume needed, excluded by user preferences.
+- [Binance Will Add Monad (MON) on Earn, Buy Crypto, Convert, VIP Loan & Margin](https://www.binance.com/en/support/announcement/detail/2751a27fb79f41968a3273d535b6158c) — Requires more than $1 deposit or trading, excluded by user preferences.
 
-_Verifier: 2 DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; 1 downgraded._
+_Verifier: 0 DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; 0 downgraded._
 
 _Provider fallback used: scout on openrouter:google/gemma-4-31b-it:free: failed (HTTP 429); scout on near-ai:openai/gpt-4.1-mini: ok._
 
