@@ -1,0 +1,84 @@
+[
+  {
+    "code": "90c242c3c6ae43aa923ddb6ab370868f",
+    "title": "Zero Gas Fees for a Limited Time on Binance Wallet Gacha",
+    "original_verdict": "DO_IT",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "The campaign requires a net purchase (spending USDT) which fails the free or under $1 cost rule; therefore, the verdict is downgraded to SKIP.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Users must pay the pack price in USDT but enjoy zero gas fees during the promotion. 'Zero gas fees on pack purchases... No per-user subsidy cap.'"
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Must pay the pack price in USDT from Binance account or wallet; this is a net purchase, not free or zero-spend."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Red flags include 'KYC required'."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Announcement says 'Products and services may not be available in your region' but generally available worldwide; no full regional block."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Promotion Period: 2026-12-04 06:00 (UTC) to 2027-01-31 06:00 (UTC); now is 2026-12-04 07:11 UTC, so not passed."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261204-081013-near-ai-verify-90c242c3",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 24.8
+  },
+  {
+    "code": "8a562dd74bcc47f7bd5bb20f655e037d",
+    "title": "Hold USD1 to Share 5 Million USD1 Tokens (2026-12-04)",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "confirmed",
+    "reason": "The campaign requires holding net USD1 tokens (not trading), mandates KYC, has regional exclusions, and the deadline is future; thus the original verdict MAYBE is confirmed.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No cost or spend above $1 required; just holding above 0.01 USD1 tokens is needed."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Requires holding and maintaining at least 0.01 USD1 tokens net assets; complex eligibility with net qualifying balance calculations, so some net holding/staking is required, no direct trading volume though."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Users must complete account verification (KYC) to participate."
+      },
+      {
+        "aspect": "region",
+        "ok": false,
+        "note": "Excludes users from many countries (e.g. US, UK, Canada, etc.), not globally open."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Campaign period runs from 2026-12-04 00:00 to 2027-01-01 00:00 UTC, which has not passed yet."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261204-081013-near-ai-verify-8a562dd7",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 18.4
+  }
+]
