@@ -22,6 +22,7 @@ the time check never depends on the model.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -208,9 +209,16 @@ class DirectLiteChild:
         import socket
         import urllib.error
         import urllib.request
-        body = {"model": self.model, "temperature": 0, "max_tokens": self.max_tokens,
-                "messages": [{"role": "system", "content": self.instructions},
-                             {"role": "user", "content": message}]}
+        effort = (os.environ.get("SCOUT_LITE_REASONING") or "low").strip().lower()   # "off" disables
+        system = self.instructions
+        body = {"model": self.model, "temperature": 0, "max_tokens": self.max_tokens}
+        if effort in ("low", "medium", "high"):
+            # gpt-oss models read their reasoning budget from the system prompt; OpenAI-style
+            # servers also take reasoning_effort. Low effort keeps slow gateways under their cutoff.
+            system = f"Reasoning: {effort}\n\n" + system
+            body["reasoning_effort"] = effort
+        body["messages"] = [{"role": "system", "content": system},
+                            {"role": "user", "content": message}]
         req = urllib.request.Request(self.base_url + "/chat/completions", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json",
                                               "Authorization": "Bearer " + self.api_key})

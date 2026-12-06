@@ -1,0 +1,19 @@
+[
+  {
+    "code": "8a562dd74bcc47f7bd5bb20f655e037d",
+    "title": "Hold USD1 to Share 5 Million USD1 Tokens (2026-12-04)",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "unverified",
+    "reason": "ProviderError TIMEOUT: client timeout after 118 s",
+    "checks": [],
+    "error": "ProviderError TIMEOUT: client timeout after 118 s",
+    "session_id": "verify-saved-20261206-160033-verify-8a562dd7",
+    "notes": [
+      "lite-direct: plain OpenAI-compatible request, not through OpenMinion"
+    ],
+    "provider": "cortensor-portal:oss-20b",
+    "mode": "lite",
+    "seconds": 118.8
+  }
+]

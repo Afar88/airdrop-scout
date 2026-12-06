@@ -586,6 +586,19 @@ failure left the pick `unverified` with its original verdict, and the brief stil
 3,000). Upstream, a way to skip the freshness classifier and trim the runtime context for a typed,
 tool-less subagent would help every slow provider.
 
+## 21. Low reasoning gets Portal checks through (2026-12-06)
+
+- **What happened:** the fixed lite prompt (§20) on oss-20b, direct transport, timed out 3 of 3
+  times at 118 s. Adding `Reasoning: low` to the system prompt plus `reasoning_effort: "low"`
+  (`SCOUT_LITE_REASONING`, now the default for the direct transport) made 2 of 2 checks validate,
+  in 46.4 s and 64.8 s, both correct downgrades. A plain "Reply with the word OK" call answered
+  normally the same afternoon, so Portal itself was up.
+- **Why it matters:** on Portal, oss-20b's reasoning length, not the prompt size, decides whether a
+  reply fits under the ~124 s gateway limit.
+- **Actionable feedback:** let `openminion setup` / provider blocks pass a reasoning effort for
+  gpt-oss models, and document the gateway limit on the Portal page.
+- **Logs:** [`runs/2026-12-06-portal-rerun.log`](runs/2026-12-06-portal-rerun.log).
+
 ## Data-source quirks (not OpenMinion)
 
 - The Binance article **detail** endpoint

@@ -351,3 +351,32 @@ def test_lite_prompt_shows_one_aspect_per_check(monkeypatch):
     monkeypatch.delenv("SCOUT_COUNTRY", raising=False)
     msg = V.build_lite_message(camp(), V.trim_announcement(DETAIL), NOW)
     assert '"aspect":"cost|' not in msg and '{"aspect":"cost","ok"' in msg
+
+
+def test_direct_lite_sends_low_reasoning_by_default(monkeypatch):
+    """Portal's oss-20b timed out at 118 s with default reasoning; low effort answered in 46-65 s (2026-12-06)."""
+    import json as _json
+    from airdrop_scout.verifier import DirectLiteChild
+    sent = {}
+
+    class _Resp:
+        def read(self):
+            return _json.dumps({"choices": [{"message": {"content": "not json"}, "finish_reason": "stop"}]}).encode()
+
+    def opener(req, timeout):
+        sent.update(_json.loads(req.data))
+        return _Resp()
+
+    for env, want in ((None, "low"), ("high", "high"), ("off", None)):
+        if env is None:
+            monkeypatch.delenv("SCOUT_LITE_REASONING", raising=False)
+        else:
+            monkeypatch.setenv("SCOUT_LITE_REASONING", env)
+        sent.clear()
+        child = DirectLiteChild(base_url="http://x", api_key="k", model="oss-20b", timeout=5, max_tokens=10, opener=opener)
+        try:
+            child.run("hi")
+        except Exception:
+            pass
+        assert sent.get("reasoning_effort") == want
+        assert sent["messages"][0]["content"].startswith("Reasoning: ") == (want is not None)

@@ -12,8 +12,8 @@ Actions and can post the brief to Telegram.
 
 **Built for:** Cortensor Hackathon #5 (OpenMinion track). Runs on OpenRouter, OpenAI,
 Ollama or NEAR AI Cloud, picked by environment variables; Cortensor Portal is wired too (whole agent or
-verifier only, with a "lite" verifier sized for its gateway). Portal answers, and once gave a real
-verdict, but no Portal check has passed validation yet: see [Cortensor Portal](#cortensor-portal).
+verifier only, with a "lite" verifier sized for its gateway). **On 2026-12-06 two Portal checks
+passed validation** (oss-20b, 46 s and 65 s, both correct downgrades): see [Cortensor Portal](#cortensor-portal).
 
 **Demo video (74 s):** https://youtu.be/MSqWsr4ntFE
 
@@ -44,7 +44,7 @@ python -m airdrop_scout --days 3 --no-mark-seen
 
 Step 2 prints a brief and a line like
 `[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
-Step 3 ends with `135 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+Step 3 ends with `136 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
 
 **What to expect (real brief, 2026-12-01, trimmed; made before the country setting existed, when the rule was fixed to
@@ -134,7 +134,7 @@ Add these repository secrets (Settings → Secrets and variables → Actions). A
 | --- | --- |
 | `OPENROUTER_API_KEY` | The full agent (scout + verifier). Default model `google/gemma-4-31b-it:free`; repo variable `SCOUT_MODEL` changes it. Without it the job runs the tools-only brief and says so. |
 | `NEAR_AI_API_KEY` | Backup: if OpenRouter answers 402, 429 or another provider error, the run retries once on NEAR AI Cloud. With only this key, NEAR AI is the main provider. |
-| `CORTENSOR_API_KEY` | Opt-in, with the repo **variable** `SCOUT_VERIFIER_PROVIDER=cortensor-portal`: the verifier runs on Cortensor Portal in lite mode (at most 2 checks). Read [Cortensor Portal](#cortensor-portal) first: on 2026-12-01 no check passed (9 attempts, full and lite; one real answer that failed validation). |
+| `CORTENSOR_API_KEY` | Opt-in, with the repo **variable** `SCOUT_VERIFIER_PROVIDER=cortensor-portal`: the verifier runs on Cortensor Portal in lite mode (at most 2 checks). On 2026-12-06 the lite direct path with low reasoning passed 2 of 2 checks ([Cortensor Portal](#cortensor-portal)). |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | After the commit, [`scripts/send_telegram.py`](scripts/send_telegram.py) posts a short summary: count per exchange, each DO IT (name, what to do, reward, deadline in WAT, link), skipped count, and the mode. A Telegram error never fails the job. |
 
 The country rule comes from the repository **variable** `SCOUT_COUNTRY` (not a secret); leave
@@ -182,7 +182,8 @@ model turn instead of a tool loop:
    (`SCOUT_LITE_TIMEOUT`, default 110 s) and `max_tokens` (`SCOUT_LITE_MAX_TOKENS`, default 1,500).
 
 `SCOUT_LITE_TRANSPORT=direct` sends the same prompt as one plain OpenAI-compatible request with
-no OpenMinion runtime. It's a fallback for slow gateways and doesn't count as SDK use; the record
+no OpenMinion runtime. It asks for low reasoning effort by default (`SCOUT_LITE_REASONING=low`:
+`Reasoning: low` in the system prompt plus `reasoning_effort`; `medium`/`high` raise it, `off` sends neither). It's a fallback for slow gateways and doesn't count as SDK use; the record
 says so in its notes.
 
 ```bash
@@ -190,7 +191,21 @@ python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20
 python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20b --transport direct
 ```
 
-**Honest status (real runs, 2026-12-01): Portal answers, but no check has passed validation yet.**
+**Passing Portal checks (real runs, 2026-12-06,
+[`portal-rerun.log`](runs/2026-12-06-portal-rerun.log)).** oss-20b, lite, direct, 600-char
+excerpt, max_tokens 3,000, 118 s timeout, `SCOUT_LITE_REASONING=low`:
+
+| Run | Campaign | Result |
+| --- | --- | --- |
+| [a4](runs/2026-12-06-portal-a4-verify.json) | Binance December Referral Tournament (MAYBE) | **Validated in 46.4 s:** downgraded to SKIP, "Requires trading volume, not free" |
+| [a5](runs/2026-12-06-portal-a5-verify.json) | Hold USD1 to Share 5 Million USD1 Tokens (MAYBE) | **Validated in 64.8 s:** downgraded to SKIP, "Deadline passed" (2026-12-04) |
+
+The same setup without low reasoning timed out 3 of 3 times at 118 s that day (a1 to a3 in the
+same log). Reasoning length decides whether Portal's oss-20b fits under the ~124 s gateway limit.
+Some per-check notes are thin (e.g. `kyc ok=True` with note "KYC required"); the verdict and
+reason are right, and Python still blocks any upgrade.
+
+**Earlier attempts (real runs, 2026-12-01), before the fixes above: none passed validation.**
 
 | Run | Model | Mode | Result |
 | --- | --- | --- | --- |
@@ -210,7 +225,8 @@ shows oss-20b can do the check when it gets room to reason (778 tokens) and a 60
 excerpt; #4 and the sanity call show a low `max_tokens` is spent on reasoning and leaves
 `content` empty. Through OpenMinion even the tool-less turn didn't finish, because the SDK adds about 7.9 KB of system context and a second "freshness" classifier
 call to every turn ([WHAT_WE_LEARNED.md §20](WHAT_WE_LEARNED.md)). Every failure left the pick
-`unverified` with its original verdict, and the brief still came out. Portal stays opt-in.
+`unverified` with its original verdict, and the brief still came out. Portal stays opt-in for the
+daily job; the passing runs above are the 2026-12-06 fix.
 
 ## How it works
 
@@ -280,9 +296,9 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 135 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
-| Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (20 sections plus a top-10 feedback list: bugs, rough edges, 0.1.10 → 0.1.22 changes, Portal runs), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
-| Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; whole agent or verifier only, plus a Portal-sized "lite" verifier. 9 real Portal attempts logged on 2026-12-01 ([Cortensor Portal](#cortensor-portal)): Portal answers and gave one real verdict, but no check has passed validation yet; findings on latency, reasoning tokens and SDK overhead in [WHAT_WE_LEARNED.md §19–20](WHAT_WE_LEARNED.md). |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 136 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
+| Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (21 sections plus a top-10 feedback list: bugs, rough edges, 0.1.10 → 0.1.22 changes, Portal runs), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
+| Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; whole agent or verifier only, plus a Portal-sized "lite" verifier. 9 Portal attempts on 2026-12-01 failed; on 2026-12-06 low-reasoning lite checks passed 2 of 2 in 46 to 65 s ([Cortensor Portal](#cortensor-portal)); findings on latency, reasoning tokens and SDK overhead in [WHAT_WE_LEARNED.md §19–20](WHAT_WE_LEARNED.md). |
 | Bonus: bug reports + fix PRs | 4 original OpenMinion bugs reported, each confirmed by a maintainer, each with a fix PR: 3 merged (#383, #405, #436), 1 in review (#528). See [OpenMinion contributions](#openminion-contributions). |
 
 ## OpenMinion contributions
@@ -341,7 +357,7 @@ repro/  verify/            upstream bug repros and verification harnesses
 ## Tests
 
 ```bash
-pytest            # 135 offline tests, no key, no network
+pytest            # 136 offline tests, no key, no network
 pytest -m live     # 2 tests against the real Binance API
 ```
 

@@ -1,0 +1,45 @@
+[
+  {
+    "code": "8a562dd74bcc47f7bd5bb20f655e037d",
+    "title": "Hold USD1 to Share 5 Million USD1 Tokens (2026-12-04)",
+    "original_verdict": "MAYBE",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "Deadline passed",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "< $1"
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "no trading"
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "KYC required"
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "restricted"
+      },
+      {
+        "aspect": "deadline",
+        "ok": false,
+        "note": "2026-12-04 passed"
+      }
+    ],
+    "error": "",
+    "session_id": "verify-saved-20261206-161339-verify-8a562dd7",
+    "notes": [
+      "lite-direct: plain OpenAI-compatible request, not through OpenMinion"
+    ],
+    "provider": "cortensor-portal:oss-20b",
+    "mode": "lite",
+    "seconds": 64.8
+  }
+]

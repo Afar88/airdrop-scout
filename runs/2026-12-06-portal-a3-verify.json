@@ -1,0 +1,19 @@
+[
+  {
+    "code": "3a34aacba88641caa0be195b556347ee",
+    "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "unverified",
+    "reason": "ProviderError TIMEOUT: client timeout after 118 s",
+    "checks": [],
+    "error": "ProviderError TIMEOUT: client timeout after 118 s",
+    "session_id": "verify-saved-20261206-160255-verify-3a34aacb",
+    "notes": [
+      "lite-direct: plain OpenAI-compatible request, not through OpenMinion"
+    ],
+    "provider": "cortensor-portal:oss-20b",
+    "mode": "lite",
+    "seconds": 118.3
+  }
+]

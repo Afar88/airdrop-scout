@@ -12,7 +12,8 @@ SCRIPT = ROOT / "scripts" / "daily_run.sh"
 def test_workflow_schedule_dispatch_and_secret():
     wf = yaml.safe_load(WF.read_text())
     on = wf.get("on", wf.get(True))            # PyYAML reads the bare key `on` as True
-    assert on["schedule"] == [{"cron": "30 10 * * *"}]   # 10:30 UTC = 11:30 WAT
+    # three off-peak tries a day (11:17, 13:47, 16:23 WAT); a check job skips once one succeeded
+    assert on["schedule"] == [{"cron": "17 10 * * *"}, {"cron": "47 12 * * *"}, {"cron": "23 15 * * *"}]
     assert "workflow_dispatch" in on
     assert wf["permissions"]["contents"] == "write"
     run = next(s for s in wf["jobs"]["scout"]["steps"] if s.get("id") == "scout")

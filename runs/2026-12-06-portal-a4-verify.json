@@ -1,0 +1,45 @@
+[
+  {
+    "code": "3a34aacba88641caa0be195b556347ee",
+    "title": "December Referral Tournament: Invite Friends, Climb the Leaderboard and Earn Up to 1,000 USDC in Token Vouchers",
+    "original_verdict": "MAYBE",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "Requires trading volume, not free",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "$0"
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Trading required"
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "KYC fine"
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Region limits"
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Dec 31"
+      }
+    ],
+    "error": "",
+    "session_id": "verify-saved-20261206-161249-verify-3a34aacb",
+    "notes": [
+      "lite-direct: plain OpenAI-compatible request, not through OpenMinion"
+    ],
+    "provider": "cortensor-portal:oss-20b",
+    "mode": "lite",
+    "seconds": 46.4
+  }
+]

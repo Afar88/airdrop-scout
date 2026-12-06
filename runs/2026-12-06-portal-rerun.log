@@ -1,0 +1,34 @@
+# Cortensor Portal re-run after the aspect fix (3e86ccf), Sun Dec  6 15:57:09 UTC 2026 UTC. oss-20b lite direct, excerpt 600, max_tokens 3000, timeout 118 s.
+===== a1 report=runs/2026-12-01-portal-report.json =====
+[verify-saved] provider=cortensor-portal:oss-20b picks=1 max_verify=1 mode=lite transport=direct turn_timeout=300s
+[exit] 124 wall 200s
+===== a2 report=briefs/2026-12-04.json =====
+[verify-saved] provider=cortensor-portal:oss-20b picks=1 max_verify=1 mode=lite transport=direct turn_timeout=300s
+[verify] 8a562dd74bcc47f7 MAYBE -> MAYBE (unverified, lite, 118.8s) ProviderError TIMEOUT: client timeout after 118 s
+[verify-saved] 119s
+[exit] 2 wall 125s
+===== a3 report=runs/2026-12-01-portal-report.json =====
+[verify-saved] provider=cortensor-portal:oss-20b picks=1 max_verify=1 mode=lite transport=direct turn_timeout=300s
+[verify] 3a34aacba88641ca MAYBE -> MAYBE (unverified, lite, 118.3s) ProviderError TIMEOUT: client timeout after 118 s
+[verify-saved] 118s
+[exit] 2 wall 140s
+===== a4 report=runs/2026-12-01-portal-report.json (SCOUT_LITE_REASONING=low) 16:12 UTC =====
+[verify-saved] provider=cortensor-portal:oss-20b picks=1 max_verify=1 mode=lite transport=direct turn_timeout=300s
+[verify] 3a34aacba88641ca MAYBE -> SKIP (downgraded, lite, 46.4s) Requires trading volume, not free
+   check cost: ok=True $0
+   check trading_volume: ok=False Trading required
+   check kyc: ok=True KYC fine
+   check region: ok=True Region limits
+   check deadline: ok=True Dec 31
+[verify-saved] 46s
+[exit] 0 wall 51s
+===== a5 report=briefs/2026-12-04.json (SCOUT_LITE_REASONING=low) 16:13 UTC =====
+[verify-saved] provider=cortensor-portal:oss-20b picks=1 max_verify=1 mode=lite transport=direct turn_timeout=300s
+[verify] 8a562dd74bcc47f7 MAYBE -> SKIP (downgraded, lite, 64.8s) Deadline passed
+   check cost: ok=True < $1
+   check trading_volume: ok=True no trading
+   check kyc: ok=True KYC required
+   check region: ok=True restricted
+   check deadline: ok=False 2026-12-04 passed
+[verify-saved] 65s
+[exit] 0 wall 68s
