@@ -1,16 +1,14 @@
 # Airdrop Scout — daily brief
 
-_Generated 2026-12-05 19:47 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
+_Generated 2026-12-06 19:44 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
 
-No campaigns fit the user's criteria for free or under $1 participation without trading volume requirements. There are some informational releases and trading competitions that require trading volume or deposits above $1, which the user prefers to avoid.
+There is one recent campaign from Bitget regarding cash dividend settlement for certain stock perpetuals. It requires holding futures positions and involves dividends as funding fees, which means trading positions are necessary, so it is not suitable for free-or-under-$1 participation without trading volume. Hence, it is marked SKIP. No other unseen campaigns were found in the last two days across Binance, OKX, Bitget, or KuCoin.
 
-_Campaigns by exchange: Binance 1, Bitget 2_
+_Campaigns by exchange: Bitget 1_
 
 ## Skipped
 
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for BMNRUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902338) — Participation requires holding futures positions and trading volume, which the user wants to avoid.
-- [Binance Alpha Trading Competition: Trade Stable (STABLE) and Share $200K Worth of Rewards (2026-12-04)](https://www.binance.com/en/support/announcement/detail/4ec36818b36c4498948ff12d5bdb6932) — Requires trading volume and likely costs over $1, against user preferences.
-- [Bitget] [Bitget's Assessment and Actions on AI and Quantum-Reslient Security](https://www.bitget.com/support/articles/12560603902369) — This is an informational announcement about security assessments with no participation or rewards.
+- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for AMKRUSDT、XPUSDT、PBRUSDT、HPQUSDT、HPEUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902371) — This campaign requires holding trading positions in futures, which conflicts with the user's no trading volume and under $1 spend preferences.
 
 _Verifier: 0 DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; 0 downgraded._
 

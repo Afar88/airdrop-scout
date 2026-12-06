@@ -1,0 +1,45 @@
+{
+  "summary": "There is one recent campaign from Bitget regarding cash dividend settlement for certain stock perpetuals. It requires holding futures positions and involves dividends as funding fees, which means trading positions are necessary, so it is not suitable for free-or-under-$1 participation without trading volume. Hence, it is marked SKIP. No other unseen campaigns were found in the last two days across Binance, OKX, Bitget, or KuCoin.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603902371",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for AMKRUSDT\u3001XPUSDT\u3001PBRUSDT\u3001HPQUSDT\u3001HPEUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902371",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long or short positions in the specified stock perpetual futures at settlement time."
+      ],
+      "reward": "Cash dividend settlement credited as funding fee",
+      "deadline_utc": "2026-12-09 01:00",
+      "red_flags": [
+        "Needs holding/futures trading positions",
+        "Potential for forced liquidation for short position holders due to funding fee deductions",
+        "High leverage risk warnings"
+      ],
+      "reason": "This campaign requires holding trading positions in futures, which conflicts with the user's no trading volume and under $1 spend preferences."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ]
+}
