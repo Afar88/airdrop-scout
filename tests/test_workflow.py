@@ -100,6 +100,13 @@ def test_tests_workflow_is_offline_and_secret_free():
     assert not any("-m live" in (s.get("run") or "") for s in steps)
 
 
+def _min_env(tmp_path, fake, **extra):
+    """A minimal environment for daily_run.sh: no inherited keys or secrets, just PATH."""
+    import os
+    return dict(PATH=os.environ.get("PATH", "/usr/bin:/bin"), HOME=str(tmp_path), PYTHON=str(fake),
+                GITHUB_OUTPUT=str(tmp_path / "out"), **extra)
+
+
 def _fake_py(tmp_path, body):
     fake = tmp_path / "py"
     fake.write_text('#!/usr/bin/env bash\necho "ARGS:$*"\n' + body)
@@ -108,10 +115,8 @@ def _fake_py(tmp_path, body):
 
 
 def test_daily_script_fallback_updates_latest_and_does_not_count_as_agent(tmp_path):
-    import os
     fake = _fake_py(tmp_path, 'case "$*" in *--dry-run*) exit 0;; *) exit 3;; esac\n')
-    env = {k: v for k, v in os.environ.items() if k != "NEAR_AI_API_KEY"}
-    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"), OPENROUTER_API_KEY="x")
+    env = _min_env(tmp_path, fake, OPENROUTER_API_KEY="x", SCOUT_RETRY_WAIT="0")
     r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
     assert r.returncode == 0                                     # still committed
     assert "--dry-run --days 2 --no-mark-seen --write-latest" in r.stdout
@@ -121,10 +126,8 @@ def test_daily_script_fallback_updates_latest_and_does_not_count_as_agent(tmp_pa
 
 
 def test_daily_script_feed_outage_is_its_own_mode(tmp_path):
-    import os
     fake = _fake_py(tmp_path, 'case "$*" in *--dry-run*) exit 0;; *) exit 7;; esac\n')
-    env = {k: v for k, v in os.environ.items() if k != "NEAR_AI_API_KEY"}
-    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"), OPENROUTER_API_KEY="x")
+    env = _min_env(tmp_path, fake, OPENROUTER_API_KEY="x")
     r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
     assert r.returncode == 0 and "--dry-run" not in r.stdout     # the agent's outage brief is kept
     out = (tmp_path / "out").read_text()
@@ -132,10 +135,8 @@ def test_daily_script_feed_outage_is_its_own_mode(tmp_path):
 
 
 def test_daily_script_no_key_outage_still_commits(tmp_path):
-    import os
     fake = _fake_py(tmp_path, "exit 7\n")
-    env = {k: v for k, v in os.environ.items() if k not in ("OPENROUTER_API_KEY", "NEAR_AI_API_KEY")}
-    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"))
+    env = _min_env(tmp_path, fake)
     r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
     assert r.returncode == 0 and "Feed outage (exit 7)" in r.stdout
 
