@@ -51,3 +51,32 @@ def test_render_brief_wat_and_sections():
 def test_render_empty():
     md = render(ScoutReport(summary="Quiet day.", campaigns=[]))
     assert "Nothing new today." in md
+
+
+def test_render_total_outage_is_not_a_quiet_day():
+    errs = ["Latest Activities: blocked", "Airdrop: blocked", "New Listings: blocked",
+            "OKX: blocked", "Bitget: blocked", "KuCoin: blocked"]
+    md = render(ScoutReport(summary="0 campaigns reviewed.", campaigns=[]), errors=errs,
+                sources=["binance", "okx", "bitget", "kucoin"],
+                failed_sources=["binance", "okx", "bitget", "kucoin"])
+    assert "Nothing new today." not in md
+    assert "No sources could be read today (6 error(s))" in md
+    assert md.count("> ⚠️ ") == 6 and "> ⚠️ KuCoin: blocked" in md
+
+
+def test_render_partial_outage_names_the_missing_exchange():
+    md = render(ScoutReport(summary="Quiet day.", campaigns=[]), errors=["KuCoin: timed out"],
+                sources=["binance", "okx", "bitget", "kucoin"], failed_sources=["kucoin"])
+    assert "Nothing new today." in md and "No sources could be read" not in md
+    assert "_Could not read: KuCoin" in md
+
+
+def test_render_verifier_footer_splits_confirmed_downgraded_unverified():
+    from types import SimpleNamespace as NS
+    rep = ScoutReport.model_validate(SAMPLE)
+    codes = [c.code for c in rep.campaigns]
+    vs = [NS(code=codes[0], status="unverified", original_verdict="DO_IT", final_verdict="DO_IT",
+             provider="", reason="", error="ProviderError")]
+    md = render(rep, verifications=vs, verify_enabled=True)
+    assert "1 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: " \
+           "0 confirmed, 0 downgraded, 1 unverified." in md

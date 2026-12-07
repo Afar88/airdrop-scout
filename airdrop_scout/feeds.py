@@ -49,7 +49,9 @@ def exchange_of(url_or_code: str) -> str:
 
 
 def scan(days: int, *, opener: Callable[[str], Any], exchanges: list[str],
-         now: float | None = None) -> tuple[list[dict], list[str], dict[str, int]]:
+         now: float | None = None, failed: list[str] | None = None) -> tuple[list[dict], list[str], dict[str, int]]:
+    """Rows from every exchange in `exchanges`, newest first. When `failed` is a list, the names
+    of exchanges that could not be read (no rows AND at least one error) are appended to it."""
     rows, errors, counts = [], [], {}
     for name in exchanges:
         kw = {"opener": opener}
@@ -61,6 +63,8 @@ def scan(days: int, *, opener: Callable[[str], Any], exchanges: list[str],
         rows += r
         errors += e
         counts[name] = len(r)
+        if failed is not None and e and not r:
+            failed.append(name)
     rows.sort(key=lambda r: r["released_utc"], reverse=True)
     return rows, errors, counts
 

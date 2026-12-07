@@ -42,6 +42,49 @@ OPENER = binance_feed._get_json        # JSON APIs (Binance, OKX, Bitget, KuCoin
 HTML_OPENER = bitget_feed.get_html     # server-rendered OKX / Bitget / KuCoin article pages
 SEEN = SeenStore()
 
+
+class FeedLog:
+    """What list_recent_campaigns saw during one run: every feed error (deduplicated, in order) and
+    which exchanges could be read. The agent calls the tool itself, so the app reads this afterwards
+    to show source errors in the brief (agent.run_scout resets it at the start of each run)."""
+
+    def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> None:
+        self.errors: list[str] = []
+        self.status: dict[str, str] = {}      # exchange -> "ok" | "failed"
+
+    def record(self, exchanges: list[str], errors: list[str], failed: list[str]) -> None:
+        for e in errors:
+            if e not in self.errors:
+                self.errors.append(e)
+        for name in exchanges:
+            if name in failed:
+                self.status.setdefault(name, "failed")
+            else:
+                self.status[name] = "ok"      # one good read beats an earlier failure
+
+    @property
+    def failed(self) -> list[str]:
+        return [n for n, st in self.status.items() if st == "failed"]
+
+    @property
+    def sources(self) -> list[str]:
+        return list(self.status)
+
+    @property
+    def outage(self) -> bool:
+        """True when no exchange at all could be read."""
+        return bool(self.status) and all(st == "failed" for st in self.status.values())
+
+    def as_dict(self) -> dict:
+        return {"feed_errors": list(self.errors), "feeds_checked": self.sources,
+                "feeds_failed": self.failed, "feed_outage": self.outage}
+
+
+FEED_LOG = FeedLog()
+
 MAX_DAYS = 14
 DEFAULT_MAX_CHARS = 8000
 PAGE = 15            # < 16-item list limit
@@ -95,14 +138,16 @@ def list_recent_campaigns(
         if ex not in feeds.FEEDS:
             return {"error": f"unknown exchange {exchange!r}; use all, " + ", ".join(feeds.FEEDS)}
         names = [ex]
-    rows, errors, counts = feeds.scan(days, opener=OPENER, exchanges=names)
+    failed: list[str] = []
+    rows, errors, counts = feeds.scan(days, opener=OPENER, exchanges=names, failed=failed)
+    FEED_LOG.record(names, errors, failed)
     seen = set(SEEN.load())
     page = rows[offset:offset + PAGE]
     for r in page:
         r["seen"] = r["code"] in seen
     nxt = offset + PAGE if offset + PAGE < len(rows) else None
     return {"days": days, "total": len(rows), "offset": offset, "next_offset": nxt,
-            "per_exchange": counts, "campaigns": page, "errors": errors}
+            "per_exchange": counts, "campaigns": page, "errors": errors, "failed_exchanges": failed}
 
 
 def eligibility_lines(text: str, limit: int = 16) -> list[str]:

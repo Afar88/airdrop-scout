@@ -44,6 +44,7 @@ def heuristic_verdict(item: dict, detail: dict | None) -> CampaignVerdict:
 
 def dry_run(days: int = 2, max_details: int = 5, include_seen: bool = False) -> tuple[ScoutReport, list[str], dict]:
     campaigns, offset, errors, counts = [], 0, [], {}
+    tools.FEED_LOG.reset()
     while offset is not None:
         page = tools.list_recent_campaigns(days=days, offset=offset)
         campaigns += page["campaigns"]
@@ -65,4 +66,5 @@ def dry_run(days: int = 2, max_details: int = 5, include_seen: bool = False) -> 
                 f"{fetched} announcement(s) fetched. Verdicts below are keyword heuristics only.",
         campaigns=verdicts,
     )
-    return report, errors, {"listed": len(campaigns), "fetched": fetched, "per_exchange": counts}
+    return report, errors, {"listed": len(campaigns), "fetched": fetched, "per_exchange": counts,
+                            **tools.FEED_LOG.as_dict()}

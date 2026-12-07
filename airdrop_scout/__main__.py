@@ -69,12 +69,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.dry_run:
         from .dryrun import dry_run
         report, errors, info = dry_run(a.days, max_details=min(a.max_details, 5))
-        md = render(report, provider="none (dry-run)", errors=errors)
+        md = render(report, provider="none (dry-run)", errors=errors,
+                    sources=info.get("feeds_checked", ()), failed_sources=info.get("feeds_failed", ()))
         path = out / f"dry-run-{stamp}.md"
         path.write_text(md)
         payload = report.model_dump()
         payload["provider"] = "none (dry-run)"
         payload["per_exchange"] = info.get("per_exchange", {})
+        payload.update({k: info[k] for k in ("feed_errors", "feeds_checked", "feeds_failed", "feed_outage")
+                        if k in info})
         (out / f"dry-run-{stamp}.json").write_text(json.dumps(payload, indent=2) + "\n")
         print(md)
         print(f"[dry-run] listed={info['listed']} per_exchange={json.dumps(info.get('per_exchange', {}))} "

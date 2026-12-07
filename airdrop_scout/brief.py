@@ -55,11 +55,16 @@ def _verifier_line(v) -> str:
 
 def render(report: ScoutReport, *, provider: str = "", now: datetime | None = None,
            errors: Iterable[str] = (), verifications: Iterable = (),
-           verify_enabled: bool = False, attempts: Iterable[dict] = ()) -> str:
+           verify_enabled: bool = False, attempts: Iterable[dict] = (),
+           sources: Iterable[str] = (), failed_sources: Iterable[str] = ()) -> str:
     """`report` should already carry verified verdicts (verifier.apply_verifications);
-    `verifications` adds one "Verifier" line per checked campaign."""
+    `verifications` adds one "Verifier" line per checked campaign. `sources` are the exchanges
+    that were checked and `failed_sources` the ones that could not be read (tools.FEED_LOG)."""
     now = now or datetime.now(timezone.utc)
     checked = {v.code: v for v in verifications}
+    errors = list(errors)
+    sources, failed_sources = list(sources), list(failed_sources)
+    outage = bool(sources) and set(sources) <= set(failed_sources)
     lines = [
         "# Airdrop Scout — daily brief",
         "",
@@ -103,13 +108,22 @@ def render(report: ScoutReport, *, provider: str = "", now: datetime | None = No
                 extra = " " + _verifier_line(checked[c.code]).removeprefix("- ")
             lines.append(f"- {_ex(c)}[{c.title}]({c.url}) — {c.reason}{extra}")
         lines.append("")
+    if failed_sources and not outage:
+        lines += ["_Could not read: " + ", ".join(EXCHANGE_LABEL.get(n, n) for n in failed_sources)
+                  + " (see the warnings below); results from those exchanges are missing._", ""]
     if not report.campaigns:
-        lines += ["Nothing new today.", ""]
+        if outage:
+            lines += [f"**No sources could be read today ({len(errors)} error(s)).** This is a feed "
+                      "outage, not a quiet day: campaigns may exist that this brief could not see.", ""]
+        else:
+            lines += ["Nothing new today.", ""]
     if verify_enabled:
         n = len(checked)
-        down = sum(1 for v in checked.values() if v.status == "downgraded")
-        lines += [f"_Verifier: {n} DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; "
-                  f"{down} downgraded._", ""]
+        tally = {k: sum(1 for v in checked.values() if v.status == k)
+                 for k in ("confirmed", "downgraded", "unverified")}
+        lines += [f"_Verifier: {n} DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: "
+                  f"{tally['confirmed']} confirmed, {tally['downgraded']} downgraded, "
+                  f"{tally['unverified']} unverified._", ""]
     attempts = list(attempts)
     if len(attempts) > 1:
         tried = "; ".join(f"{a.get('stage')} on {a.get('provider')}: "
