@@ -1,0 +1,33 @@
+# Offline test suite on every push and pull request. No secrets, no network calls to exchanges or
+# model providers: the live tests (-m live) stay deselected by pytest.ini, and the agent tests talk
+# to a local scripted OpenAI-compatible server.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install
+        run: pip install -r requirements-dev.txt pyflakes
+
+      - name: pyflakes
+        run: pyflakes airdrop_scout tests repro scripts
+
+      - name: pytest (offline)
+        run: python -m pytest

@@ -9,8 +9,6 @@ Run: python repro/repro_tool_future_annotations.py
 """
 from __future__ import annotations
 
-import os
-import tempfile
 from typing import Annotated
 
 from pydantic import Field

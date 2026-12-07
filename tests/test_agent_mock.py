@@ -2,7 +2,6 @@
 against a local scripted OpenAI-compatible endpoint. Proves config wiring,
 run-scoped tool registration, the tool-call loop, typed output and the three
 documented failure types — without any API key or network."""
-import json
 
 import pytest
 

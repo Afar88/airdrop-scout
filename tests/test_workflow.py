@@ -86,3 +86,15 @@ def test_daily_script_portal_verifier_caps_checks(tmp_path):
     env.pop("CORTENSOR_API_KEY")
     r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=True)
     assert "--max-verify" not in r.stdout and "CORTENSOR_API_KEY is not set" in r.stdout
+
+
+def test_tests_workflow_is_offline_and_secret_free():
+    tw = ROOT / ".github" / "workflows" / "tests.yml"
+    text = tw.read_text()
+    wf = yaml.safe_load(text)
+    on = wf.get("on", wf.get(True))
+    assert "push" in on and "pull_request" in on
+    assert "secrets." not in text and wf["permissions"] == {"contents": "read"}
+    steps = wf["jobs"]["pytest"]["steps"]
+    assert any("python -m pytest" in (s.get("run") or "") for s in steps)
+    assert not any("-m live" in (s.get("run") or "") for s in steps)

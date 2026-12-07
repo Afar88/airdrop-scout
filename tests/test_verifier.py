@@ -9,7 +9,9 @@ import pytest
 
 from airdrop_scout.models import CampaignVerdict, ScoutReport, Verification
 from airdrop_scout import verifier as V
-from test_agent_mock import mock_env  # noqa: F401  (fixture)
+import test_agent_mock
+
+mock_env = test_agent_mock.mock_env  # re-exported pytest fixture (used by the integration tests below)
 
 NOW = datetime(2026, 12, 1, 14, 0, tzinfo=timezone.utc)
 CODE = "a" * 32
