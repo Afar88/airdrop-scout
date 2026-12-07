@@ -206,6 +206,7 @@ class DirectLiteChild:
         self.opener = opener
 
     def run(self, message: str, session_id: str | None = None, timeout_seconds: float | None = None):
+        import http.client
         import socket
         import urllib.error
         import urllib.request
@@ -219,10 +220,13 @@ class DirectLiteChild:
             body["reasoning_effort"] = effort
         body["messages"] = [{"role": "system", "content": system},
                             {"role": "user", "content": message}]
-        req = urllib.request.Request(self.base_url + "/chat/completions", data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json",
-                                              "Authorization": "Bearer " + self.api_key})
         timeout = min(self.timeout, timeout_seconds or self.timeout)
+        try:
+            req = urllib.request.Request(self.base_url + "/chat/completions", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json",
+                                                  "Authorization": "Bearer " + self.api_key})
+        except ValueError as exc:   # malformed base URL, e.g. CORTENSOR_BASE_URL="not a url"
+            raise ProviderError(f"bad base URL {self.base_url!r}: {exc}"[:300], code="PROVIDER_ERROR") from exc
         try:
             raw = (self.opener or urllib.request.urlopen)(req, timeout=timeout).read()
         except urllib.error.HTTPError as exc:
@@ -233,7 +237,12 @@ class DirectLiteChild:
             raise ProviderError(f"client timeout after {timeout:.0f} s", code="TIMEOUT") from exc
         except urllib.error.URLError as exc:
             raise ProviderError(f"request failed: {exc.reason}", code="PROVIDER_ERROR") from exc
-        data = json.loads(raw)
+        except (OSError, http.client.HTTPException) as exc:   # connection reset, bad status line, ...
+            raise ProviderError(f"request failed: {type(exc).__name__}: {exc}"[:300], code="PROVIDER_ERROR") from exc
+        try:
+            data = json.loads(raw)
+        except ValueError as exc:
+            raise ProviderError(f"non-JSON response: {raw[:200]!r}", code="PROVIDER_ERROR") from exc
         choice = (data.get("choices") or [{}])[0]
         text = (choice.get("message") or {}).get("content") or ""
         try:

@@ -383,3 +383,33 @@ def test_direct_lite_sends_low_reasoning_by_default(monkeypatch):
             pass
         assert sent.get("reasoning_effort") == want
         assert sent["messages"][0]["content"].startswith("Reasoning: ") == (want is not None)
+
+
+def test_direct_transport_bad_url_and_garbage_reply_are_provider_errors():
+    # With direct as the default transport, a malformed CORTENSOR_BASE_URL must end as an
+    # "unverified" record (ProviderError), never an uncaught ValueError that kills the run.
+    from openminion import ProviderError
+    child = V.DirectLiteChild(base_url="not a url", api_key="k", model="oss-20b", timeout=5, max_tokens=10)
+    with pytest.raises(ProviderError, match="bad base URL"):
+        child.run("hi")
+
+    class Resp:
+        def read(self):
+            return b"<html>502 Bad Gateway</html>"
+    child = V.DirectLiteChild(base_url="http://x/v1", api_key="k", model="oss-20b", timeout=5, max_tokens=10,
+                              opener=lambda req, timeout: Resp())
+    with pytest.raises(ProviderError, match="non-JSON response"):
+        child.run("hi")
+    child = V.DirectLiteChild(base_url="http://x/v1", api_key="k", model="oss-20b", timeout=5, max_tokens=10,
+                              opener=lambda req, timeout: (_ for _ in ()).throw(ConnectionResetError("reset")))
+    with pytest.raises(ProviderError, match="ConnectionResetError"):
+        child.run("hi")
+
+
+def test_verify_report_bad_portal_url_marks_unverified(monkeypatch):
+    report = ScoutReport(summary="", campaigns=[camp("MAYBE", deadline="")])   # no deadline: no auto-downgrade
+    monkeypatch.setattr(V, "_default_fetch", lambda code: DETAIL)
+    make = V.direct_child_factory(base_url="not a url", api_key="k", model="oss-20b", timeout=5, max_tokens=10)
+    (r,) = V.verify_report(None, report, session_prefix="t", timeout_seconds=5, max_verify=1, mode="lite",
+                           make_child=make)
+    assert r.status == "unverified" and "bad base URL" in r.error
