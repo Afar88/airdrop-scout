@@ -38,14 +38,28 @@ pytest
 # 4. The full agent with a FREE OpenRouter key (https://openrouter.ai/keys) and a free model
 export SCOUT_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-...
 export SCOUT_MODEL=google/gemma-4-31b-it:free
-export NEAR_AI_API_KEY=...          # optional: backup used once if OpenRouter answers 402/429
+export NEAR_AI_API_KEY=...          # strongly recommended: the free Gemma pool often answers 429
 python -m airdrop_scout --days 3 --no-mark-seen
+
+# 5. Optional: one real Cortensor Portal verifier check, with the exact settings that passed
+#    2 of 2 on 2026-12-06 (these are also the defaults now). About 1 minute.
+export CORTENSOR_API_KEY=...
+SCOUT_LITE_TRANSPORT=direct SCOUT_LITE_EXCERPT_CHARS=600 SCOUT_LITE_MAX_TOKENS=3000 \
+SCOUT_LITE_TIMEOUT=118 SCOUT_LITE_REASONING=low \
+python scripts/verify_saved.py runs/2026-12-01-portal-report.json --provider cortensor-portal --model oss-20b
 ```
+
+> **Free model warning (step 4).** `google/gemma-4-31b-it:free` shares one upstream pool and
+> often answers **HTTP 429**: it did on all 5 daily runs from 2026-12-02 to 12-06, and every one of
+> those briefs came from the NEAR AI fallback. With only an OpenRouter key, a 429 ends the run with
+> `[scout] provider failure ... 429` and **exit 2** (no brief written). Add `NEAR_AI_API_KEY`
+> (https://cloud.near.ai) so the run retries once on NEAR AI, or use a small paid model
+> (`SCOUT_MODEL=openai/gpt-4.1-mini`, a few cents per run).
 
 Step 2 prints a brief and a line like
 `[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
-Step 3 ends with `136 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
-`pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set).
+Step 3 ends with `150 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+`pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set). Step 5 prints `[verify] <code> MAYBE -> ... (confirmed|downgraded, lite, ~50s)`; a Portal timeout shows as `unverified ... client timeout after 118 s` (exit 2). If every exchange feed is unreachable, any mode exits `7` and the brief says "No sources could be read today" instead of "Nothing new today". The daily GitHub Actions brief usually lands hours after its cron time (see [What to look at](#what-to-look-at)).
 
 **What to expect (real brief, 2026-12-01, trimmed; made before the country setting existed, when the rule was fixed to
 Nigeria, so the pick shows a `Nigeria:` line; the default global run shows `Region:` instead):**
@@ -307,7 +321,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 136 offline tests incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 150 offline tests (also run by the [`tests`](.github/workflows/tests.yml) workflow on every push) incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (21 sections plus a top-10 feedback list: bugs, rough edges, 0.1.10 → 0.1.22 changes, Portal runs), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; whole agent or verifier only, plus a Portal-sized "lite" verifier. 9 Portal attempts on 2026-12-01 failed; on 2026-12-06 low-reasoning lite checks passed 2 of 2 in 46 to 65 s ([Cortensor Portal](#cortensor-portal)); findings on latency, reasoning tokens and SDK overhead in [WHAT_WE_LEARNED.md §19–20](WHAT_WE_LEARNED.md). |
 | Bonus: bug reports + fix PRs | 4 original OpenMinion bugs reported, each confirmed by a maintainer, each with a fix PR: 3 merged (#383, #405, #436), 1 in review (#528). See [OpenMinion contributions](#openminion-contributions). |
@@ -368,7 +382,7 @@ repro/  verify/            upstream bug repros and verification harnesses
 ## Tests
 
 ```bash
-pytest            # 136 offline tests, no key, no network
+pytest            # 150 offline tests, no key, no network
 pytest -m live     # 2 tests against the real Binance API
 ```
 
