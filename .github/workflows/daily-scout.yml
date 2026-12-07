@@ -13,7 +13,7 @@
 # NEAR_AI_MODEL (fallback model, default openai/gpt-4.1-mini).
 # Optional repo secret CORTENSOR_API_KEY + repo variable SCOUT_VERIFIER_PROVIDER=cortensor-portal:
 # the verifier subagents run on Cortensor Portal (model: repo variable SCOUT_VERIFIER_MODEL,
-# default gemma4) while the scout stays on OpenRouter / NEAR AI. Opt-in: with the secret alone
+# default oss-20b, lite direct transport: the settings that passed on 2026-12-06) while the scout stays on OpenRouter / NEAR AI. Opt-in: with the secret alone
 # nothing changes. Portal checks that hit a provider error are re-checked on NEAR AI when set.
 # Optional repo secrets TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID: after the commit, a short summary
 # of the brief is posted to that Telegram chat. Unset -> skipped; a Telegram error never fails the job.

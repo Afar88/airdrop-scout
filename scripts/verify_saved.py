@@ -1,6 +1,6 @@
 """Re-run only the verifier subagents on a saved brief, on one provider.
 
-    python scripts/verify_saved.py briefs/2026-12-01.json --provider cortensor-portal --model gemma4
+    python scripts/verify_saved.py briefs/2026-12-01.json --provider cortensor-portal --model oss-20b
     python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20b --mode lite
 
 Useful to test a provider (for example Cortensor Portal) on the verifier step without paying
@@ -32,12 +32,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--mode", choices=["auto", "full", "lite"], default="auto",
                    help="verifier mode (auto = lite on cortensor-portal)")
     p.add_argument("--transport", choices=["sdk", "direct"], default=None,
-                   help="lite transport: sdk (openminion.subagent, default) or direct (plain HTTP)")
+                   help="lite transport: direct (plain HTTP, default) or sdk (openminion.subagent)")
     p.add_argument("--out", default=None, help="write the verification records JSON here")
     a = p.parse_args(argv)
 
     from airdrop_scout.config import (_preset_choice, PRESETS, VERIFIER_DEFAULT_MODEL, isolate_openminion_home,
-                                      verifier_mode)
+                                      lite_transport, verifier_mode)
     import os
     data_root = isolate_openminion_home(ROOT)
     if a.provider not in PRESETS:
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     sid = f"verify-saved-{time.strftime('%Y%m%d-%H%M%S')}"
     print(f"[verify-saved] provider={choice.preset}:{choice.model} picks="
           f"{sum(c.verdict in ('DO_IT', 'MAYBE') for c in report.campaigns)} max_verify={a.max_verify} "
-          f"mode={mode} transport={os.environ.get('SCOUT_LITE_TRANSPORT', 'sdk') if mode == 'lite' else '-'} "
+          f"mode={mode} transport={lite_transport() if mode == 'lite' else '-'} "
           f"turn_timeout={timeout:.0f}s",
           file=sys.stderr)
     records = _verify_on(choice, report, config_dir=data_root, session_id=sid,

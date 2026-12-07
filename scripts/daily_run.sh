@@ -51,7 +51,7 @@ case "${SCOUT_VERIFIER_PROVIDER:-}" in
   cortensor*|portal)
     if [ -n "${CORTENSOR_API_KEY:-}" ]; then
       VERIFY_ARGS=(--max-verify "${SCOUT_MAX_VERIFY:-2}" --verify-timeout "${SCOUT_VERIFY_TIMEOUT:-300}")
-      note "Verifier on Cortensor Portal (model=${SCOUT_VERIFIER_MODEL:-gemma4}, max 2 checks)."
+      note "Verifier on Cortensor Portal (model=${SCOUT_VERIFIER_MODEL:-oss-20b}, lite direct transport, max 2 checks)."
     else
       note "SCOUT_VERIFIER_PROVIDER=${SCOUT_VERIFIER_PROVIDER} but CORTENSOR_API_KEY is not set; the verifier stays on the scout's provider."
     fi;;

@@ -164,7 +164,7 @@ shows `**Region:**` (global) or `**Nigeria:**`. The JSON field is `region`; olde
 The hosted Portal (`https://api.cortensor.app/v1`, OpenAI-compatible, Bearer key, models
 `gemma4`, `oss-20b`, `qwen`; `oss-120b` disabled; free plan 100 requests / 2 h) is wired two ways:
 the whole agent (`SCOUT_PROVIDER=cortensor-portal`), or only the verifier subagent
-(`SCOUT_VERIFIER_PROVIDER=cortensor-portal`, model `SCOUT_VERIFIER_MODEL`, default `gemma4`) while
+(`SCOUT_VERIFIER_PROVIDER=cortensor-portal`, model `SCOUT_VERIFIER_MODEL`, default `oss-20b`) while
 the scout runs on OpenRouter or NEAR AI. `scripts/verify_saved.py` re-runs only the verifier on a
 saved brief, to test a provider without a new scout turn.
 
@@ -174,21 +174,24 @@ model turn instead of a tool loop:
 
 1. Python fetches the announcement and keeps only the title, opening line, `(UTC)` times,
    eligibility lines and lines about rewards, rules, costs, deposits, trading, KYC and regions,
-   capped at `SCOUT_LITE_EXCERPT_CHARS` (default 2,500).
-2. `openminion.subagent(..., tools=[], output_type=Verification)` gets a short prompt with that
-   excerpt and asks for one small JSON object (confirm or downgrade only; Python still blocks
-   upgrades and checks the deadline).
-3. The verifier's own runtime has a client timeout under the gateway limit
-   (`SCOUT_LITE_TIMEOUT`, default 110 s) and `max_tokens` (`SCOUT_LITE_MAX_TOKENS`, default 1,500).
+   capped at `SCOUT_LITE_EXCERPT_CHARS` (default 600).
+2. The model gets a short prompt with that excerpt and no tools, and answers with one small JSON
+   object (confirm or downgrade only; Python still blocks upgrades and checks the deadline).
+3. Each request has a client timeout under the gateway limit (`SCOUT_LITE_TIMEOUT`, default 118 s)
+   and `max_tokens` (`SCOUT_LITE_MAX_TOKENS`, default 3,000).
 
-`SCOUT_LITE_TRANSPORT=direct` sends the same prompt as one plain OpenAI-compatible request with
-no OpenMinion runtime. It asks for low reasoning effort by default (`SCOUT_LITE_REASONING=low`:
-`Reasoning: low` in the system prompt plus `reasoning_effort`; `medium`/`high` raise it, `off` sends neither). It's a fallback for slow gateways and doesn't count as SDK use; the record
-says so in its notes.
+**Transport.** `SCOUT_LITE_TRANSPORT=direct` (the default since 2026-12-07) sends that prompt as one
+plain OpenAI-compatible request with no OpenMinion runtime, with low reasoning effort
+(`SCOUT_LITE_REASONING=low`: `Reasoning: low` in the system prompt plus `reasoning_effort`;
+`medium`/`high` raise it, `off` sends neither). It doesn't count as SDK use; the record says so in
+its notes. `SCOUT_LITE_TRANSPORT=sdk` runs the same check as
+`openminion.subagent(..., tools=[], output_type=Verification)` on its own runtime; on real Portal
+that path has not passed yet (client timeouts on 2026-12-01). These defaults (oss-20b, direct, 600,
+3,000, 118 s, low) are exactly the settings that passed below.
 
 ```bash
-python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20b            # lite, SDK
-python scripts/verify_saved.py runs/2026-12-01-portal-report.json --model oss-20b --transport direct
+python scripts/verify_saved.py runs/2026-12-01-portal-report.json                     # defaults: oss-20b, lite, direct
+python scripts/verify_saved.py runs/2026-12-01-portal-report.json --transport sdk     # lite through openminion.subagent
 ```
 
 **Passing Portal checks (real runs, 2026-12-06,

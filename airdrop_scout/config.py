@@ -32,11 +32,13 @@ Verifier on another provider (see verifier_choice):
                            lite: Python fetches and trims the announcement, the subagent gets no
                            tools, a short prompt and a small JSON answer, with a client timeout
                            under Portal's ~2-minute gateway limit (see verifier.verify_report).
-  SCOUT_LITE_TIMEOUT       lite per-request client timeout in seconds (default 110)
-  SCOUT_LITE_MAX_TOKENS    lite max_tokens per request (default 1500)
-  SCOUT_LITE_EXCERPT_CHARS lite announcement excerpt cap in characters (default 2500)
-  SCOUT_LITE_TRANSPORT     sdk (default: openminion.subagent with tools=[]) | direct (one plain
-                           OpenAI-compatible request, no OpenMinion; fallback for slow gateways)
+  SCOUT_LITE_TIMEOUT       lite per-request client timeout in seconds (default 118)
+  SCOUT_LITE_MAX_TOKENS    lite max_tokens per request (default 3000)
+  SCOUT_LITE_EXCERPT_CHARS lite announcement excerpt cap in characters (default 600)
+  SCOUT_LITE_TRANSPORT     direct (default: one plain OpenAI-compatible request, no OpenMinion
+                           runtime) | sdk (openminion.subagent with tools=[])
+  The lite defaults (oss-20b, direct, 600 chars, 3000 tokens, 118 s, SCOUT_LITE_REASONING=low) are
+  the settings that passed 2 of 2 real Portal checks on 2026-12-06 (runs/2026-12-06-portal-rerun.log).
 """
 from __future__ import annotations
 
@@ -134,9 +136,10 @@ def _preset_choice(name: str, env: dict, model_override: str | None = None) -> P
 
 FALLBACK_PRESET = "near-ai"
 
-# Portal model for the verifier: gemma4 answered a tool call in ~90 s on 2026-12-01 (oss-120b is
-# disabled on the hosted API; WHAT_WE_LEARNED.md §19).
-VERIFIER_DEFAULT_MODEL = {"cortensor-portal": "gemma4"}
+# Portal model for the verifier: oss-20b is the model that passed 2 of 2 real lite checks on
+# 2026-12-06 (46 s, 65 s; runs/2026-12-06-portal-rerun.log). gemma4 and the earlier settings all
+# timed out or failed on 2026-12-01; oss-120b is disabled on the hosted API (WHAT_WE_LEARNED.md §19-21).
+VERIFIER_DEFAULT_MODEL = {"cortensor-portal": "oss-20b"}
 
 
 def verifier_choice(primary: ProviderChoice, env: dict[str, str] | None = None) -> ProviderChoice | None:
@@ -162,8 +165,10 @@ def verifier_choice(primary: ProviderChoice, env: dict[str, str] | None = None) 
     return choice
 
 
-LITE_DEFAULT_TIMEOUT = 110      # seconds; Portal's gateway answers 504 at ~124-130 s
-LITE_DEFAULT_MAX_TOKENS = 1500  # room for a reasoning model's thinking plus a ~600-char JSON reply
+LITE_DEFAULT_TIMEOUT = 118      # seconds; Portal's gateway answers 504 at ~124-130 s
+LITE_DEFAULT_MAX_TOKENS = 3000  # room for a reasoning model's thinking plus a ~600-char JSON reply
+LITE_DEFAULT_EXCERPT_CHARS = 600
+LITE_DEFAULT_TRANSPORT = "direct"  # the transport that passed on real Portal (2026-12-06)
 LITE_AUTO_PRESETS = ("cortensor-portal",)
 
 
@@ -180,12 +185,12 @@ def verifier_mode(preset: str, env: dict[str, str] | None = None) -> str:
 
 def lite_excerpt_chars(env: dict[str, str] | None = None) -> int:
     env = dict(os.environ if env is None else env)
-    return _positive(env, "SCOUT_LITE_EXCERPT_CHARS", 2500)
+    return _positive(env, "SCOUT_LITE_EXCERPT_CHARS", LITE_DEFAULT_EXCERPT_CHARS)
 
 
 def lite_transport(env: dict[str, str] | None = None) -> str:
     env = dict(os.environ if env is None else env)
-    t = (env.get("SCOUT_LITE_TRANSPORT") or "sdk").strip().lower()
+    t = (env.get("SCOUT_LITE_TRANSPORT") or LITE_DEFAULT_TRANSPORT).strip().lower()
     if t not in ("sdk", "direct"):
         raise ValueError(f"SCOUT_LITE_TRANSPORT={t!r} not supported; pick sdk or direct")
     return t
@@ -213,8 +218,8 @@ def fallback_choice(primary: ProviderChoice, env: dict[str, str] | None = None) 
 
 def build_config(choice: ProviderChoice, env: dict[str, str] | None = None, *, lite: bool = False) -> dict:
     """OpenMinion config for `choice`. lite=True (the lite verifier's own runtime) caps the
-    per-request client timeout (SCOUT_LITE_TIMEOUT, default 110 s, never above the preset's) and
-    sets max_tokens (SCOUT_LITE_MAX_TOKENS, default 1500), which the openai adapter sends when a
+    per-request client timeout (SCOUT_LITE_TIMEOUT, default 118 s, never above the preset's) and
+    sets max_tokens (SCOUT_LITE_MAX_TOKENS, default 3000), which the openai adapter sends when a
     request has none of its own."""
     env = dict(os.environ if env is None else env)
     p = PRESETS[choice.preset]

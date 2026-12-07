@@ -60,15 +60,15 @@ def test_lite_config_caps_timeout_and_sets_max_tokens():
     assert full["timeout_seconds"] == 480 and "max_tokens" not in full
     lite = build_config(v, env=env, lite=True)
     block = lite["providers"]["openai"]
-    assert block["timeout_seconds"] == 110 and block["timeout_seconds"] < 120
-    assert block["max_tokens"] == 1500
+    assert block["timeout_seconds"] == 118 and block["timeout_seconds"] < 120   # 2026-12-06 passing value
+    assert block["max_tokens"] == 3000
     assert "secret-value" not in json.dumps(lite)
     env.update(SCOUT_LITE_TIMEOUT="90", SCOUT_LITE_MAX_TOKENS="800")
     block = build_config(v, env=env, lite=True)["providers"]["openai"]
     assert (block["timeout_seconds"], block["max_tokens"]) == (90, 800)
     env.update(SCOUT_LITE_TIMEOUT="9999", SCOUT_LITE_MAX_TOKENS="nope")
     block = build_config(v, env=env, lite=True)["providers"]["openai"]
-    assert (block["timeout_seconds"], block["max_tokens"]) == (480, 1500)   # never above the preset
+    assert (block["timeout_seconds"], block["max_tokens"]) == (480, 3000)   # never above the preset
 
 
 # ---------------------------------------------------------------- trimming and prompt
@@ -174,6 +174,9 @@ def lite_env(tmp_path, monkeypatch, offline_tools):
     monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
     monkeypatch.setenv("OPENMINION_HOME", str(tmp_path))
     monkeypatch.setenv("OPENMINION_DATA_ROOT", str(tmp_path / ".openminion"))
+    # These integration tests exercise the OpenMinion (sdk) lite path; the default transport is
+    # direct, which test_lite_direct_transport_against_mock covers by unsetting this.
+    monkeypatch.setenv("SCOUT_LITE_TRANSPORT", "sdk")
 
     def first_is_maybe(msgs):
         out = tam.honest_final(msgs)
@@ -228,11 +231,11 @@ def test_lite_verifier_on_portal_mock(lite_env, tmp_path, verify_mode, final, st
     assert vreqs, "no verifier request reached the Portal mock"
     for q in vreqs:
         assert not q.get("tools")                                  # no tools advertised at all
-        assert q.get("max_tokens") == 1500 and q.get("model") == "oss-20b"
+        assert q.get("max_tokens") == 3000 and q.get("model") == "oss-20b"
         user = [m["content"] for m in q["messages"] if m.get("role") == "user" and "VERIFY" in str(m.get("content"))]
         assert user and "Announcement excerpt" in user[-1] and len(user[-1]) < 4000
     cfg = json.loads((tmp_path / ".openminion" / "agents-verifier-cortensor-portal-lite.json").read_text())
-    assert cfg["providers"]["openai"]["timeout_seconds"] == 110
+    assert cfg["providers"]["openai"]["timeout_seconds"] == 118
     assert "mock-portal" not in json.dumps(cfg)
 
 
@@ -267,7 +270,7 @@ def test_parse_json_reply_handles_fences_and_prose():
 
 def test_lite_transport_setting():
     from airdrop_scout.config import lite_transport
-    assert lite_transport({}) == "sdk"
+    assert lite_transport({}) == "direct"
     assert lite_transport({"SCOUT_LITE_TRANSPORT": "Direct"}) == "direct"
     with pytest.raises(ValueError):
         lite_transport({"SCOUT_LITE_TRANSPORT": "grpc"})
@@ -306,7 +309,7 @@ def test_lite_direct_transport_against_mock(lite_env, tmp_path):
     portal, url = make("downgrade")
     mp.setenv("CORTENSOR_API_KEY", "mock-portal")
     mp.setenv("CORTENSOR_BASE_URL", url)
-    mp.setenv("SCOUT_LITE_TRANSPORT", "direct")
+    mp.delenv("SCOUT_LITE_TRANSPORT", raising=False)   # direct is the default transport now
     from airdrop_scout.agent import _verify_on
     from airdrop_scout.config import _preset_choice
     import os
@@ -318,13 +321,13 @@ def test_lite_direct_transport_against_mock(lite_env, tmp_path):
     assert (r.final_verdict, r.status, r.mode, r.provider) == ("SKIP", "downgraded", "lite", "cortensor-portal:oss-20b")
     assert any("not through OpenMinion" in n for n in r.notes)
     (q,) = portal.requests                       # exactly one request, no OpenMinion side calls
-    assert not q.get("tools") and q["max_tokens"] == 1500 and q["model"] == "oss-20b"
+    assert not q.get("tools") and q["max_tokens"] == 3000 and q["model"] == "oss-20b"
     assert [m["role"] for m in q["messages"]] == ["system", "user"]
 
 
 def test_excerpt_cap_setting(monkeypatch):
     from airdrop_scout.config import lite_excerpt_chars
-    assert lite_excerpt_chars({}) == 2500
+    assert lite_excerpt_chars({}) == 600
     assert lite_excerpt_chars({"SCOUT_LITE_EXCERPT_CHARS": "900"}) == 900
     monkeypatch.setenv("SCOUT_LITE_EXCERPT_CHARS", "300")
     calls = []

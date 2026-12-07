@@ -68,7 +68,7 @@ FINAL ANSWER: only a JSON object (no prose, no code fences) matching this JSON s
 {schema}"""
 
 
-LITE_EXCERPT_CHARS = 2500
+LITE_EXCERPT_CHARS = 600   # = config.LITE_DEFAULT_EXCERPT_CHARS
 
 LITE_INSTRUCTIONS = (
     "You are the Airdrop Scout verifier. You check another agent's verdict on one exchange "
