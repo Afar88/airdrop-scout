@@ -124,3 +124,12 @@ def test_missing_brief_warns(tmp_path, capsys):
            "SCOUT_DATE": "2026-12-01"}
     assert tg.main(env, opener=Opener()) == 0
     assert "no brief JSON" in capsys.readouterr().out
+
+
+def test_summary_flags_feed_outage():
+    summarize = tg.summarize
+    text = summarize({"provider": "near-ai:m", "campaigns": [], "feed_outage": True,
+                      "feed_errors": ["a", "b"]}, "agent", "2026-12-07", "feeds-outage")
+    assert "FEED OUTAGE: no exchange feed could be read (2 error(s))" in text
+    text = summarize({"campaigns": [], "feeds_failed": ["kucoin"]}, "agent", "2026-12-07")
+    assert "Could not read: KuCoin" in text

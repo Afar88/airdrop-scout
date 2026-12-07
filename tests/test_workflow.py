@@ -98,3 +98,64 @@ def test_tests_workflow_is_offline_and_secret_free():
     steps = wf["jobs"]["pytest"]["steps"]
     assert any("python -m pytest" in (s.get("run") or "") for s in steps)
     assert not any("-m live" in (s.get("run") or "") for s in steps)
+
+
+def _fake_py(tmp_path, body):
+    fake = tmp_path / "py"
+    fake.write_text('#!/usr/bin/env bash\necho "ARGS:$*"\n' + body)
+    fake.chmod(0o755)
+    return fake
+
+
+def test_daily_script_fallback_updates_latest_and_does_not_count_as_agent(tmp_path):
+    import os
+    fake = _fake_py(tmp_path, 'case "$*" in *--dry-run*) exit 0;; *) exit 3;; esac\n')
+    env = {k: v for k, v in os.environ.items() if k != "NEAR_AI_API_KEY"}
+    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"), OPENROUTER_API_KEY="x")
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
+    assert r.returncode == 0                                     # still committed
+    assert "--dry-run --days 2 --no-mark-seen --write-latest" in r.stdout
+    out = (tmp_path / "out").read_text()
+    assert "mode=tools-only-fallback" in out and "FAILED=1" in out and "mode=agent" not in out
+    assert "next scheduled try still runs" in r.stdout
+
+
+def test_daily_script_feed_outage_is_its_own_mode(tmp_path):
+    import os
+    fake = _fake_py(tmp_path, 'case "$*" in *--dry-run*) exit 0;; *) exit 7;; esac\n')
+    env = {k: v for k, v in os.environ.items() if k != "NEAR_AI_API_KEY"}
+    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"), OPENROUTER_API_KEY="x")
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
+    assert r.returncode == 0 and "--dry-run" not in r.stdout     # the agent's outage brief is kept
+    out = (tmp_path / "out").read_text()
+    assert "mode=feeds-outage" in out and "FAILED=1" in out and "mode=agent" not in out
+
+
+def test_daily_script_no_key_outage_still_commits(tmp_path):
+    import os
+    fake = _fake_py(tmp_path, "exit 7\n")
+    env = {k: v for k, v in os.environ.items() if k not in ("OPENROUTER_API_KEY", "NEAR_AI_API_KEY")}
+    env.update(PYTHON=str(fake), GITHUB_OUTPUT=str(tmp_path / "out"))
+    r = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
+    assert r.returncode == 0 and "Feed outage (exit 7)" in r.stdout
+
+
+def test_guard_counts_only_agent_commits():
+    import json
+    import re
+    import shutil
+    wf = yaml.safe_load(WF.read_text())
+    guard = wf["jobs"]["check"]["steps"][0]["run"]
+    assert "gh run list" not in guard and "--status success" not in guard
+    expr = re.search(r"--jq '([^']+)'", guard).group(1)
+    assert "[agent]" in expr.replace("\\\\", "")
+    if not shutil.which("jq"):
+        return
+    commits = [{"commit": {"message": m}} for m in (
+        "chore(brief): daily scout 2026-12-07 [tools-only-fallback]",
+        "chore(brief): daily scout 2026-12-07 [feeds-outage]",
+        "fix something [agent] mention")]
+    run = lambda data: subprocess.run(["jq", expr], input=json.dumps(data), capture_output=True,
+                                      text=True, check=True).stdout.strip()
+    assert run(commits) == "0"
+    assert run(commits + [{"commit": {"message": "chore(brief): daily scout 2026-12-07 [agent]"}}]) == "1"

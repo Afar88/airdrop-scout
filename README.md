@@ -73,7 +73,7 @@ reward needs trading volume. That line reads
 
 1. **Newest brief:** [`briefs/LATEST.md`](briefs/LATEST.md) (dated copies in [`briefs/`](briefs/)). The daily job overwrites it
    on each daily run; the 2026-12-01 copy came from a local real-model run. (GitHub skipped the first scheduled try on 2026-12-02, so the schedule now has three tries a day.)
-2. **The daily job:** the [Actions tab → daily-scout](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml), once a day: three scheduled tries at 10:17, 12:47 and 15:23 UTC (11:17, 13:47, 16:23 WAT), where a try skips itself once a run has succeeded that day, because GitHub can delay or drop scheduled runs. Plus a "Run workflow" button.
+2. **The daily job:** the [Actions tab → daily-scout](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml), once a day: three scheduled tries at 10:17, 12:47 and 15:23 UTC (11:17, 13:47, 16:23 WAT), where a try skips itself once a real agent brief (an `[agent]` commit) has landed that day, because GitHub can delay or drop scheduled runs. **In practice scheduled runs start hours late** (7–16 h after the cron time in the week to 2026-12-06, e.g. around 18:43–22:25 UTC), so today's brief often appears in the evening WAT, or the next morning. Plus a "Run workflow" button.
 3. **Real run logs:** [`runs/`](runs/), for example the NEAR fallback run with a real verifier verdict: [`runs/2026-12-01-near-fallback.log`](runs/2026-12-01-near-fallback.log).
 4. **Building Blocks Tested** (what we used, what worked, what didn't): [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md).
 5. **What We Learned** (bugs, rough edges and actionable OpenMinion / Portal feedback, each with a no-key repro): [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
@@ -144,8 +144,12 @@ Add these repository secrets (Settings → Secrets and variables → Actions). A
 The country rule comes from the repository **variable** `SCOUT_COUNTRY` (not a secret); leave
 it unset for global, or set it to `Nigeria` to skip campaigns that exclude Nigeria.
 
-If the model run still fails, the job falls back to the tools-only brief, so every day has a
-brief. The workflow never creates or prints secrets.
+If the model run still fails, the job falls back to the tools-only brief (also written to
+`briefs/LATEST.md`), so every day has a brief. That fallback is committed as
+`[tools-only-fallback]` and a total feed outage (exit 7) as `[feeds-outage]`; neither counts as the
+day's run, so the next scheduled try still runs and can replace it with a real `[agent]` brief.
+The workflow never creates or prints secrets. A separate [`tests`](.github/workflows/tests.yml)
+workflow runs the offline test suite and pyflakes on every push and pull request (no secrets).
 
 ### Country rule
 

@@ -6,7 +6,7 @@ silently:
   TELEGRAM_BOT_TOKEN   bot token from @BotFather (repo secret)
   TELEGRAM_CHAT_ID     the chat/user/channel id to post to (repo secret)
 Optional:
-  SCOUT_MODE           agent | tools-only | tools-only-fallback (daily_run.sh output)
+  SCOUT_MODE           agent | tools-only | tools-only-fallback | feeds-outage (daily_run.sh output)
   SCOUT_BRIEFS_DIR     default <repo>/briefs
   SCOUT_DATE           YYYY-MM-DD (default: today in WAT)
 
@@ -82,6 +82,11 @@ def summarize(data: dict, kind: str, date: str, mode_env: str = "") -> str:
     found = ", ".join(f"{EXCHANGE_LABEL.get(k, k)} {v}" for k, v in sorted(counts.items())) or "none"
     lines = [f"Airdrop Scout - {date}", mode_line(data, kind, mode_env),
              f"Found: {found} ({len(camps)} total)", ""]
+    if data.get("feed_outage"):
+        lines += [f"FEED OUTAGE: no exchange feed could be read ({len(data.get('feed_errors') or [])} "
+                  "error(s)). This is not a quiet day; check the exchanges yourself.", ""]
+    elif data.get("feeds_failed"):
+        lines += ["Could not read: " + ", ".join(EXCHANGE_LABEL.get(k, k) for k in data["feeds_failed"]), ""]
     if by["DO_IT"]:
         lines.append(f"DO IT ({len(by['DO_IT'])}):")
         for i, c in enumerate(by["DO_IT"], 1):

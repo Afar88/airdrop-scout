@@ -10,8 +10,13 @@
 #                               which provider answered (no extra shell retry then).
 # - OPENROUTER_API_KEY empty but NEAR_AI_API_KEY set -> the full agent runs on NEAR AI directly.
 # - provider error (exit 2), no NEAR key -> one retry after SCOUT_RETRY_WAIT seconds (default 60).
-# - model run still fails    -> falls back to the tools-only brief so the day still has one; exits 0
-#                               but prints a warning (and FAILED=1 in $GITHUB_OUTPUT when present).
+# - model run still fails    -> falls back to the tools-only brief (also copied to LATEST.md) so the
+#                               day still has one; exits 0 so it is committed, but prints a warning and
+#                               writes mode=tools-only-fallback + FAILED=1 to $GITHUB_OUTPUT.
+# - feed outage (exit 7)     -> no exchange feed could be read; the brief already says so, so it is
+#                               committed as mode=feeds-outage (FAILED=1), exit 0.
+# Only mode=agent counts as "today's run": the workflow's guard skips later scheduled tries only
+# when an [agent] brief was committed today, so a fallback or outage day still gets its later tries.
 # - SCOUT_VERIFIER_PROVIDER=cortensor-portal + CORTENSOR_API_KEY -> verifier subagents on Cortensor
 #                               Portal (slow: at most 2 checks, 300 s each, to fit the 30-min job and
 #                               the free plan's 100 requests / 2 h). Without the key it is ignored.
@@ -26,7 +31,13 @@ summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 note() { echo "$*"; echo "$*" >> "$summary"; }
 
 tools_only() {
-  "$PY" -m airdrop_scout --dry-run --days "$DAYS" --no-mark-seen
+  "$PY" -m airdrop_scout --dry-run --days "$DAYS" --no-mark-seen --write-latest
+  local trc=$?
+  if [ "$trc" -eq 7 ]; then
+    note "::warning::Feed outage (exit 7): no exchange feed could be read; the brief says so."
+    return 0
+  fi
+  return "$trc"
 }
 
 PRIMARY=openrouter
@@ -71,7 +82,15 @@ if [ "$rc" -eq 0 ]; then
   note "Agent run OK (exit 0)."
   exit 0
 fi
-note "::warning::Agent run failed with exit $rc (2 provider error, 3 timeout, 4 bad JSON, 6 token budget). Falling back to the no-key tools-only brief; seen.json is unchanged."
+if [ "$rc" -eq 7 ]; then
+  # The agent ran but no exchange feed could be read; its brief says so. Commit it, but not as a
+  # successful [agent] day, so the next scheduled try still runs.
+  echo "mode=feeds-outage" >> "$out"
+  echo "FAILED=1" >> "$out"
+  note "::warning::Feed outage (exit 7): no exchange feed could be read. The brief says so and is committed as [feeds-outage]; the next scheduled try still runs."
+  exit 0
+fi
+note "::warning::Agent run failed with exit $rc (2 provider error, 3 timeout, 4 bad JSON, 6 token budget). Falling back to the no-key tools-only brief (also LATEST.md); seen.json is unchanged. This does not count as today's run, so the next scheduled try still runs."
 echo "mode=tools-only-fallback" >> "$out"
 echo "FAILED=1" >> "$out"
 tools_only

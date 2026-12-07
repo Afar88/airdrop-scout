@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--country", default=None,
                    help="only skip campaigns that exclude this country (sets SCOUT_COUNTRY; "
                         "default: global, no country rule)")
+    p.add_argument("--write-latest", action="store_true",
+                   help="--dry-run only: also write the brief to LATEST.md (the daily job's fallback)")
     p.add_argument("--out", default=str(PROJECT / "briefs"))
     p.add_argument("--env-file", default=str(PROJECT / ".env"))
     a = p.parse_args(argv)
@@ -77,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
                     sources=info.get("feeds_checked", ()), failed_sources=info.get("feeds_failed", ()))
         path = out / f"dry-run-{stamp}.md"
         path.write_text(md)
+        if a.write_latest:
+            (out / "LATEST.md").write_text(md)
         payload = report.model_dump()
         payload["provider"] = "none (dry-run)"
         payload["per_exchange"] = info.get("per_exchange", {})

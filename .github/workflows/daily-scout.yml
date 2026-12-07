@@ -1,8 +1,10 @@
 # Daily Airdrop Scout run with three scheduled tries a day, plus a manual "Run workflow" button.
 # GitHub can delay or drop scheduled runs when it is busy (especially on the hour), so the job is
 # scheduled at three off-peak minutes: 10:17, 12:47 and 15:23 UTC (11:17, 13:47, 16:23 WAT).
-# The "check" job skips a scheduled try when a run already succeeded today (UTC), so the scout
-# runs at most once a day on schedule. Manual runs always go ahead.
+# The "check" job skips a scheduled try only when a real agent brief ("... [agent]" commit) already
+# landed on this branch today (UTC). A tools-only fallback or feed-outage brief is still committed
+# (and LATEST.md updated) but does not count, so the day's later tries still get a chance at a real
+# brief. Manual runs always go ahead. Scheduled runs often start hours after the cron time.
 #
 # Needs the repo secret OPENROUTER_API_KEY (Settings → Secrets and variables → Actions).
 # Without it the job still runs, in the no-key tools-only mode, and says so in the log.
@@ -45,7 +47,7 @@ jobs:
     outputs:
       skip: ${{ steps.guard.outputs.skip }}
     steps:
-      - name: Skip if today's run already succeeded
+      - name: Skip if today's agent brief is already committed
         id: guard
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,10 +56,12 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           today=$(date -u +%Y-%m-%d)
-          n=$(gh run list -R "${{ github.repository }}" --workflow daily-scout.yml --status success \
-                --created ">=${today}" --json databaseId --jq 'length' 2>/dev/null || echo 0)
+          # Only a real agent run counts: a "chore(brief): daily scout ... [agent]" commit since 00:00 UTC.
+          n=$(gh api "repos/${{ github.repository }}/commits?sha=${{ github.ref_name }}&since=${today}T00:00:00Z&per_page=100" \
+                --jq '[.[] | select(.commit.message | test("^chore\\(brief\\): daily scout .*\\[agent\\]"))] | length' \
+                2>/dev/null || echo 0)
           if [ "${n:-0}" -gt 0 ]; then
-            echo "Already ran successfully today (${today} UTC); skipping this try."
+            echo "An [agent] brief was already committed today (${today} UTC); skipping this try."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
