@@ -102,7 +102,7 @@ def list_recent_campaigns(
         r["seen"] = r["code"] in seen
     nxt = offset + PAGE if offset + PAGE < len(rows) else None
     return {"days": days, "total": len(rows), "offset": offset, "next_offset": nxt,
-            "per_exchange": counts, "campaigns": page, "errors": errors[:5]}
+            "per_exchange": counts, "campaigns": page, "errors": errors}
 
 
 def eligibility_lines(text: str, limit: int = 16) -> list[str]:

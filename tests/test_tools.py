@@ -82,3 +82,17 @@ def test_agent_accepts_decorated_tools_without_runtime():
     agent = Agent(tools=AGENT_TOOLS, session_id="t")
     assert agent.tools == ["list_recent_campaigns", "fetch_campaign_details", "check_seen"]
     agent.close()
+
+
+def test_list_keeps_every_error_when_all_four_exchanges_fail(tmp_path, monkeypatch):
+    # Every feed down: 3 Binance catalogs + OKX + Bitget + KuCoin = 6 errors, none dropped
+    # (the list used to be cut to 5, which hid the KuCoin line).
+    from airdrop_scout.memory import SeenStore
+    monkeypatch.delenv("SCOUT_EXCHANGES", raising=False)
+    monkeypatch.setattr(T, "OPENER", lambda url: (_ for _ in ()).throw(OSError("network blocked")))
+    monkeypatch.setattr(T, "SEEN", SeenStore(tmp_path / "seen.json"))
+    out = list_recent_campaigns(days=2)
+    assert out["total"] == 0 and out["campaigns"] == []
+    assert len(out["errors"]) == 6, out["errors"]
+    assert any(e.startswith("KuCoin:") for e in out["errors"])
+    assert sum(e.startswith(("OKX:", "Bitget:", "KuCoin:")) for e in out["errors"]) == 3
