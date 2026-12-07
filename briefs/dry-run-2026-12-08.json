@@ -1,0 +1,110 @@
+{
+  "summary": "DRY RUN (no model): 5 campaign(s) in the last 2 day(s); 4 announcement(s) fetched. Verdicts below are keyword heuristics only.",
+  "campaigns": [
+    {
+      "code": "438d392f92a84049ad03fb4bfa99ebc5",
+      "exchange": "binance",
+      "title": "Binance KOL Introduction Program Season 3: Introduce KOLs and Earn Up to 8,000 USDC",
+      "url": "https://www.binance.com/en/support/announcement/detail/438d392f92a84049ad03fb4bfa99ebc5",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2027-03-07 23:59",
+      "red_flags": [
+        "dry-run: not reviewed by a model"
+      ],
+      "reason": "Needs trading/deposits (heuristic)."
+    },
+    {
+      "code": "13229760a8d2412eb063f6005c3229f8",
+      "exchange": "binance",
+      "title": "Binance Futures Will Launch Multiple TradFi USD\u24c8-Margined Perpetual Contracts (2026-12-08)",
+      "url": "https://www.binance.com/en/support/announcement/detail/13229760a8d2412eb063f6005c3229f8",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "dry-run: not reviewed by a model"
+      ],
+      "reason": "Needs trading/deposits (heuristic)."
+    },
+    {
+      "code": "bitget:12560603902494",
+      "exchange": "bitget",
+      "title": "Bitget Announcement on the rSNXX Reverse Split",
+      "url": "https://www.bitget.com/support/articles/12560603902494",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "dry-run: not reviewed by a model"
+      ],
+      "reason": "No free/cheap signal in title (heuristic)."
+    },
+    {
+      "code": "5cc98c2c05994a828b152be4232a3913",
+      "exchange": "binance",
+      "title": "Word of the Day: Test Your Knowledge on \u201cHong Kong Stocks on Binance \u201d to Unlock BNB Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/5cc98c2c05994a828b152be4232a3913",
+      "verdict": "SKIP",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-27 23:59",
+      "red_flags": [
+        "dry-run: not reviewed by a model"
+      ],
+      "reason": "Needs trading/deposits (heuristic)."
+    },
+    {
+      "code": "bitget:12560603902385",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for OXYUSDT\u3001TSMUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902385",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-10 01:00",
+      "red_flags": [
+        "dry-run: not reviewed by a model"
+      ],
+      "reason": "Needs trading/deposits (heuristic)."
+    }
+  ],
+  "provider": "none (dry-run)",
+  "per_exchange": {
+    "binance": 3,
+    "okx": 0,
+    "bitget": 3,
+    "kucoin": 0
+  },
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}

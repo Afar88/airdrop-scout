@@ -1,18 +1,21 @@
 # Airdrop Scout — daily brief
 
-_Generated 2026-12-06 19:44 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
+_Generated 2026-12-08 00:51 WAT · model: none (dry-run) · country rule: global_
 
-There is one recent campaign from Bitget regarding cash dividend settlement for certain stock perpetuals. It requires holding futures positions and involves dividends as funding fees, which means trading positions are necessary, so it is not suitable for free-or-under-$1 participation without trading volume. Hence, it is marked SKIP. No other unseen campaigns were found in the last two days across Binance, OKX, Bitget, or KuCoin.
+DRY RUN (no model): 5 campaign(s) in the last 2 day(s); 4 announcement(s) fetched. Verdicts below are keyword heuristics only.
 
-_Campaigns by exchange: Bitget 1_
+_Campaigns by exchange: Binance 3, Bitget 2_
 
 ## Skipped
 
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for AMKRUSDT、XPUSDT、PBRUSDT、HPQUSDT、HPEUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902371) — This campaign requires holding trading positions in futures, which conflicts with the user's no trading volume and under $1 spend preferences.
+- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for OXYUSDT、TSMUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902385) — Needs trading/deposits (heuristic).
+- [Word of the Day: Test Your Knowledge on “Hong Kong Stocks on Binance ” to Unlock BNB Rewards!](https://www.binance.com/en/support/announcement/detail/5cc98c2c05994a828b152be4232a3913) — Needs trading/deposits (heuristic).
+- [Binance KOL Introduction Program Season 3: Introduce KOLs and Earn Up to 8,000 USDC](https://www.binance.com/en/support/announcement/detail/438d392f92a84049ad03fb4bfa99ebc5) — Needs trading/deposits (heuristic).
+- [Binance Futures Will Launch Multiple TradFi USDⓈ-Margined Perpetual Contracts (2026-12-08)](https://www.binance.com/en/support/announcement/detail/13229760a8d2412eb063f6005c3229f8) — Needs trading/deposits (heuristic).
+- [Bitget] [Bitget Announcement on the rSNXX Reverse Split](https://www.bitget.com/support/articles/12560603902494) — No free/cheap signal in title (heuristic).
 
-_Verifier: 0 DO IT / MAYBE campaign(s) re-read by a second OpenMinion agent; 0 downgraded._
+_Could not read: OKX (see the warnings below); results from those exchanges are missing._
 
-_Provider fallback used: scout on openrouter:google/gemma-4-31b-it:free: failed (HTTP 429); scout on near-ai:openai/gpt-4.1-mini: ok._
-
+> ⚠️ OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST
 
 _Read-only scout. Not financial advice; always check the official announcement._
