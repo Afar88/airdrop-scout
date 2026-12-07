@@ -141,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     print(md)
     print(f"[scout] session={res.session_id} stats={json.dumps(res.stats)}", file=sys.stderr)
     for r in res.verifications:
-        print(f"[verify] {r.code[:8]} {r.original_verdict} -> {r.final_verdict} ({r.status}) {r.reason}"
+        print(f"[verify] {r.code} {r.original_verdict} -> {r.final_verdict} ({r.status}) {r.reason}"
               + (f" error={r.error}" if r.error and r.error != r.reason else ""), file=sys.stderr)
     return 0
 
