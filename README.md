@@ -122,7 +122,11 @@ Output files:
 | `briefs/dry-run-YYYY-MM-DD.md` / `.json` | The no-model brief |
 | `seen.json` | Campaigns already briefed |
 
-Exit codes: `0` ok · `1` no key · `2` provider error · `3` timeout · `4` bad JSON · `6` token budget.
+Exit codes: `0` ok · `1` no key · `2` provider error · `3` timeout · `4` bad JSON · `6` token budget ·
+`7` feed outage: no exchange feed could be read. On `7` the brief is still written, its headline
+says "No sources could be read today (N errors)" instead of "Nothing new today", every feed error is
+listed, and the JSON has `"feed_outage": true` (plus `feed_errors`, `feeds_checked`, `feeds_failed`).
+A partial outage (one exchange down) exits `0` but the brief names the exchange it could not read.
 
 ### Daily run on GitHub Actions
 

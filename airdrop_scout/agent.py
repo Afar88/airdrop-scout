@@ -98,6 +98,12 @@ class RunOutcome:
     provider: str = ""        # "<preset>:<model>" that produced this outcome
     status_code: int | None = None  # HTTP status of a provider failure, when OpenMinion reports it
     attempts: list = field(default_factory=list)  # one dict per provider tried, in order
+    # What list_recent_campaigns saw during the answering run (tools.FEED_LOG): feed errors, the
+    # exchanges checked and those that could not be read. feed_outage = no exchange could be read.
+    feed_errors: list = field(default_factory=list)
+    feeds_checked: list = field(default_factory=list)
+    feeds_failed: list = field(default_factory=list)
+    feed_outage: bool = False
 
 
 def label(choice: ProviderChoice) -> str:
@@ -135,6 +141,7 @@ def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, day
               verify: bool, max_verify: int, verify_timeout_seconds: float,
               verifier: ProviderChoice | None = None) -> RunOutcome:
     """One bounded agent run with an explicit session, deadline and clean close."""
+    tools.FEED_LOG.reset()        # feed errors are per run: a fallback re-run starts clean
     config_path = write_config(choice, config_dir, config_name)
     apply_turn_token_budget()
     if verify and verifier is None and verifier_mode(choice.preset) == "lite":
@@ -321,6 +328,11 @@ def run_scout(choice: ProviderChoice, *, config_dir: Path, days: int = 2,
                              "ok": not any(_is_provider_failure(r) for r in redo.values()),
                              "rechecked": sorted(redo)})
     out.attempts = attempts
+    for k, v in tools.FEED_LOG.as_dict().items():
+        setattr(out, k, v)
+    if out.feed_errors:
+        log(f"[feeds] {len(out.feed_errors)} feed error(s); could not read: "
+            f"{', '.join(out.feeds_failed) or 'none'}" + (" (TOTAL OUTAGE)" if out.feed_outage else ""))
     log(f"[provider] answered by {out.provider if out.ok else 'none'}"
         + (f" (verifier: {', '.join(sorted({r.provider for r in out.verifications if r.provider}))})"
            if out.verifications else ""))

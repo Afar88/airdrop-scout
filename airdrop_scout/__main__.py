@@ -1,4 +1,7 @@
-"""CLI: python -m airdrop_scout [--dry-run] [--days N] [--timeout S]"""
+"""CLI: python -m airdrop_scout [--dry-run] [--days N] [--timeout S]
+
+Exit codes: 0 ok, 1 no key / bad setting, 2 provider error, 3 timeout, 4 bad JSON, 6 token budget,
+7 feed outage (no exchange feed could be read; the brief is still written and says so)."""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
+EXIT_FEED_OUTAGE = 7
 
 
 def load_dotenv(path: Path) -> None:
@@ -82,6 +86,10 @@ def main(argv: list[str] | None = None) -> int:
         print(md)
         print(f"[dry-run] listed={info['listed']} per_exchange={json.dumps(info.get('per_exchange', {}))} "
               f"fetched={info['fetched']} wrote {path}", file=sys.stderr)
+        if info.get("feed_outage"):
+            print(f"[scout] FEED OUTAGE: no exchange feed could be read ({len(errors)} error(s)); "
+                  f"exit {EXIT_FEED_OUTAGE}", file=sys.stderr)
+            return EXIT_FEED_OUTAGE
         return 0
 
     choice = choose_provider()
@@ -129,12 +137,15 @@ def main(argv: list[str] | None = None) -> int:
     from .verifier import apply_verifications, records_json
     report = apply_verifications(res.report, res.verifications)
     md = render(report, provider=res.provider, verifications=res.verifications,
-                verify_enabled=not a.no_verify, attempts=res.attempts)
+                verify_enabled=not a.no_verify, attempts=res.attempts, errors=res.feed_errors,
+                sources=res.feeds_checked, failed_sources=res.feeds_failed)
     (out / f"{stamp}.md").write_text(md)
     (out / "LATEST.md").write_text(md)
     payload = report.model_dump()
     payload["provider"] = res.provider            # which provider answered the scout turn
     payload["provider_attempts"] = res.attempts   # every provider tried, in order
+    payload.update(feed_errors=res.feed_errors, feeds_checked=res.feeds_checked,
+                   feeds_failed=res.feeds_failed, feed_outage=res.feed_outage)
     (out / f"{stamp}.json").write_text(json.dumps(payload, indent=2) + "\n")
     if not a.no_verify:
         (out / f"{stamp}-verify.json").write_text(records_json(res.verifications) + "\n")
@@ -146,6 +157,10 @@ def main(argv: list[str] | None = None) -> int:
     for r in res.verifications:
         print(f"[verify] {r.code} {r.original_verdict} -> {r.final_verdict} ({r.status}) {r.reason}"
               + (f" error={r.error}" if r.error and r.error != r.reason else ""), file=sys.stderr)
+    if res.feed_outage:
+        print(f"[scout] FEED OUTAGE: no exchange feed could be read ({len(res.feed_errors)} error(s)); "
+              f"the brief says so; exit {EXIT_FEED_OUTAGE}", file=sys.stderr)
+        return EXIT_FEED_OUTAGE
     return 0
 
 
