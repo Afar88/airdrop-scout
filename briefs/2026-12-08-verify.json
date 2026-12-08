@@ -1,0 +1,43 @@
+[
+  {
+    "code": "5cc98c2c05994a828b152be4232a3913",
+    "title": "Word of the Day: Test Your Knowledge on \u201cHong Kong Stocks on Binance \u201d to Unlock BNB Rewards!",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "confirmed",
+    "reason": "The main quiz is free but extra rewards require trading volume, which the user avoids; region is limited to exclude EEA but otherwise eligible.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Users who achieve at least five correct answers can share a 4 BNB reward pool with no cost mentioned."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Users must complete trading volume tasks (e.g., $50 equivalent cumulative trading or $30 NEWT trading) for the extra reward pool."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Only users who complete account verification are eligible to participate and receive rewards."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "The campaign is not available to EEA users. Otherwise, it is available in eligible countries/regions."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Activity period ends on 2026-12-13 23:59 UTC, which has not passed yet."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261208-033804-near-ai-verify-5cc98c2c",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 19.3
+  }
+]

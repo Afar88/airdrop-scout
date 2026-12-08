@@ -1,0 +1,154 @@
+{
+  "summary": "There are a few campaigns worth considering today that involve no trading volume or large deposits, mainly quizzes and referral programs with some red flags to watch for. Dividend settlement announcements on Bitget involve trading positions and should be skipped for your profile.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603902557",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for BKNGUSDT\u3001WMTUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902557",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-11 01:00",
+      "red_flags": [
+        "needs trading position",
+        "risk of forced liquidation for short position holders"
+      ],
+      "reason": "This campaign involves holding futures positions to receive dividends, which requires trading volume and margin."
+    },
+    {
+      "code": "438d392f92a84049ad03fb4bfa99ebc5",
+      "exchange": "binance",
+      "title": "Binance KOL Introduction Program Season 3: Introduce KOLs and Earn Up to 8,000 USDC",
+      "url": "https://www.binance.com/en/support/announcement/detail/438d392f92a84049ad03fb4bfa99ebc5",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Introduce KOLs with required social media followers or community size",
+        "Ensure referred KOL meets trading volume and first-time trader targets",
+        "Complete account verification and confirm participation"
+      ],
+      "reward": "Up to 8,000 USDC token vouchers split between referrer and referred KOL",
+      "deadline_utc": "2027-03-07 23:59",
+      "red_flags": [
+        "requires trading volume from referred KOL",
+        "KYC required",
+        "only available in certain regions"
+      ],
+      "reason": "This requires referred KOLs to meet significant trading volume targets, which doesn't fit user's 'no trading volume' profile."
+    },
+    {
+      "code": "13229760a8d2412eb063f6005c3229f8",
+      "exchange": "binance",
+      "title": "Binance Futures Will Launch Multiple TradFi USD\u24c8-Margined Perpetual Contracts (2026-12-08)",
+      "url": "https://www.binance.com/en/support/announcement/detail/13229760a8d2412eb063f6005c3229f8",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "requires futures trading"
+      ],
+      "reason": "This announcement is about new futures contracts listing and requires trading activity."
+    },
+    {
+      "code": "bitget:12560603902494",
+      "exchange": "bitget",
+      "title": "Bitget Announcement on the rSNXX Reverse Split",
+      "url": "https://www.bitget.com/support/articles/12560603902494",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "requires holding tokens",
+        "affects positions and average entry price"
+      ],
+      "reason": "The campaign is about token reverse split adjustments affecting holdings; no direct free reward or quizzes."
+    },
+    {
+      "code": "5cc98c2c05994a828b152be4232a3913",
+      "exchange": "binance",
+      "title": "Word of the Day: Test Your Knowledge on \u201cHong Kong Stocks on Binance \u201d to Unlock BNB Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/5cc98c2c05994a828b152be4232a3913",
+      "verdict": "MAYBE",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Play the Word of the Day quiz and answer at least five questions correctly",
+        "Optionally complete trading volume tasks for extra reward",
+        "Claim rewards from Rewards Hub"
+      ],
+      "reward": "Share of 14 BNB reward pool plus extra 10 BNB reward pool based on correct answers and trading volume",
+      "deadline_utc": "2026-12-13 23:59",
+      "red_flags": [
+        "requires some trading volume for extra rewards",
+        "not available for users in EEA",
+        "KYC required"
+      ],
+      "reason": "The main quiz seems free but significant rewards require some trading volume, which the user avoids; region could be limited."
+    },
+    {
+      "code": "bitget:12560603902385",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for OXYUSDT\u3001TSMUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902385",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "2026-12-10 01:00",
+      "red_flags": [
+        "requires holding futures positions",
+        "risk of forced liquidation for short position holders"
+      ],
+      "reason": "This campaign requires holding trading positions to receive dividends, conflicting with user's no trading volume preference."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}
