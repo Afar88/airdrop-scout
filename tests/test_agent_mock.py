@@ -104,6 +104,21 @@ def test_bad_json_is_validation_error(mock_env, tmp_path):
     assert "no JSON" in res.raw_text
 
 
+def test_labelled_json_reply_is_recovered(mock_env, tmp_path):
+    from airdrop_scout.agent import run_scout
+    _, _, choice = mock_env(mode="prefixed_json")
+    res = run_scout(choice, config_dir=tmp_path / ".openminion", timeout_seconds=60)
+    assert res.ok, (res.error_kind, res.error)
+    assert res.metadata.get("salvaged_json") is True
+    assert res.report.campaigns and all(len(c.code) == 32 for c in res.report.campaigns)
+
+
+def test_salvage_report_rejects_non_reports():
+    from airdrop_scout.agent import salvage_report
+    assert salvage_report("Sure! no JSON here") is None
+    assert salvage_report('scout: {"not": "a report"}') is None
+
+
 def test_turn_token_budget_env_default_and_overrides():
     # openminion 0.1.22 caps a turn at 100k LLM tokens; the scout raises it via the
     # documented OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS env var, never overriding the user's value.

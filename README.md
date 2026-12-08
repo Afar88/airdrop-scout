@@ -58,7 +58,7 @@ python scripts/verify_saved.py runs/2026-12-01-portal-report.json --provider cor
 
 Step 2 prints a brief and a line like
 `[dry-run] listed=13 per_exchange={"binance": 9, "okx": 0, "bitget": 3, "kucoin": 1}`.
-Step 3 ends with `152 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
+Step 3 ends with `154 passed, 2 deselected` (the 2 deselected tests hit the live Binance API:
 `pytest -m live`). Step 4 takes 2 to 4 minutes and writes `briefs/<date>.md` (on a free-model 429 it says `retrying scout + verifier once on near-ai:...` when `NEAR_AI_API_KEY` is set). Step 5 prints `[verify] <code> MAYBE -> ... (confirmed|downgraded, lite, ~50s)`; a Portal timeout shows as `unverified ... client timeout after 118 s` (exit 2). If every exchange feed is unreachable, any mode exits `7` and the brief says "No sources could be read today" instead of "Nothing new today". The daily GitHub Actions brief usually lands hours after its cron time (see [What to look at](#what-to-look-at)).
 
 **What to expect (real brief, 2026-12-01, trimmed; made before the country setting existed, when the rule was fixed to
@@ -135,6 +135,8 @@ Output files:
 | `briefs/YYYY-MM-DD-verify.json` | One record per verified campaign: original and final verdict, reason, checks, provider |
 | `briefs/dry-run-YYYY-MM-DD.md` / `.json` | The no-model brief |
 | `seen.json` | Campaigns already briefed |
+
+A reply that wraps the report in a label, code fence or prose, or has raw line breaks or a trailing comma in it (NEAR AI answered `scout: {...}` on 2026-12-08), is recovered and validated as a normal report before exit `4` is used; the run's metadata says `salvaged_json`.
 
 Exit codes: `0` ok · `1` no key · `2` provider error · `3` timeout · `4` bad JSON · `6` token budget ·
 `7` feed outage: no exchange feed could be read. On `7` the brief is still written, its headline
@@ -321,7 +323,7 @@ OpenMinion SDK pieces used (package root only, no internal imports):
 | --- | --- |
 | Working functionality (25%) | Real runs in [`runs/`](runs/) (OpenRouter scout, NEAR fallback with a real verifier downgrade, exchange smoke run); daily briefs in [`briefs/`](briefs/); [Actions](https://github.com/Afar88/airdrop-scout/actions/workflows/daily-scout.yml) |
 | OpenMinion SDK usage (20%) | [How it works](#how-it-works) table; [`agent.py`](airdrop_scout/agent.py), [`verifier.py`](airdrop_scout/verifier.py), [`tools.py`](airdrop_scout/tools.py), [`config.py`](airdrop_scout/config.py) |
-| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 152 offline tests (also run by the [`tests`](.github/workflows/tests.yml) workflow on every push) incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
+| Reproducibility / demo (20%) | [How to test in 2 minutes](#how-to-test-in-2-minutes); 154 offline tests (also run by the [`tests`](.github/workflows/tests.yml) workflow on every push) incl. a real `Agent` + `subagent` vs [`tests/mock_openai.py`](tests/mock_openai.py); [demo video](https://youtu.be/MSqWsr4ntFE) |
 | Building-block findings (25%) | [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) (21 sections plus a top-10 feedback list: bugs, rough edges, 0.1.10 → 0.1.22 changes, Portal runs), [BUILDING_BLOCKS.md](BUILDING_BLOCKS.md), repros in [`repro/`](repro/), harnesses in [`verify/`](verify/), [upstream contributions](#openminion-contributions) |
 | Cortensor relevance (10%) | `cortensor-portal` preset (`oss-20b`, `https://api.cortensor.app/v1`) in [`config.py`](airdrop_scout/config.py), mirrored from `openminion setup`; whole agent or verifier only, plus a Portal-sized "lite" verifier. 9 Portal attempts on 2026-12-01 failed; on 2026-12-06 low-reasoning lite checks passed 2 of 2 in 46 to 65 s ([Cortensor Portal](#cortensor-portal)); findings on latency, reasoning tokens and SDK overhead in [WHAT_WE_LEARNED.md §19–20](WHAT_WE_LEARNED.md). |
 | Bonus: bug reports + fix PRs | 4 original OpenMinion bugs reported, each confirmed by a maintainer, each with a fix PR: 3 merged (#383, #405, #436), 1 in review (#528). See [OpenMinion contributions](#openminion-contributions). |
@@ -382,7 +384,7 @@ repro/  verify/            upstream bug repros and verification harnesses
 ## Tests
 
 ```bash
-pytest            # 152 offline tests, no key, no network
+pytest            # 154 offline tests, no key, no network
 pytest -m live     # 2 tests against the real Binance API
 ```
 

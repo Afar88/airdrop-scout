@@ -180,8 +180,21 @@ def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, day
                                     f"{os.environ.get(BUDGET_ENV)}); raise SCOUT_MAX_TOTAL_TOKENS "
                                     f"or lower --max-details",
                               raw_text=raw, session_id=session_id)
-        return RunOutcome(False, error_kind="validation", error=str(exc)[:1000],
-                          raw_text=exc.raw_text or "", session_id=session_id)
+        salvaged = salvage_report(raw)
+        if salvaged is None:
+            return RunOutcome(False, error_kind="validation", error=str(exc)[:1000],
+                              raw_text=raw, session_id=session_id)
+        # The model answered with a valid report wrapped in a label or prose (e.g. NEAR AI's
+        # "scout: {...}" on 2026-12-08). Keep it; the inline verifier's runtime is closed, so
+        # the second pass runs on a fresh parent on the same provider.
+        _stderr(f"[scout] reply had text around the JSON; recovered the report ({label(choice)})")
+        records = []
+        if verify:
+            records = _verify_on(verifier or choice, salvaged, config_dir=config_dir,
+                                 session_id=f"{session_id}-verify", max_verify=max_verify,
+                                 verify_timeout_seconds=verify_timeout_seconds)
+        return RunOutcome(True, report=salvaged, raw_text=raw, session_id=session_id,
+                          metadata={"salvaged_json": True}, verifications=records)
     for r in records:
         r.provider = label(choice)
     if verify and result.output is not None and verifier is not None:
@@ -193,6 +206,24 @@ def _run_once(choice: ProviderChoice, *, config_dir: Path, config_name: str, day
     return RunOutcome(True, report=result.output, raw_text=result.text,
                       session_id=result.session_id or session_id,
                       stats=result.stats, metadata=result.metadata, verifications=records)
+
+
+def salvage_report(raw: str) -> ScoutReport | None:
+    """A ScoutReport from a reply that has the JSON object plus a label, fences or prose around it.
+    None when there is no object or it does not validate (then it stays a validation failure)."""
+    import re
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip())
+    start, end = t.find("{"), t.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    body = t[start:end + 1]
+    # strict=False accepts raw newlines/tabs inside strings; the second try drops trailing commas.
+    for candidate in (body, re.sub(r",\s*([}\]])", r"\1", body)):
+        try:
+            return ScoutReport.model_validate(json.loads(candidate, strict=False))
+        except Exception:  # noqa: BLE001 - bad JSON or wrong shape: try the next form
+            continue
+    return None
 
 
 def _attempt(choice: ProviderChoice, out: RunOutcome, stage: str) -> dict:

@@ -61,6 +61,10 @@ class ScriptedLLM:
                 pass
         if self.mode == "bad_json":
             return 200, _text("Sure! Here are some campaigns, but no JSON.")
+        if self.mode == "prefixed_json":  # NEAR AI on 2026-12-08: "scout: {...}"
+            # a raw line break inside a string value makes it invalid strict JSON
+            payload = json.dumps(self.final_payload_fn(msgs)).replace(" reviewed.", chr(10) + "reviewed.", 1)
+            return 200, _text("scout: " + payload + ",")
         return 200, _text(json.dumps(self.final_payload_fn(msgs)))
 
 
