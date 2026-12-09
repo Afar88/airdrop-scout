@@ -1,0 +1,202 @@
+{
+  "summary": "Today's worthwhile campaigns include Binance's Billions Network trading competition which is engaging but requires trading so it is marked SKIP, and Bitget's AI Daily Portfolio Report which is a free useful tool. There's also a dividend settlement announcement for Bitget stock perps which requires holding positions and involves potentials costs, so it is SKIP. Binance's tokenized securities listings provide new trading options but are not free campaigns and involve trading, so SKIP applies.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603902650",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for METAUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902650",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions in METAUSDT stock perps before dividend date to receive dividends.",
+        "Close short positions beforehand to avoid dividend deductions."
+      ],
+      "reward": "Cash dividends per share 0.52 USD",
+      "deadline_utc": "2026-12-12 01:00",
+      "red_flags": [
+        "Requires holding positions until dividend date",
+        "Potential forced liquidation risk for short positions",
+        "Involves funding fees as dividend mechanism"
+      ],
+      "reason": "Requires holding futures positions and involves costs for short holders, thus not fitting user's no trading volume or deposit preference."
+    },
+    {
+      "code": "okx:updates-to-us-vip-trading-volume-thresholds-december-2026",
+      "exchange": "okx",
+      "title": "Updates to US VIP Trading Volume Thresholds - December 2026",
+      "url": "https://www.okx.com/help/updates-to-us-vip-trading-volume-thresholds-december-2026",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Note new trading volume thresholds effective Dec 11, 2026."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Involves mandatory trading volume for VIP status"
+      ],
+      "reason": "This campaign focuses on adjusting trading volume thresholds, requiring trading activity and so is unsuitable."
+    },
+    {
+      "code": "bitget:12560603902622",
+      "exchange": "bitget",
+      "title": "Bitget Announcement on the Listing of SPYMUSDT, SPMOUSDT, AVUVUSDT, VXUSUSDT, DAMDUSDT, NVDUSDT, ANDDUSDT and ANUUUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902622",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade new stock perpetual pairs on Bitget after listing date."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Involves futures trading",
+        "Risk warnings for volatility and leverage"
+      ],
+      "reason": "Requires futures trading with leverage, which does not meet user's criteria."
+    },
+    {
+      "code": "f15413555fda493e897364e5082fabb7",
+      "exchange": "binance",
+      "title": "Binance Alpha Trading Competition: Trade Billions Network (BILL) and Share $200K Worth of Rewards (2026-12-08)",
+      "url": "https://www.binance.com/en/support/announcement/detail/f15413555fda493e897364e5082fabb7",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join trading competition on Binance Alpha.",
+        "Trade BILL tokens during promotion periods to qualify."
+      ],
+      "reward": "Up to 25,000,000 BILL tokens distributed among top traders",
+      "deadline_utc": "2026-12-22 13:00",
+      "red_flags": [
+        "Requires active trading volume",
+        "Complex multiplier rules and tiered rewards"
+      ],
+      "reason": "Needs significant trading volume which conflicts with user's no-trade preference."
+    },
+    {
+      "code": "f06c83e4cb8c49b49920120335584004",
+      "exchange": "binance",
+      "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-09",
+      "url": "https://www.binance.com/en/support/announcement/detail/f06c83e4cb8c49b49920120335584004",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Use bStocks tokens for margin collateral in eligible jurisdictions.",
+        "Check regional eligibility before participation."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Available only in selected jurisdictions",
+        "Requires margin trading and collateral usage",
+        "KYC and suitability assessments required"
+      ],
+      "reason": "Involves trading, margining and jurisdiction restrictions that don't suit user's profile."
+    },
+    {
+      "code": "153f84a0fadc4700aa48f1725ad164f9",
+      "exchange": "binance",
+      "title": "Binance Exchange Adds New Costco, Xiaomi Corp and Zhongji Innolight Co Ltd bStocks Trading Pairs on Binance Spot/Convert - 2026-12-09",
+      "url": "https://www.binance.com/en/support/announcement/detail/153f84a0fadc4700aa48f1725ad164f9",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Start trading new bStocks pairs on Binance Spot and Convert.",
+        "Take advantage of zero maker fees during promotion."
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Tokenized securities not available for US persons",
+        "Requires trading activity"
+      ],
+      "reason": "Not free and involves trading activity which the user avoids."
+    },
+    {
+      "code": "bitget:12560603902594",
+      "exchange": "bitget",
+      "title": "Bitget launches the industry\u2019s first AI Daily Portfolio Report: Understand your PnL and see what drove each trade",
+      "url": "https://www.bitget.com/support/articles/12560603902594",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Log in to Bitget app and access the Portfolio page.",
+        "View personalized AI Daily Portfolio Report generated daily at 09:00 UTC+8."
+      ],
+      "reward": "Free personalized portfolio insight report",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires Bitget account and KYC for access",
+        "AI insights limited to trading history data"
+      ],
+      "reason": "Free to use, no trading required, fits user profile well as a learn-and-earn tool."
+    },
+    {
+      "code": "d579912042e845428ffe86c46a55df0d",
+      "exchange": "binance",
+      "title": "Binance Updates the RWUSD Zero Trading Fee Promotion for All Users",
+      "url": "https://www.binance.com/en/support/announcement/detail/d579912042e845428ffe86c46a55df0d",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade RWUSD spot and margin pairs before promotion ends.",
+        "Fees apply starting 2026-12-08 23:59 UTC."
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-08 23:59",
+      "red_flags": [
+        "Requires trading volume",
+        "Fees change may affect cost"
+      ],
+      "reason": "Requires trading activity, inconsistent with user's preference to avoid trading."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [],
+  "feed_outage": false
+}

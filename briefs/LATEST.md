@@ -1,34 +1,33 @@
 # Airdrop Scout — daily brief
 
-_Generated 2026-12-08 03:39 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
+_Generated 2026-12-09 02:23 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
 
-There are a few campaigns worth considering today that involve no trading volume or large deposits, mainly quizzes and referral programs with some red flags to watch for. Dividend settlement announcements on Bitget involve trading positions and should be skipped for your profile.
+Today's worthwhile campaigns include Binance's Billions Network trading competition which is engaging but requires trading so it is marked SKIP, and Bitget's AI Daily Portfolio Report which is a free useful tool. There's also a dividend settlement announcement for Bitget stock perps which requires holding positions and involves potentials costs, so it is SKIP. Binance's tokenized securities listings provide new trading options but are not free campaigns and involve trading, so SKIP applies.
 
-_Campaigns by exchange: Binance 3, Bitget 3_
+_Campaigns by exchange: Binance 4, Bitget 3, OKX 1_
 
-## 🟡 MAYBE — [Word of the Day: Test Your Knowledge on “Hong Kong Stocks on Binance ” to Unlock BNB Rewards!](https://www.binance.com/en/support/announcement/detail/5cc98c2c05994a828b152be4232a3913)
-- **Deadline:** 2026-12-14 00:59 WAT
-- **Cost:** unknown · **Trading volume:** yes · **Region:** unclear
-- **Reward:** Share of 14 BNB reward pool plus extra 10 BNB reward pool based on correct answers and trading volume
+## 🟢 DO IT — [Bitget] [Bitget launches the industry’s first AI Daily Portfolio Report: Understand your PnL and see what drove each trade](https://www.bitget.com/support/articles/12560603902594)
+- **Deadline:** not stated
+- **Cost:** free · **Trading volume:** no · **Region:** available
+- **Reward:** Free personalized portfolio insight report
 - **Do this:**
-  1. Play the Word of the Day quiz and answer at least five questions correctly
-  2. Optionally complete trading volume tasks for extra reward
-  3. Claim rewards from Rewards Hub
-- **Red flags:** requires some trading volume for extra rewards; not available for users in EEA; KYC required
-- _Why:_ The main quiz seems free but significant rewards require some trading volume, which the user avoids; region could be limited.
-- **Verifier:** ✅ confirmed by near-ai:openai/gpt-4.1-mini — The main quiz is free but extra rewards require trading volume, which the user avoids; region is limited to exclude EEA but otherwise eligible.
+  1. Log in to Bitget app and access the Portfolio page.
+  2. View personalized AI Daily Portfolio Report generated daily at 09:00 UTC+8.
+- **Red flags:** Requires Bitget account and KYC for access; AI insights limited to trading history data
+- _Why:_ Free to use, no trading required, fits user profile well as a learn-and-earn tool.
+- **Verifier:** ⚠️ not verified by near-ai:openai/gpt-4.1-mini — verifier reply did not validate: scout: I couldn't provide a grounded current general answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources 
 
 ## Skipped
 
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for OXYUSDT、TSMUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902385) — This campaign requires holding trading positions to receive dividends, conflicting with user's no trading volume preference.
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for BKNGUSDT、WMTUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902557) — This campaign involves holding futures positions to receive dividends, which requires trading volume and margin.
-- [Binance KOL Introduction Program Season 3: Introduce KOLs and Earn Up to 8,000 USDC](https://www.binance.com/en/support/announcement/detail/438d392f92a84049ad03fb4bfa99ebc5) — This requires referred KOLs to meet significant trading volume targets, which doesn't fit user's 'no trading volume' profile.
-- [Binance Futures Will Launch Multiple TradFi USDⓈ-Margined Perpetual Contracts (2026-12-08)](https://www.binance.com/en/support/announcement/detail/13229760a8d2412eb063f6005c3229f8) — This announcement is about new futures contracts listing and requires trading activity.
-- [Bitget] [Bitget Announcement on the rSNXX Reverse Split](https://www.bitget.com/support/articles/12560603902494) — The campaign is about token reverse split adjustments affecting holdings; no direct free reward or quizzes.
+- [Binance Updates the RWUSD Zero Trading Fee Promotion for All Users](https://www.binance.com/en/support/announcement/detail/d579912042e845428ffe86c46a55df0d) — Requires trading activity, inconsistent with user's preference to avoid trading.
+- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for METAUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902650) — Requires holding futures positions and involves costs for short holders, thus not fitting user's no trading volume or deposit preference.
+- [Binance Alpha Trading Competition: Trade Billions Network (BILL) and Share $200K Worth of Rewards (2026-12-08)](https://www.binance.com/en/support/announcement/detail/f15413555fda493e897364e5082fabb7) — Needs significant trading volume which conflicts with user's no-trade preference.
+- [Binance Exchange Adds New Costco, Xiaomi Corp and Zhongji Innolight Co Ltd bStocks Trading Pairs on Binance Spot/Convert - 2026-12-09](https://www.binance.com/en/support/announcement/detail/153f84a0fadc4700aa48f1725ad164f9) — Not free and involves trading activity which the user avoids.
+- [OKX] [Updates to US VIP Trading Volume Thresholds - December 2026](https://www.okx.com/help/updates-to-us-vip-trading-volume-thresholds-december-2026) — This campaign focuses on adjusting trading volume thresholds, requiring trading activity and so is unsuitable.
+- [Bitget] [Bitget Announcement on the Listing of SPYMUSDT, SPMOUSDT, AVUVUSDT, VXUSUSDT, DAMDUSDT, NVDUSDT, ANDDUSDT and ANUUUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902622) — Requires futures trading with leverage, which does not meet user's criteria.
+- [Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-09](https://www.binance.com/en/support/announcement/detail/f06c83e4cb8c49b49920120335584004) — Involves trading, margining and jurisdiction restrictions that don't suit user's profile.
 
-_Could not read: OKX (see the warnings below); results from those exchanges are missing._
-
-_Verifier: 1 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: 1 confirmed, 0 downgraded, 0 unverified._
+_Verifier: 1 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: 0 confirmed, 0 downgraded, 1 unverified._
 
 _Provider fallback used: scout on openrouter:google/gemma-4-31b-it:free: failed (HTTP 429); scout on near-ai:openai/gpt-4.1-mini: ok._
 

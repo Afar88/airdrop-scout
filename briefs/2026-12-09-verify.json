@@ -1,0 +1,17 @@
+[
+  {
+    "code": "bitget:12560603902594",
+    "title": "Bitget launches the industry\u2019s first AI Daily Portfolio Report: Understand your PnL and see what drove each trade",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "unverified",
+    "reason": "verifier reply did not validate: scout: I couldn't provide a grounded current general answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources ",
+    "checks": [],
+    "error": "verifier reply did not validate: scout: I couldn't provide a grounded current general answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources ",
+    "session_id": "airdrop-scout-20261209-022127-near-ai-verify-bitget-12560603",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 30.3
+  }
+]
