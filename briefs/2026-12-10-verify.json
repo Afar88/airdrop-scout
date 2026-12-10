@@ -1,0 +1,84 @@
+[
+  {
+    "code": "bitget:12560603902764",
+    "title": "Find the next Nvidia: Bitget launches its AI Stock Screener",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "confirmed",
+    "reason": "The announcement confirms free usage with no trading, deposit, or deadline restrictions; no region limits were stated.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Free to use AI stock screener with no cost mentioned."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "No trading, deposit, or staking required: 'Screen, track, analyze, and trade... without switching' but trading is not required for the screener use."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "No explicit KYC requirement stated in the announcement."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "No region restrictions mentioned; globally available."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "No deadline stated; campaign considered ongoing as of publication 2026-12-09 10:15 UTC."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261210-015444-near-ai-verify-bitget-12560603",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 18.9
+  },
+  {
+    "code": "dac02c6618d94057b46cceb12199a949",
+    "title": "Africa Mobile Money Buy Crypto \u2014 Enjoy Zero Fee this Year-End",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "confirmed",
+    "reason": "The campaign details confirm no mandatory cost beyond buying crypto with zero fees up to $100 per order, no trading volume or deposit requirements beyond that, KYC is required but user has verified account, region restriction applies only to eligible African countries, and the deadline is not yet passed.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Fees will be waived automatically on orders up to $100 (USD equivalent) in first 3 orders, so no cost above $1 is required."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "Only requires buying crypto via supported Mobile Money channels; no deposit or staking needed."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Users must have completed identity verification (KYC)."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Available only in select African markets with supported Mobile Money channels; not closed to every region."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Campaign period ends 2026-12-31 00:00 UTC; current date is before deadline."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261210-015444-near-ai-verify-dac02c66",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 22.9
+  }
+]

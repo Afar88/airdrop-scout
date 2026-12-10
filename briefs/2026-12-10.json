@@ -1,0 +1,213 @@
+{
+  "summary": "Today, the most accessible campaigns are the Binance Mobile Money Buy Crypto zero-fee promotion for eligible African markets and the Bitget AI Stock Screener launch which require no trading volume. Avoid campaigns demanding trading volume or deposits like the KuCoin STRN Trading Carnival and Binance trading tournaments unless willing to trade.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603902789",
+      "exchange": "bitget",
+      "title": "Bitget Announcement on the Listing of HONUSDT, QTUMETFUSDT, NTSKUSDT and CIBRUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902789",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Visit Bitget official website or app.",
+        "Trade HONUSDT, QTUMETFUSDT, NTSKUSDT, or CIBRUSDT stock perpetual contracts."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires futures trading with leverage",
+        "Risk of high volatility and trading losses"
+      ],
+      "reason": "Requires futures trading with leverage and does not fit user's no trading volume or deposit preference."
+    },
+    {
+      "code": "bitget:12560603902764",
+      "exchange": "bitget",
+      "title": "Find the next Nvidia: Bitget launches its AI Stock Screener",
+      "url": "https://www.bitget.com/support/articles/12560603902764",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Open Bitget app.",
+        "Access the Stock Screener via Markets or Stock Details page.",
+        "Use AI-powered tools for stock screening and analysis."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Informational only, not financial advice"
+      ],
+      "reason": "Free to use AI stock screener with no trading or deposits required."
+    },
+    {
+      "code": "bitget:12560603902617",
+      "exchange": "bitget",
+      "title": "Bitget opens early access to Omnibus Custody for VIP users and smaller institutions",
+      "url": "https://www.bitget.com/support/articles/12560603902617",
+      "verdict": "SKIP",
+      "est_cost_usd": 1000000.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Be a Bitget VIP user or small/mid-sized institution meeting asset threshold.",
+        "Apply via waitlist reservation form.",
+        "Sign agreement online to access custody services."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires $1,000,000 asset holding minimum",
+        "Targeted at VIP and institutional users only"
+      ],
+      "reason": "Requires very high asset holdings and is not free or small spend."
+    },
+    {
+      "code": "kucoin:364927",
+      "exchange": "kucoin",
+      "title": "Saturn (STRN) Listing Campaign \u2014 483,333 STRN Giveaway",
+      "url": "https://www.kucoin.com/announcement/en-saturn-strn-listing-campaign-483333-strn-giveaway?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade a minimum $250 spot trading volume of STRN to qualify for lucky draw.",
+        "Achieve $600 trading volume to be eligible for prize share.",
+        "Complete KYC verification."
+      ],
+      "reward": "Up to 483,333 STRN total prize pool",
+      "deadline_utc": "2026-12-16 12:00",
+      "red_flags": [
+        "Requires significant spot trading volume",
+        "KYC required",
+        "Referral bonuses involved"
+      ],
+      "reason": "Requires trading volume and KYC, exceeding user preferences."
+    },
+    {
+      "code": "a8199869afcb4498bdee473ba2587464",
+      "exchange": "binance",
+      "title": "Binance VIP: Climb VIP Tiers for a Chance to Play Golf With A Pro in Dubai",
+      "url": "https://www.binance.com/en/support/announcement/detail/a8199869afcb4498bdee473ba2587464",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Complete identity verification.",
+        "Register for the campaign.",
+        "Upgrade VIP tier by trading or trading fees within campaign period."
+      ],
+      "reward": "Golf trip and merchandise prizes for top ranks",
+      "deadline_utc": "2027-01-08 23:59",
+      "red_flags": [
+        "Requires VIP tier climbs generally involving trading",
+        "Region restrictions apply to eligibility",
+        "Identity verification required"
+      ],
+      "reason": "Involves trading volume and VIP tier requirements."
+    },
+    {
+      "code": "42161ade98b0410aa927ec09f984810a",
+      "exchange": "binance",
+      "title": "Spot Trading Tournament Season 15: Trade to Share Up to 8,000,000 SENT Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/42161ade98b0410aa927ec09f984810a",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register for the tournament.",
+        "Trade eligible pairs with at least $500 total volume during campaign.",
+        "Climb leaderboard for rewards."
+      ],
+      "reward": "Up to 8,000,000 SENT token vouchers",
+      "deadline_utc": "2026-12-16 10:00",
+      "red_flags": [
+        "Requires $500 trading volume minimum",
+        "Excludes some users and zero-fee pairs",
+        "Rewards are token vouchers with expiry"
+      ],
+      "reason": "Requires substantial trading, not fitting user criteria."
+    },
+    {
+      "code": "71bf973bdbe342b287a2c2e9a3299deb",
+      "exchange": "binance",
+      "title": "The On-Chain Trade & Win Campaign Season 8: Now Accessible on Binance Wallet With $100,000 Worth of Rewards",
+      "url": "https://www.binance.com/en/support/announcement/detail/71bf973bdbe342b287a2c2e9a3299deb",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register on Binance Wallet.",
+        "Trade tokens on BNB Chain or Robinhood Chain during campaign.",
+        "Climb PnL leaderboard for rewards."
+      ],
+      "reward": "Up to $100,000 USD equivalent in O tokens",
+      "deadline_utc": "2026-12-23 00:00",
+      "red_flags": [
+        "Requires trading on supported chains",
+        "KYC and wallet registration required",
+        "Strict anti-abuse rules"
+      ],
+      "reason": "Trading volume requirement excludes user preference."
+    },
+    {
+      "code": "dac02c6618d94057b46cceb12199a949",
+      "exchange": "binance",
+      "title": "Africa Mobile Money Buy Crypto \u2014 Enjoy Zero Fee this Year-End",
+      "url": "https://www.binance.com/en/support/announcement/detail/dac02c6618d94057b46cceb12199a949",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Complete KYC verification.",
+        "Buy crypto via supported Mobile Money channels in eligible African markets up to first $100 per order for first 3 orders.",
+        "Fees will be waived automatically."
+      ],
+      "reward": "Channel fee waived on eligible orders",
+      "deadline_utc": "2026-12-31 00:00",
+      "red_flags": [
+        "KYC required",
+        "Limited to eligible African regions and supported channels"
+      ],
+      "reason": "No trading volume or deposit minimum beyond buying up to $100 with zero fees."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [],
+  "feed_outage": false
+}

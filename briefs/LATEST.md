@@ -1,33 +1,45 @@
 # Airdrop Scout — daily brief
 
-_Generated 2026-12-09 02:23 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
+_Generated 2026-12-10 01:57 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
 
-Today's worthwhile campaigns include Binance's Billions Network trading competition which is engaging but requires trading so it is marked SKIP, and Bitget's AI Daily Portfolio Report which is a free useful tool. There's also a dividend settlement announcement for Bitget stock perps which requires holding positions and involves potentials costs, so it is SKIP. Binance's tokenized securities listings provide new trading options but are not free campaigns and involve trading, so SKIP applies.
+Today, the most accessible campaigns are the Binance Mobile Money Buy Crypto zero-fee promotion for eligible African markets and the Bitget AI Stock Screener launch which require no trading volume. Avoid campaigns demanding trading volume or deposits like the KuCoin STRN Trading Carnival and Binance trading tournaments unless willing to trade.
 
-_Campaigns by exchange: Binance 4, Bitget 3, OKX 1_
+_Campaigns by exchange: Binance 4, Bitget 3, KuCoin 1_
 
-## 🟢 DO IT — [Bitget] [Bitget launches the industry’s first AI Daily Portfolio Report: Understand your PnL and see what drove each trade](https://www.bitget.com/support/articles/12560603902594)
+## 🟢 DO IT — [Africa Mobile Money Buy Crypto — Enjoy Zero Fee this Year-End](https://www.binance.com/en/support/announcement/detail/dac02c6618d94057b46cceb12199a949)
+- **Deadline:** 2026-12-31 01:00 WAT
+- **Cost:** free · **Trading volume:** no · **Region:** available
+- **Reward:** Channel fee waived on eligible orders
+- **Do this:**
+  1. Complete KYC verification.
+  2. Buy crypto via supported Mobile Money channels in eligible African markets up to first $100 per order for first 3 orders.
+  3. Fees will be waived automatically.
+- **Red flags:** KYC required; Limited to eligible African regions and supported channels
+- _Why:_ No trading volume or deposit minimum beyond buying up to $100 with zero fees.
+- **Verifier:** ✅ confirmed by near-ai:openai/gpt-4.1-mini — The campaign details confirm no mandatory cost beyond buying crypto with zero fees up to $100 per order, no trading volume or deposit requirements beyond that, KYC is required but user has verified account, region restriction applies only to eligible African countries, and the deadline is not yet passed.
+
+## 🟢 DO IT — [Bitget] [Find the next Nvidia: Bitget launches its AI Stock Screener](https://www.bitget.com/support/articles/12560603902764)
 - **Deadline:** not stated
 - **Cost:** free · **Trading volume:** no · **Region:** available
-- **Reward:** Free personalized portfolio insight report
+- **Reward:** not stated
 - **Do this:**
-  1. Log in to Bitget app and access the Portfolio page.
-  2. View personalized AI Daily Portfolio Report generated daily at 09:00 UTC+8.
-- **Red flags:** Requires Bitget account and KYC for access; AI insights limited to trading history data
-- _Why:_ Free to use, no trading required, fits user profile well as a learn-and-earn tool.
-- **Verifier:** ⚠️ not verified by near-ai:openai/gpt-4.1-mini — verifier reply did not validate: scout: I couldn't provide a grounded current general answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources 
+  1. Open Bitget app.
+  2. Access the Stock Screener via Markets or Stock Details page.
+  3. Use AI-powered tools for stock screening and analysis.
+- **Red flags:** Informational only, not financial advice
+- _Why:_ Free to use AI stock screener with no trading or deposits required.
+- **Verifier:** ✅ confirmed by near-ai:openai/gpt-4.1-mini — The announcement confirms free usage with no trading, deposit, or deadline restrictions; no region limits were stated.
 
 ## Skipped
 
-- [Binance Updates the RWUSD Zero Trading Fee Promotion for All Users](https://www.binance.com/en/support/announcement/detail/d579912042e845428ffe86c46a55df0d) — Requires trading activity, inconsistent with user's preference to avoid trading.
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for METAUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902650) — Requires holding futures positions and involves costs for short holders, thus not fitting user's no trading volume or deposit preference.
-- [Binance Alpha Trading Competition: Trade Billions Network (BILL) and Share $200K Worth of Rewards (2026-12-08)](https://www.binance.com/en/support/announcement/detail/f15413555fda493e897364e5082fabb7) — Needs significant trading volume which conflicts with user's no-trade preference.
-- [Binance Exchange Adds New Costco, Xiaomi Corp and Zhongji Innolight Co Ltd bStocks Trading Pairs on Binance Spot/Convert - 2026-12-09](https://www.binance.com/en/support/announcement/detail/153f84a0fadc4700aa48f1725ad164f9) — Not free and involves trading activity which the user avoids.
-- [OKX] [Updates to US VIP Trading Volume Thresholds - December 2026](https://www.okx.com/help/updates-to-us-vip-trading-volume-thresholds-december-2026) — This campaign focuses on adjusting trading volume thresholds, requiring trading activity and so is unsuitable.
-- [Bitget] [Bitget Announcement on the Listing of SPYMUSDT, SPMOUSDT, AVUVUSDT, VXUSUSDT, DAMDUSDT, NVDUSDT, ANDDUSDT and ANUUUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902622) — Requires futures trading with leverage, which does not meet user's criteria.
-- [Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-09](https://www.binance.com/en/support/announcement/detail/f06c83e4cb8c49b49920120335584004) — Involves trading, margining and jurisdiction restrictions that don't suit user's profile.
+- [Spot Trading Tournament Season 15: Trade to Share Up to 8,000,000 SENT Token Vouchers](https://www.binance.com/en/support/announcement/detail/42161ade98b0410aa927ec09f984810a) — Requires substantial trading, not fitting user criteria.
+- [KuCoin] [Saturn (STRN) Listing Campaign — 483,333 STRN Giveaway](https://www.kucoin.com/announcement/en-saturn-strn-listing-campaign-483333-strn-giveaway?lang=en_US) — Requires trading volume and KYC, exceeding user preferences.
+- [The On-Chain Trade & Win Campaign Season 8: Now Accessible on Binance Wallet With $100,000 Worth of Rewards](https://www.binance.com/en/support/announcement/detail/71bf973bdbe342b287a2c2e9a3299deb) — Trading volume requirement excludes user preference.
+- [Binance VIP: Climb VIP Tiers for a Chance to Play Golf With A Pro in Dubai](https://www.binance.com/en/support/announcement/detail/a8199869afcb4498bdee473ba2587464) — Involves trading volume and VIP tier requirements.
+- [Bitget] [Bitget Announcement on the Listing of HONUSDT, QTUMETFUSDT, NTSKUSDT and CIBRUSDT Stock Perps](https://www.bitget.com/support/articles/12560603902789) — Requires futures trading with leverage and does not fit user's no trading volume or deposit preference.
+- [Bitget] [Bitget opens early access to Omnibus Custody for VIP users and smaller institutions](https://www.bitget.com/support/articles/12560603902617) — Requires very high asset holdings and is not free or small spend.
 
-_Verifier: 1 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: 0 confirmed, 0 downgraded, 1 unverified._
+_Verifier: 2 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: 2 confirmed, 0 downgraded, 0 unverified._
 
 _Provider fallback used: scout on openrouter:google/gemma-4-31b-it:free: failed (HTTP 429); scout on near-ai:openai/gpt-4.1-mini: ok._
 
