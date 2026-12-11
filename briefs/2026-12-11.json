@@ -1,0 +1,207 @@
+{
+  "summary": "Today's best campaign to do is the Binance Academy Bitcoin Learn & Earn quiz for a free BTC reward with simple participation and minimal requirements. Most other campaigns either require trading volume or deposits above $1, so they are skipped based on the user's preferences.",
+  "campaigns": [
+    {
+      "code": "5f78eecf431e460b91b104804a8fef7e",
+      "exchange": "binance",
+      "title": "Binance Academy Bitcoin Page: Complete Quiz to Earn BTC Rewards This December 2026!",
+      "url": "https://www.binance.com/en/support/announcement/detail/5f78eecf431e460b91b104804a8fef7e",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Register a Binance account after 2026-12-01 00:00 UTC",
+        "Complete KYC verification",
+        "Complete the Bitcoin Learn & Earn quiz with all correct answers",
+        "Claim the 0.00001 BTC token voucher reward (first 5,000 users)"
+      ],
+      "reward": "0.00001 BTC token voucher",
+      "deadline_utc": "",
+      "red_flags": [
+        "KYC required",
+        "First-come-first-served (limited rewards)",
+        "Tiny reward per user"
+      ],
+      "reason": "Free to participate with simple quiz and no trading volume needed; open globally."
+    },
+    {
+      "code": "kucoin:364419",
+      "exchange": "kucoin",
+      "title": "KuMining Holidays: Mine Your Way Into 2027!",
+      "url": "https://www.kucoin.com/announcement/en-kumining-holidays-mine-your-way-into-2027?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Purchase KuMining cloud mining products",
+        "Spend at least 30 USDT on hashrate fees in any single order",
+        "Spend at least 100 USDT in cumulative hashrate fees and prepay electricity fees"
+      ],
+      "reward": "Up to 100,000 USDT in rewards including bonuses and lucky draws",
+      "deadline_utc": "2027-01-03 11:00",
+      "red_flags": [],
+      "reason": "Requires spending at least 30 USDT on hashrate fees, which is above the $1 limit."
+    },
+    {
+      "code": "2c2312d75ef946fd896d391214480012",
+      "exchange": "binance",
+      "title": "Binance Treats: Hit Targets on Binance Futures and Share 100,000 USDC Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/2c2312d75ef946fd896d391214480012",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join Binance Futures promotion",
+        "Meet specified minimum trading volumes on USD\u24c8-M Contracts"
+      ],
+      "reward": "Up to 100,000 USDC in total rewards",
+      "deadline_utc": "2026-12-23 23:59",
+      "red_flags": [
+        "Requires substantial trading volume",
+        "Excluded sub-accounts and market makers"
+      ],
+      "reason": "Requires futures trading volume, not suitable for user."
+    },
+    {
+      "code": "ed219baf24d3420cac0e15f53d87f4c8",
+      "exchange": "binance",
+      "title": "Spot Trading Tournament Season 16: Trade to Share Up to 400 BNB Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/ed219baf24d3420cac0e15f53d87f4c8",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Register for the tournament",
+        "Reach at least 500 USD trading volume on eligible spot pairs"
+      ],
+      "reward": "Up to 400 BNB in token vouchers",
+      "deadline_utc": "2026-12-17 10:00",
+      "red_flags": [
+        "Requires minimum spot trading volume",
+        "Not available in EEA",
+        "KYC required"
+      ],
+      "reason": "Requires spot trading volume, not fitting user criteria. Region restrictions present."
+    },
+    {
+      "code": "91f66bdfd608477ba5bead89b24f7953",
+      "exchange": "binance",
+      "title": "Binance Earn: Enjoy Up to 13% APR with KGST Flexible Products \u2013 100,000 KGST Limit Available! (2026-12-12)",
+      "url": "https://www.binance.com/en/support/announcement/detail/91f66bdfd608477ba5bead89b24f7953",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Subscribe to KGST Flexible Products during the campaign period",
+        "Complete identity verification"
+      ],
+      "reward": "Up to 13% APR including bonus tiered APR",
+      "deadline_utc": "2027-01-10 23:59",
+      "red_flags": [
+        "Requires subscription of KGST tokens, effectively deposit > $1",
+        "KYC required"
+      ],
+      "reason": "Requires depositing KGST tokens, which is above the user deposit limit."
+    },
+    {
+      "code": "4fb175c80b8240c2aa9155c2d0ee3db2",
+      "exchange": "binance",
+      "title": "Binance Will Resume Listing of Predict (PREDICT)",
+      "url": "https://www.binance.com/en/support/announcement/detail/4fb175c80b8240c2aa9155c2d0ee3db2",
+      "verdict": "MAYBE",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Wait for Predict (PREDICT) trading to start at 2026-12-11 10:00 UTC",
+        "Trade or hold PREDICT tokens"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "No rewards or participation incentives detailed",
+        "May require trading beyond user preferences"
+      ],
+      "reason": "Unclear cost and trading requirements; no direct reward stated."
+    },
+    {
+      "code": "kucoin:365571",
+      "exchange": "kucoin",
+      "title": "KuCoin PROOF: Tis the Season \u2014 1,500,000 USDT Annual Futures Contest Is Live!",
+      "url": "https://www.kucoin.com/announcement/PROOFTisTheSeasonAnnualFuturesContest?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register for annual futures contest",
+        "Trade futures to compete for prize pools"
+      ],
+      "reward": "1,500,000 USDT in festive rewards",
+      "deadline_utc": "2026-12-24 16:00",
+      "red_flags": [
+        "Requires futures trading volume",
+        "High risk and trading involved"
+      ],
+      "reason": "Requires futures trading which is excluded for the user."
+    },
+    {
+      "code": "b267fc0660104973be898182153a9b5d",
+      "exchange": "binance",
+      "title": "Binance Adds New JPY Spot Trading Pairs and Launches Zero Maker Fee Promotion - 2026-12-14",
+      "url": "https://www.binance.com/en/support/announcement/detail/b267fc0660104973be898182153a9b5d",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [
+        "Trade SAPIEN/JPY and USDS/JPY spot pairs starting 2026-12-14",
+        "Enjoy zero maker fees during promotion period"
+      ],
+      "reward": "Zero maker fee promotion",
+      "deadline_utc": "2027-01-14 07:59",
+      "red_flags": [
+        "Region restrictions: JPY deposit/withdrawal only by Binance Japan users",
+        "Actual trading volume likely needed to benefit"
+      ],
+      "reason": "Limited to Japan users for deposits. User preference likely excludes trading volume."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}

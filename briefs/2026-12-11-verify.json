@@ -1,0 +1,84 @@
+[
+  {
+    "code": "5f78eecf431e460b91b104804a8fef7e",
+    "title": "Binance Academy Bitcoin Page: Complete Quiz to Earn BTC Rewards This December 2026!",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "confirmed",
+    "reason": "The campaign is free with no trading volume needed, KYC required but acceptable, open to most regions, and is ongoing as of the current date.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Announcement states participation is free with no mention of spending requirement."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "No trading, deposit, net purchase or staking required for the main reward."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Eligibility line states \"Eligible new users are required to complete KYC to receive rewards from this activity.\""
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Announcement states \"This is a general announcement. Products and services referred to here may not be available in your region.\" but no region is completely excluded."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Activity Period starts 2026-12-01 00:00 UTC until further notice, no deadline passed as of 2026-12-11 03:27 UTC."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261211-042552-near-ai-verify-5f78eecf",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 19.2
+  },
+  {
+    "code": "4fb175c80b8240c2aa9155c2d0ee3db2",
+    "title": "Binance Will Resume Listing of Predict (PREDICT)",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "confirmed",
+    "reason": "No explicit cost or trading volume requirement stated, no rewards detailed, region appears available, and no deadline passed at current time.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No cost stated; announcement does not mention any spending requirements."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Steps include 'Trade or hold PREDICT tokens', implying trading or holding may be needed without specifying volume or amount."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "No KYC mentioned in the announcement."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Announcement states products and services may not be available in your region but no full closure; region effectively available."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "No deadline stated; current datetime (2026-12-11 03:27 UTC) precedes the trading start time (2026-12-11 10:00 UTC)."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261211-042552-near-ai-verify-4fb175c8",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 15.1
+  }
+]
