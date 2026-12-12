@@ -1,0 +1,43 @@
+[
+  {
+    "code": "bitget:12560603902959",
+    "title": "Notice on Risk Reserve Data Display During the Liquidation System Migration",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "confirmed",
+    "reason": "The announcement is purely informational, with no costs, trading volume requirements, or regions excluded, and the deadline has not passed.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No costs mentioned; 'Information announcement impacting users, no costs or trading required.'"
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "No trading, deposit, or staking required; 'Liquidations and auto-deleveraging (ADL) will continue to operate normally.'"
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "No identity verification mentioned as required."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "No region restrictions mentioned; 'available' globally."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Deadline is December 31, 2026, which is in the future from current date 2026-12-12."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261212-042241-near-ai-verify-bitget-12560603",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 15.1
+  }
+]
