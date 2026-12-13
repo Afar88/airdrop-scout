@@ -1,0 +1,128 @@
+{
+  "summary": "The Bitget cash dividend settlement campaign is not suitable as it requires holding leveraged positions which can lead to margin risks. Binance has a referral leaderboard with costly deposit and trade volume requirements making it a SKIP. The Binance PREDICT listing is an informative announcement with no free or low-cost participation opportunities. The Binance USDC Flexible Earn campaign offers up to 5% APR but requires holding the products, which doesn't fit the user's profile.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603902991",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for DISUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603902991",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions in DISUSDT stock perps before settlement date",
+        "Receive cash dividends as funding fees",
+        "Close short positions before settlement to avoid deductions"
+      ],
+      "reward": "Cash dividends credited based on position size",
+      "deadline_utc": "2026-12-16 01:00",
+      "red_flags": [
+        "Requires holding leveraged futures positions",
+        "Important margin risk warnings for short positions",
+        "Not free, implicit cost in margin management"
+      ],
+      "reason": "Requires holding margin futures positions, not free and risky; user profile excludes trading volume and leverage."
+    },
+    {
+      "code": "ad32a6578c5a4620971da82736466e42",
+      "exchange": "binance",
+      "title": "South Asia Exclusive Referral Rumble: Invite Friends, Climb the Leaderboard and Share a 15,000 USDC Prize Pool",
+      "url": "https://www.binance.com/en/support/announcement/detail/ad32a6578c5a4620971da82736466e42",
+      "verdict": "SKIP",
+      "est_cost_usd": 5.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register and complete KYC on Binance",
+        "Invite friends with referral link",
+        "Friends deposit at least $5 via P2P and trade $10+",
+        "Climb referral leaderboard during promotion period"
+      ],
+      "reward": "Up to 2,500 USDC for top referrers and shared pool rewards",
+      "deadline_utc": "2027-01-10 23:59",
+      "red_flags": [
+        "Requires deposits and trading volume",
+        "KYC required",
+        "High minimum referral and volume thresholds"
+      ],
+      "reason": "Requires deposit and trading volume; user will not trade or deposit >$1."
+    },
+    {
+      "code": "3e410365968b47348e988ea97ccfc9f4",
+      "exchange": "binance",
+      "title": "Binance Will Add Predict (PREDICT) on Earn, Buy Crypto, Convert, VIP Loan, Margin & Futures",
+      "url": "https://www.binance.com/en/support/announcement/detail/3e410365968b47348e988ea97ccfc9f4",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Wait for PREDICT listing on Binance Spot",
+        "Trade, borrow or use PREDICT in other Binance products"
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "No free participation",
+        "Requires trading or margin activity",
+        "Possibly high risk due to volatility"
+      ],
+      "reason": "Announcement about new listing and trading options, user profile excludes trading volume and deposits."
+    },
+    {
+      "code": "011fe5c97d71476881540e49e45aac37",
+      "exchange": "binance",
+      "title": "Binance Earn: Enjoy Up to 5% APR with USDC Flexible Products (2026-12-12)",
+      "url": "https://www.binance.com/en/support/announcement/detail/011fe5c97d71476881540e49e45aac37",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Subscribe to USDC Flexible Products during promotion",
+        "Hold the products to earn real-time and bonus APR"
+      ],
+      "reward": "Up to 5% APR on USDC Flexible Products",
+      "deadline_utc": "2026-12-30 23:59",
+      "red_flags": [
+        "Requires holding funds > $1",
+        "KYC required",
+        "APR rewards limited and may change"
+      ],
+      "reason": "Requires holding USDC products, which implies deposit >$1 and staking, excluded by user profile."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}
