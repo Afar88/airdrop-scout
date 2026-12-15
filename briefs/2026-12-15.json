@@ -1,0 +1,143 @@
+{
+  "summary": "Currently, there are no campaigns suitable for low-cost participation without trading volume requirements. Most Bitget promotions require trading volume or have participation conditions that do not fit the user's profile. The Binance Options promotion may interest options traders but involves trading. OKX listing is informational with no direct campaign.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603903081",
+      "exchange": "bitget",
+      "title": "Onchain trading challenge round 141 (BSC)\u2014check in and trade to share 50,000 USDT",
+      "url": "https://www.bitget.com/support/articles/12560603903081",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register for the promotion.",
+        "Trade designated coins on BSC to unlock Mystery Boxes.",
+        "Trade daily to qualify for rewards."
+      ],
+      "reward": "Mystery Boxes with USDT crypto vouchers up to 100 USDT and other rewards.",
+      "deadline_utc": "2026-12-21 16:00",
+      "red_flags": [
+        "Requires trading volume",
+        "First-come-first-served rewards",
+        "Sub-accounts, institutional users, and market makers excluded",
+        "API trading volume excluded"
+      ],
+      "reason": "Requires daily trading volume which does not fit user's no trading volume preference."
+    },
+    {
+      "code": "bitget:12560603903203",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for IBBUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903203",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Hold long or short positions in IBBUSDT stock perpetual contracts before settlement time."
+      ],
+      "reward": "Cash dividend credited or deducted based on position size.",
+      "deadline_utc": "2026-12-15 01:00",
+      "red_flags": [
+        "Involves holding futures/perpetual contracts",
+        "Potential margin risks for short positions"
+      ],
+      "reason": "Involves futures positions and margin risks not aligned with user's preference to avoid futures and trading."
+    },
+    {
+      "code": "okx:nova-listagem-eurc-usdc",
+      "exchange": "okx",
+      "title": "EURC/USDC is now available on OKX Brazil",
+      "url": "https://www.okx.com/en-us/help/nova-listagem-eurc-usdc",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [
+        "Trade or convert between EURC and USDC on OKX Brazil spot market."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Listing announcement only, no associated free campaign or promotion",
+        "Specific to OKX Brazil region"
+      ],
+      "reason": "No free or low-cost campaign; purely a new trading pair listing."
+    },
+    {
+      "code": "bitget:12560603903096",
+      "exchange": "bitget",
+      "title": "Candybomb Carnival (Episode 22): Trade to share 110,000 USDT",
+      "url": "https://www.bitget.com/support/articles/12560603903096",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join the CandyBomb promotion page.",
+        "Complete spot, margin, or futures trading for eligible coins.",
+        "Earn Candy rewards weighted by trade timing and days."
+      ],
+      "reward": "Share of 110,000 USDT campaign pool as Candy rewards.",
+      "deadline_utc": "2026-12-21 16:00",
+      "red_flags": [
+        "Requires identity verification (KYC)",
+        "Requires trading volume",
+        "Wash trading prohibition",
+        "Sub-accounts and institutional users excluded"
+      ],
+      "reason": "Requires trading volume and KYC, not suitable for user profile."
+    },
+    {
+      "code": "4c92625b5d8a4d7d894d264a8422435a",
+      "exchange": "binance",
+      "title": "Binance Options: Zero Exercise Fee on Daily Options (2026-12-16)",
+      "url": "https://www.binance.com/en/support/announcement/detail/4c92625b5d8a4d7d894d264a8422435a",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade daily options on eligible assets with zero exercise fee during promotion."
+      ],
+      "reward": "Lower trading costs on qualifying daily options through zero exercise fee.",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires options trading",
+        "May involve trading exposure and cost"
+      ],
+      "reason": "Involves options trading and is not free nor under $1 cost without trading volume."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [],
+  "feed_outage": false
+}
