@@ -1,0 +1,212 @@
+{
+  "summary": "There are no campaigns suitable for the user based on their no-cost or under $1 budget without trading volume requirement. Most campaigns require trading volume, deposits, or have KYC and region restrictions. Users interested in staking or trading-based giveaways will find options but they do not meet the free or minimal spend criteria.",
+  "campaigns": [
+    {
+      "code": "026dbe76b4b54807b7b0d24f280fefa9",
+      "exchange": "binance",
+      "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-16",
+      "url": "https://www.binance.com/en/support/announcement/detail/026dbe76b4b54807b7b0d24f280fefa9",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Check eligibility for ADGM users only",
+        "Use bStocks as collateral for margin trading if eligible"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-16 05:00",
+      "red_flags": [
+        "Available only in ADGM jurisdiction",
+        "KYC and eligibility restrictions",
+        "Margin trading required to use collateral asset feature"
+      ],
+      "reason": "Only available for margin trading users in specific jurisdictions, not open to general global users, and involves trading volume."
+    },
+    {
+      "code": "76891cfccabb4c3fa3072eac817fddce",
+      "exchange": "binance",
+      "title": "Binance Exchange Adds New BYD Company Limited, GigaDevice Semiconductor Inc, and Pop Mart International Group Ltd bStocks Trading Pairs on Binance Spot/Convert - 2026-12-16",
+      "url": "https://www.binance.com/en/support/announcement/detail/76891cfccabb4c3fa3072eac817fddce",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Trade bStocks on Binance Spot or Convert starting 2026-12-16 05:00 UTC"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Trading volume required to qualify for trading benefits",
+        "Not available to U.S. persons",
+        "KYC likely required"
+      ],
+      "reason": "Requires trading on Binance Spot with actual volume, which does not fit user's no trading volume preference."
+    },
+    {
+      "code": "bitget:12560603903327",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for AVGOUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903327",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions in AVGOUSDT perp before dividend date",
+        "Close short positions to avoid dividend deduction"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-19 01:00",
+      "red_flags": [
+        "Trading volume or holding positions required",
+        "Risk of forced liquidation for short positions",
+        "Only affects users holding stock perps"
+      ],
+      "reason": "Requires holding trading positions on derivatives, which the user does not do."
+    },
+    {
+      "code": "kucoin:367484",
+      "exchange": "kucoin",
+      "title": "GenLayer (GEN) Listing Campaign \u2014 1,672,000 GEN Giveaway",
+      "url": "https://www.kucoin.com/announcement/en-genlayer-gen-listing-campaign-1672000-gen-giveaway?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Complete at least $250 spot trading volume in GEN during campaign",
+        "Invite new users completing KYC for additional rewards"
+      ],
+      "reward": "1,672,000 GEN prize pool",
+      "deadline_utc": "2026-12-22 12:00",
+      "red_flags": [
+        "High minimum trading volume",
+        "KYC required",
+        "Referral incentives",
+        "Trading volume calculation includes multiple assets"
+      ],
+      "reason": "Minimum trading volume is well above user's no trading preference."
+    },
+    {
+      "code": "kucoin:367074",
+      "exchange": "kucoin",
+      "title": "Introducing GenLayer (GEN) on KuCoin GemPool!",
+      "url": "https://www.kucoin.com/announcement/en-introducing-genlayer-gen-on-kucoin-gempool?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [
+        "Stake KCS, USDG or GEN tokens in the GemPool",
+        "Complete quiz for bonus",
+        "Invite friends for rewards"
+      ],
+      "reward": "Total rewards 4,400,000 GEN",
+      "deadline_utc": "2026-12-22 12:00",
+      "red_flags": [
+        "KYC required",
+        "Excludes users from several countries including US, UK, Canada",
+        "Staking required (deposit >$1 likely)"
+      ],
+      "reason": "Staking with KYC and holding tokens likely more than $1, not suitable for user."
+    },
+    {
+      "code": "bitget:12560603903117",
+      "exchange": "bitget",
+      "title": "Bitget Wallet Card: Unwrap an Extra 10% Cashback",
+      "url": "https://www.bitget.com/support/articles/12560603903117",
+      "verdict": "MAYBE",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Register on campaign page via Bitget Wallet app",
+        "Select spending category",
+        "Use Bitget Wallet Card for eligible purchases"
+      ],
+      "reward": "Extra 10% cashback on spending",
+      "deadline_utc": "2027-01-05 15:59",
+      "red_flags": [
+        "Needs spending using Bitget Wallet Card",
+        "Referral bonuses involved",
+        "No explicit minimum spend stated but involves using card purchases"
+      ],
+      "reason": "Free to join but requires spending via card, which is not restricted by $1 limit but depends on user behavior, so may fit."
+    },
+    {
+      "code": "fb1d142e0ac148b29bfde744e5f50928",
+      "exchange": "binance",
+      "title": "Binance Futures Will Launch Multiple USD\u24c8-Margined TradFi Perpetual Contract (2026-12-18)",
+      "url": "https://www.binance.com/en/support/announcement/detail/fb1d142e0ac148b29bfde744e5f50928",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade new futures contracts starting 2026-12-18"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-18 08:40",
+      "red_flags": [
+        "Trading volume required",
+        "Futures trading",
+        "Not suitable for user"
+      ],
+      "reason": "Futures trading requirement conflicts with user's no trading volume preference."
+    },
+    {
+      "code": "bitget:12560603903202",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for IWMUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903202",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions in IWMUSDT perp before dividend date",
+        "Close short positions to avoid dividend deduction"
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-15 01:00",
+      "red_flags": [
+        "Position holding required",
+        "Risk warnings for short positions",
+        "Only applies to futures trading positions"
+      ],
+      "reason": "Requires trading or holding futures positions, not suitable for user."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [],
+  "feed_outage": false
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "code": "bitget:12560603903117",
+    "title": "Bitget Wallet Card: Unwrap an Extra 10% Cashback",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "unverified",
+    "reason": "verifier reply did not validate: scout: I couldn't provide a grounded current shopping answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources",
+    "checks": [],
+    "error": "verifier reply did not validate: scout: I couldn't provide a grounded current shopping answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources",
+    "session_id": "airdrop-scout-20261216-054513-near-ai-verify-bitget-12560603",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 15.1
+  }
+]
