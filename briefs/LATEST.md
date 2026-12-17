@@ -1,34 +1,35 @@
 # Airdrop Scout — daily brief
 
-_Generated 2026-12-16 05:46 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
+_Generated 2026-12-17 17:35 WAT · model: near-ai:openai/gpt-4.1-mini · country rule: global_
 
-There are no campaigns suitable for the user based on their no-cost or under $1 budget without trading volume requirement. Most campaigns require trading volume, deposits, or have KYC and region restrictions. Users interested in staking or trading-based giveaways will find options but they do not meet the free or minimal spend criteria.
+Today, the most worthwhile campaigns are free or low-cost opportunities like holding RLUSD on Binance for weekly rewards and joining the Binance referral quest for mystery USDC prizes. Avoid campaigns requiring trading volume or contract trading, as these do not fit the user's criteria.
 
-_Campaigns by exchange: Binance 3, Bitget 3, KuCoin 2_
+_Campaigns by exchange: Binance 4, Bitget 4_
 
-## 🟡 MAYBE — [Bitget] [Bitget Wallet Card: Unwrap an Extra 10% Cashback](https://www.bitget.com/support/articles/12560603903117)
-- **Deadline:** 2027-01-05 16:59 WAT
+## 🟡 MAYBE — [Hold RLUSD in Any Binance Accounts to Earn Up to 1.3x the Base APR](https://www.binance.com/en/support/announcement/detail/57cb3a4f4c2f43d6bf0641ec6c7f82e8)
+- **Deadline:** 2027-01-15 01:00 WAT
 - **Cost:** free · **Trading volume:** no · **Region:** available
-- **Reward:** Extra 10% cashback on spending
+- **Reward:** Weekly RLUSD rewards from 250,000 RLUSD prize pool
 - **Do this:**
-  1. Register on campaign page via Bitget Wallet app
-  2. Select spending category
-  3. Use Bitget Wallet Card for eligible purchases
-- **Red flags:** Needs spending using Bitget Wallet Card; Referral bonuses involved; No explicit minimum spend stated but involves using card purchases
-- _Why:_ Free to join but requires spending via card, which is not restricted by $1 limit but depends on user behavior, so may fit.
-- **Verifier:** ⚠️ not verified by near-ai:openai/gpt-4.1-mini — verifier reply did not validate: scout: I couldn't provide a grounded current shopping answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources
+  1. Hold RLUSD in eligible Binance accounts
+  2. Optionally grow holdings in Simple Earn Flexible
+- **Red flags:** KYC likely required; Terms apply
+- _Why:_ Free to hold RLUSD with no mandatory trading; fits user criteria.
+- **Verifier:** ⬇️ downgraded from DO IT by near-ai:openai/gpt-4.1-mini — The campaign requires holding (depositing) RLUSD, which is a form of trading volume, so it does not fully fit the no trading volume rule; cost is free, deadline valid, and KYC is noted.
 
 ## Skipped
 
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for IWMUSDT Stock Perps](https://www.bitget.com/support/articles/12560603903202) — Requires trading or holding futures positions, not suitable for user.
-- [Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-16](https://www.binance.com/en/support/announcement/detail/026dbe76b4b54807b7b0d24f280fefa9) — Only available for margin trading users in specific jurisdictions, not open to general global users, and involves trading volume.
-- [Binance Futures Will Launch Multiple USDⓈ-Margined TradFi Perpetual Contract (2026-12-18)](https://www.binance.com/en/support/announcement/detail/fb1d142e0ac148b29bfde744e5f50928) — Futures trading requirement conflicts with user's no trading volume preference.
-- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for AVGOUSDT Stock Perps](https://www.bitget.com/support/articles/12560603903327) — Requires holding trading positions on derivatives, which the user does not do.
-- [KuCoin] [GenLayer (GEN) Listing Campaign — 1,672,000 GEN Giveaway](https://www.kucoin.com/announcement/en-genlayer-gen-listing-campaign-1672000-gen-giveaway?lang=en_US) — Minimum trading volume is well above user's no trading preference.
-- [KuCoin] [Introducing GenLayer (GEN) on KuCoin GemPool!](https://www.kucoin.com/announcement/en-introducing-genlayer-gen-on-kucoin-gempool?lang=en_US) — Staking with KYC and holding tokens likely more than $1, not suitable for user.
-- [Binance Exchange Adds New BYD Company Limited, GigaDevice Semiconductor Inc, and Pop Mart International Group Ltd bStocks Trading Pairs on Binance Spot/Convert - 2026-12-16](https://www.binance.com/en/support/announcement/detail/76891cfccabb4c3fa3072eac817fddce) — Requires trading on Binance Spot with actual volume, which does not fit user's no trading volume preference.
+- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for STRCUSDT Stock Perps](https://www.bitget.com/support/articles/12560603903618) — Requires holding futures positions and trading volume, which the user avoids.
+- [Bitget] [[Important] Bitget Announcement on Cash Dividend Settlement for STRCUSDT Stock Perps](https://www.bitget.com/support/articles/12560603903619) — Requires holding futures positions and trading volume, which the user avoids.
+- [MU Bell Rush: Trade the Earnings and Share Up to 20,000 USDT in Rewards](https://www.binance.com/en/support/announcement/detail/ce7964d1416048c39a987a0d9a4e1caf) — Requires trading volume and possibly contract trading; user avoids this.
+- [Spot Trading Tournament Season 18: Trade to Share Up to 2,000,000 KITE Token Vouchers](https://www.binance.com/en/support/announcement/detail/28f61f58121945e883e7a4fa20288b58) — Requires trading volume; conflicts with user rule to avoid trading.
+- [Bitget] [Candybomb Carnival (Episode 23): Trade to share 110,000 USDT](https://www.bitget.com/support/articles/12560603903611) — Requires trading activity and volume, against user preferences.
+- [Bitget] [Bitget x Banxa: Buy XAUT to share 10,000 USDT! ](https://www.bitget.com/support/articles/12560603903399) — Requires purchasing XAUT worth more than $1 and KYC; region-limited.
+- [Region-Exclusive: Referral Quest: Invite Friends, Level Up and Unlock Rewards Worth Up to 1,000 USDC!](https://www.binance.com/en/support/announcement/detail/40fbc25784bc4752a55f8fb5e9e06d4f) — Requires deposits and spot trading, but cost is low; uncertain if user willing. **Verifier:** ⬇️ downgraded from MAYBE by near-ai:openai/gpt-4.1-mini — Campaign requires deposit over $1 and is restricted to South Asia, so it fails hard rules for cost and region.
 
-_Verifier: 1 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: 0 confirmed, 0 downgraded, 1 unverified._
+_Could not read: OKX (see the warnings below); results from those exchanges are missing._
+
+_Verifier: 2 DO IT / MAYBE campaign(s) sent to a second OpenMinion agent: 0 confirmed, 2 downgraded, 0 unverified._
 
 _Provider fallback used: scout on openrouter:google/gemma-4-31b-it:free: failed (HTTP 429); scout on near-ai:openai/gpt-4.1-mini: ok._
 

@@ -1,0 +1,84 @@
+[
+  {
+    "code": "57cb3a4f4c2f43d6bf0641ec6c7f82e8",
+    "title": "Hold RLUSD in Any Binance Accounts to Earn Up to 1.3x the Base APR",
+    "original_verdict": "DO_IT",
+    "final_verdict": "MAYBE",
+    "status": "downgraded",
+    "reason": "The campaign requires holding (depositing) RLUSD, which is a form of trading volume, so it does not fully fit the no trading volume rule; cost is free, deadline valid, and KYC is noted.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No mandatory spending; user just needs to hold RLUSD. No mention of spending over $1."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Holding RLUSD is required to earn rewards; this means a deposit or net purchase/stake of RLUSD is required."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "KYC likely required; red flag noted but user has a verified account."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "No explicit region restrictions closing all regions; \"Products and services referred to here may not be available in your region. Terms and conditions apply.\""
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Deadline is 2027-01-15 00:00 UTC, current time is 2026-12-17 16:35 UTC, so not passed."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261217-173325-near-ai-verify-57cb3a4f",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 36.8
+  },
+  {
+    "code": "40fbc25784bc4752a55f8fb5e9e06d4f",
+    "title": "Region-Exclusive: Referral Quest: Invite Friends, Level Up and Unlock Rewards Worth Up to 1,000 USDC!",
+    "original_verdict": "MAYBE",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "Campaign requires deposit over $1 and is restricted to South Asia, so it fails hard rules for cost and region.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": false,
+        "note": "Requires deposit of at least 5 USDT (about $5), not free or under $1."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "Requires trade of at least 5 USDT spot or convert as per task 3."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Identity verification (KYC) required before redeeming rewards."
+      },
+      {
+        "aspect": "region",
+        "ok": false,
+        "note": "Only verified South Asia users are eligible, so not global."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Campaign ends on 2027-01-06 23:59 UTC, which is in the future of current time."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261217-173325-near-ai-verify-40fbc257",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 19.9
+  }
+]
