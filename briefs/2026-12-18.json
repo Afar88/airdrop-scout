@@ -1,0 +1,166 @@
+{
+  "summary": "There are no campaigns currently worth doing that fit the user's criteria of being free or under $1 with no trading volume required. Most ongoing campaigns either require significant trading volume, deposits, or futures trading. Users interested in learning or holding small balances should watch for future learn-and-earn or quiz-style campaigns.",
+  "campaigns": [
+    {
+      "code": "kucoin:368849",
+      "exchange": "kucoin",
+      "title": "Power Protocol (POWER) Listing Campaign \u2014 368,000 POWER Giveaway",
+      "url": "https://www.kucoin.com/announcement/en-power-protocol-power-listing-campaign-368000-power-giveaway?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Complete KYC verification on KuCoin.",
+        "Trade at least $250 spot volume of POWER for entry to the Lucky Draw.",
+        "Achieve at least $600 spot volume of POWER/USDT to qualify for rewards.",
+        "Optionally trade ETH/USDT and KCS/USDT for larger prize share."
+      ],
+      "reward": "368,000 POWER total prize pool",
+      "deadline_utc": "2026-12-25 10:00",
+      "red_flags": [
+        "KYC required",
+        "High trading volume requirement",
+        "Market maker and institutional accounts excluded"
+      ],
+      "reason": "Requires spot trading volume of at least $250 to enter and $600 to obtain rewards; user does not want to trade volume."
+    },
+    {
+      "code": "90f7cb4e9bbb44b68611c6cd3e257b26",
+      "exchange": "binance",
+      "title": "Binance Futures Will Launch Multiple USD\u24c8-Margined TradFi Perpetual Contracts (2026-12-21)",
+      "url": "https://www.binance.com/en/support/announcement/detail/90f7cb4e9bbb44b68611c6cd3e257b26",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade the listed USD\u24c8-Margined TradFi Perpetual Contracts after launch."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Requires futures trading",
+        "Minimum trade amounts apply"
+      ],
+      "reason": "Campaign is about futures trading products requiring trading volume, which user will not do."
+    },
+    {
+      "code": "9d49d33f4fdb4a319cd34b6e3ba5bebd",
+      "exchange": "binance",
+      "title": "Binance Affiliate Exclusive: Win a Golf Experience at the Dubai Desert Classic 2027",
+      "url": "https://www.binance.com/en/support/announcement/detail/9d49d33f4fdb4a319cd34b6e3ba5bebd",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Confirm participation by joining the campaign.",
+        "Invite new users via referral links.",
+        "Generate qualifying spot, margin or futures trading volume from referrals."
+      ],
+      "reward": "Golf experience trip and merchandise for top affiliates",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "KYC required",
+        "Referral and trading volume needed",
+        "Region restrictions may apply"
+      ],
+      "reason": "Requires referral trading volume; user does not want to trade or heavily engage in referrals."
+    },
+    {
+      "code": "bitget:12560603903632",
+      "exchange": "bitget",
+      "title": "Bitget Secures its VARA licence for Exchange Services in Dubai",
+      "url": "https://www.bitget.com/support/articles/12560603903632",
+      "verdict": "SKIP",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Wait for Bitget Dubai entity to commence operational trading services."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Service not live yet",
+        "No direct campaign or reward"
+      ],
+      "reason": "This is an informational announcement; no campaign or reward to participate in currently."
+    },
+    {
+      "code": "2ef96a97faf1409d8573226751d42998",
+      "exchange": "binance",
+      "title": "Monad (MON) Locked Products: Share 349.8 Million MON in APR Rewards",
+      "url": "https://www.binance.com/en/support/announcement/detail/2ef96a97faf1409d8573226751d42998",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Complete identity verification.",
+        "Subscribe to MON locked products with minimum 100 MON."
+      ],
+      "reward": "Share 349.8 million MON in APR rewards",
+      "deadline_utc": "2028-07-02 23:59",
+      "red_flags": [
+        "Requires minimum locked amount (likely > $1)",
+        "KYC required",
+        "Locked/unlock period risk"
+      ],
+      "reason": "Requires locking MON tokens, likely exceeding user's $1 spend limit."
+    },
+    {
+      "code": "bitget:12560603903622",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for SPYUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903622",
+      "verdict": "SKIP",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Maintain open positions on SPYUSDT stock perps before dividend date."
+      ],
+      "reward": "Cash dividend settlement applied as funding fees",
+      "deadline_utc": "2026-12-18 01:00",
+      "red_flags": [
+        "Requires futures trading positions",
+        "Risk to margin for short positions"
+      ],
+      "reason": "Requires holding futures positions, trading volume user does not want."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}
