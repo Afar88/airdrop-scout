@@ -1,0 +1,43 @@
+[
+  {
+    "code": "bitget:12560603903766",
+    "title": "Bitget Playbook AI Just Leveled Up! 1M USDT Up for Grabs + 100% Deposit Cashback in Vouchers",
+    "original_verdict": "MAYBE",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "The campaign requires funding an AI strategy with trading volume or deposits, which violates the user's no-cost and no-trading-volume rule.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": false,
+        "note": "Requires funding an AI strategy; no explicit minimum amount specified, so cost is potentially significant: 'Fund your strategy and run it for 3 consecutive days.'"
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Funding an AI strategy and running it for 3 consecutive days is required to qualify for rewards, implying trading/deposit requirement."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "No mention of KYC requirement in this announcement; account verification likely standard but not explicitly stated."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "No regional restrictions mentioned; promotion is available globally as no country limits are stated."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Deadline 2026-12-31 15:59 UTC has not passed; current time is 2026-12-19 15:29 UTC."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261219-162845-near-ai-verify-bitget-12560603",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 21.0
+  }
+]

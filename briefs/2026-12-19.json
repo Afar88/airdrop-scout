@@ -1,0 +1,82 @@
+{
+  "summary": "There is a notable AI strategy upgrade campaign on Bitget featuring a million USDT reward pool and 100% deposit cashback in vouchers, worth doing for free. The Bitget cash dividend settlement announcement is informational only and not suitable for participation.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603903766",
+      "exchange": "bitget",
+      "title": "Bitget Playbook AI Just Leveled Up! 1M USDT Up for Grabs + 100% Deposit Cashback in Vouchers",
+      "url": "https://www.bitget.com/support/articles/12560603903766",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Update Bitget app to latest version",
+        "Open Playbook AI strategies in Trade > Trading bot > AI strategies",
+        "Choose or create AI trading strategy",
+        "Fund strategy and run for 3 consecutive days to qualify for vouchers"
+      ],
+      "reward": "Up to 10,000 USDT position vouchers for futures grid trading bots",
+      "deadline_utc": "2026-12-31 15:59",
+      "red_flags": [
+        "Requires funding an AI strategy to participate",
+        "Rewards given as vouchers only, not cash",
+        "Position vouchers usable only for futures grid bots",
+        "Investment amount minimum not fully specified"
+      ],
+      "reason": "The campaign involves funding AI strategies, which requires trading volume or deposits, but it offers a large voucher reward pool and no explicit regional restrictions."
+    },
+    {
+      "code": "bitget:125606039057",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for STRCUSDT\u3001GFSUSDT\u3001VSTUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903757",
+      "verdict": "SKIP",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold relevant stock perpetual contracts through the ex-dividend date"
+      ],
+      "reward": "Cash dividend settlement per share as funding fee credits/debits",
+      "deadline_utc": "2026-12-22 01:00",
+      "red_flags": [
+        "Requires holding futures positions, thus trading volume involved",
+        "Risk of forced liquidation for short positions due to dividend deductions"
+      ],
+      "reason": "Participation requires holding futures positions, which conflicts with user preferences."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}
