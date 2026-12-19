@@ -17,6 +17,8 @@ passed validation** (oss-20b, 46 s and 65 s, both correct downgrades): see [Cort
 
 **Demo video (74 s):** https://youtu.be/MSqWsr4ntFE
 
+![The three rules every campaign is judged against](docs/rules.png)
+
 > Read-only. It never signs in, touches a wallet, or places a trade. Not financial advice.
 
 ### How to test in 2 minutes
