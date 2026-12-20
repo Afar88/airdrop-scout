@@ -1,0 +1,79 @@
+{
+  "summary": "Recent Bitget announcements about cash dividend settlements for certain stock perps are informational and involve holding positions rather than deposits or trading volume requirements. They are not suitable for free or low-cost participation tasks and require holding futures positions which involves trading volume. No suitable campaigns for free or under $1 participation without trading volume were found in the last two days across the listed exchanges for global users.",
+  "campaigns": [
+    {
+      "code": "bitget:12560603903774",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for STRCUSDT\u3001STXSTOCKUSDT\u3001DHRUSDT\u3001PBRUSDT\u3001MDTUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903774",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions in the specified stock perps until the settlement date to receive dividends."
+      ],
+      "reward": "Cash dividends as funding fee based on position size.",
+      "deadline_utc": "2026-12-23 01:00",
+      "red_flags": [
+        "Requires holding futures positions (trading volume involved)",
+        "Potential risk for short position holders due to dividend deductions",
+        "No clear indication of free or low-cost participation"
+      ],
+      "reason": "Requires holding futures positions, which implies trading volume; not suitable for free or under $1 participation without trading."
+    },
+    {
+      "code": "bitget:12560603903757",
+      "exchange": "bitget",
+      "title": "[Important] Bitget Announcement on Cash Dividend Settlement for STRCUSDT\u3001GFSUSDT\u3001VSTUSDT Stock Perps",
+      "url": "https://www.bitget.com/support/articles/12560603903757",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold long positions in the specified stock perps until the settlement date to receive dividends."
+      ],
+      "reward": "Cash dividends as funding fee based on position size.",
+      "deadline_utc": "2026-12-22 01:00",
+      "red_flags": [
+        "Requires holding futures positions (trading volume involved)",
+        "Potential risk for short position holders due to dividend deductions",
+        "No clear indication of free or low-cost participation"
+      ],
+      "reason": "Requires holding futures positions, which implies trading volume; not suitable for free or under $1 participation without trading."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}
