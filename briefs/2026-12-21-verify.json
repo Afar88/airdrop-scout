@@ -1,0 +1,84 @@
+[
+  {
+    "code": "60289d5c650a4a4096e81b987004b86e",
+    "title": "Word of the Day: Test Your Knowledge on \u201cMulti-Asset Diversification\u201d to Unlock BNB Rewards!",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "confirmed",
+    "reason": "The campaign is free to play with no mandatory trading volume required for the main reward, KYC is required but not a barrier for a verified user, the region limitation excludes only EEA but is otherwise open, and the deadline is not passed.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "Announcement states play is free: Users play the Word of the Day game to unlock rewards."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "No mandatory trading volume is required to be eligible for the main 4 BNB reward pool, only optional for additional rewards."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "\"Only users from eligible countries/regions who complete account verification shall be able to participate and receive rewards.\" KYC required but user is verified."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Not available for users in the EEA; general announcement with terms applies, so open globally except EEA."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Activity Period ends 2026-12-27 23:59 (UTC), which is after current date 2026-12-21 19:53 (UTC)."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261221-204929-near-ai-verify-60289d5c",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 24.4
+  },
+  {
+    "code": "4532679bfc30412285a2812d0d151895",
+    "title": "Binance Starter Pack: New Year Edition",
+    "original_verdict": "MAYBE",
+    "final_verdict": "SKIP",
+    "status": "downgraded",
+    "reason": "The campaign requires spending more than $1 and trading volume for main rewards, which disqualifies it for this user profile.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": false,
+        "note": "Tasks include some core and advanced tasks requiring deposits or trading of amounts >= 10 USDC, which is above $1."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Trading tasks require spot, futures, or other trades with minimum volumes from 10 USDC up to 50,000 USDC equivalent for rewards."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Identity verification is required: \"Register, complete identity verification, and visit the campaign page to see if you are eligible to participate.\""
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Open globally with some regional product availability restrictions but no absolute closures: \"Products and services referred to here may not be available in your region.\""
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Deadline is 2027-01-15 23:59 (UTC), still in future according to 2026-12-21 now."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261221-204929-near-ai-verify-4532679b",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 20.6
+  }
+]

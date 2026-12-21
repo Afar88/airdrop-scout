@@ -1,0 +1,196 @@
+{
+  "summary": "There are educational quizzes and simple tasks on Binance like the Word of the Day and Starter Pack campaigns suitable for free participation. Avoid campaigns requiring trading volume or deposits over $1, such as the USDT-to-USDC conversion and Bitget's trading-based Candybomb Carnival.",
+  "campaigns": [
+    {
+      "code": "b4cf18c4900e4b1ea5f7c5d24e0ee0a3",
+      "exchange": "binance",
+      "title": "USDT-to-USDC 1:1 (up to 15bps) Conversion, with 4% APR Locked Earn Rewards",
+      "url": "https://www.binance.com/en/support/announcement/detail/b4cf18c4900e4b1ea5f7c5d24e0ee0a3",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Enroll via the enrollment form with your Binance UID.",
+        "Wait for qualification notification.",
+        "Auto-conversion of eligible USDT to USDC if qualified.",
+        "Auto-subscribe converted USDC to Locked Earn product."
+      ],
+      "reward": "4% APR on converted USDC during a 120-day locked period",
+      "deadline_utc": "2027-01-18 00:00",
+      "red_flags": [
+        "KYC required",
+        "High minimum balance for conversion (1,000,000 USDT)",
+        "Holding converted tokens locked for 120 days",
+        "Region restrictions excluding many countries",
+        "Requires maintaining balance and trading volume for eligibility"
+      ],
+      "reason": "Requires a large amount of USDT and locked holding; requires trading volume and KYC, not suitable for user profile."
+    },
+    {
+      "code": "4532679bfc30412285a2812d0d151895",
+      "exchange": "binance",
+      "title": "Binance Starter Pack: New Year Edition",
+      "url": "https://www.binance.com/en/support/announcement/detail/4532679bfc30412285a2812d0d151895",
+      "verdict": "SKIP",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Register and complete identity verification.",
+        "Complete designated tasks including light tasks like sharing, viewing pages, and mock trading.",
+        "Claim rewards as you reach reward tiers."
+      ],
+      "reward": "Up to 200 USDC in token vouchers depending on tasks completed",
+      "deadline_utc": "2027-01-15 23:59",
+      "red_flags": [
+        "KYC required",
+        "First-come-first-served basis for rewards",
+        "Some tasks require deposits or trades over $1 (excluded for this user profile)"
+      ],
+      "reason": "Mostly free tasks such as posting and quizzes with some paid tasks excluded for this user."
+    },
+    {
+      "code": "bitget:12560603903911",
+      "exchange": "bitget",
+      "title": "MTX Simple Earn Limited-Time High-Yield Event Is Live - Earn Up to 30% APR",
+      "url": "https://www.bitget.com/support/articles/12560603903911",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Subscribe to MTX Simple Earn product within subscription period."
+      ],
+      "reward": "Up to 30% APR on MTX coin",
+      "deadline_utc": "2027-01-20 11:00",
+      "red_flags": [
+        "Requires subscription indicating investment",
+        "Possible lock-in period or market risks",
+        "Not free or under $1 to participate"
+      ],
+      "reason": "Requires subscription with funds potentially above $1, not fitting user profile."
+    },
+    {
+      "code": "bitget:12560603903852",
+      "exchange": "bitget",
+      "title": "Candybomb Carnival (Episode 24): Trade to share 110,000 USDT",
+      "url": "https://www.bitget.com/support/articles/12560603903852",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join CandyBomb event page.",
+        "Trade eligible pairs to accumulate volume and earn rewards."
+      ],
+      "reward": "Share of 110,000 USDT reward pool based on trading volume",
+      "deadline_utc": "2026-12-28 16:00",
+      "red_flags": [
+        "KYC required",
+        "Requires spot, margin, or futures trading volume",
+        "Excludes sub-accounts and some markets",
+        "Strict anti-fraud and trading activity rules"
+      ],
+      "reason": "Requires trading volume which user profile excludes."
+    },
+    {
+      "code": "1e96f4bf4800475ba895f6d497be9f2e",
+      "exchange": "binance",
+      "title": "Sub-Affiliate Campaign: More Invites, More Mystery Boxes \u2014 Stack Up to 1,000 USDC worth of Trading Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/1e96f4bf4800475ba895f6d497be9f2e",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Invite new users using sub-affiliate links.",
+        "New users complete first trade and trading volume tasks.",
+        "Earn mystery boxes and token voucher rewards."
+      ],
+      "reward": "Up to 1,000 USDC worth of token vouchers based on referral trading volume",
+      "deadline_utc": "2027-01-20 10:00",
+      "red_flags": [
+        "KYC required",
+        "Requires new users to trade and reach trading volume thresholds",
+        "Referral reward depends on trading volume",
+        "Region restrictions apply"
+      ],
+      "reason": "Requires trading and volume, disallowed per user profile."
+    },
+    {
+      "code": "0e19c1abd2b744f08b6be784a6484dc8",
+      "exchange": "binance",
+      "title": "Binance Futures Will Launch Multiple USD\u24c8-Margined TradFi Perpetual Contracts (2026-12-23)",
+      "url": "https://www.binance.com/en/support/announcement/detail/0e19c1abd2b744f08b6be784a6484dc8",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Trade specified perpetual contracts from launch date."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Involves futures trading",
+        "Requires trading activity above user profile limitations"
+      ],
+      "reason": "Futures trading campaigns excluded based on user restrictions."
+    },
+    {
+      "code": "60289d5c650a4a4096e81b987004b86e",
+      "exchange": "binance",
+      "title": "Word of the Day: Test Your Knowledge on \u201cMulti-Asset Diversification\u201d to Unlock BNB Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/60289d5c650a4a4096e81b987004b86e",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [
+        "Play the Word of the Day educational game.",
+        "Answer questions correctly to unlock BNB rewards.",
+        "Share and complete optional tasks for additional rewards."
+      ],
+      "reward": "Part of 14 BNB reward pool shared among eligible users",
+      "deadline_utc": "2026-12-27 23:59",
+      "red_flags": [
+        "KYC required",
+        "Some rewards require a minimum trading volume of $30 to $50 (excluded for free participation)"
+      ],
+      "reason": "Free to play with optional tasks; suitable and safe for user with no mandatory trading."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}
