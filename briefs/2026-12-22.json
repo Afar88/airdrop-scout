@@ -1,0 +1,209 @@
+{
+  "summary": "Today, it's worth participating in the Binance Year in Review post on social media to win part of a 1,000 USDC prize pool and exploring Binance Lifestyle's Christmas & New Year Campaign if willing to make tiny spend under 10 USDT on lifestyle products. Avoid Bitget trading volume campaigns since they require trading, but consider the STRATO initial listing as informative. Binance bStocks collateral asset additions are for margin trading and not suitable for free or <$1 participation.",
+  "campaigns": [
+    {
+      "code": "d35396f2e2cf421fa2ed9df443c695c3",
+      "exchange": "binance",
+      "title": "Share Your Year in Review Story and Win From a 1,000 USDC Prize Pool!",
+      "url": "https://www.binance.com/en/support/announcement/detail/d35396f2e2cf421fa2ed9df443c695c3",
+      "verdict": "DO_IT",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [
+        "Verify your Binance account.",
+        "Complete your 2026 Year in Review in the Binance App and get your Evolution Card.",
+        "Post your Evolution Card with your top 3 2026 highlights on X with hashtag #BinanceYearInReview2026 and tag Binance Angels X account.",
+        "Share your post link via the provided survey."
+      ],
+      "reward": "Share of 1,000 USDC prize pool in token vouchers, 50 winners.",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Not open to users from US, UK, EEA, Hong Kong, Singapore, and prohibited jurisdictions on Binance's list.",
+        "Prize distribution subject to verifying compliance and no dishonest behavior."
+      ],
+      "reason": "Free participation by sharing a social media post; no trading or deposit required; region exclusions noted but user is global."
+    },
+    {
+      "code": "0592fa193d8741afba2c38d85c754955",
+      "exchange": "binance",
+      "title": "Binance Lifestyle Christmas & New Year Campaign: Collect Gift Boxes and Share 20,000 USDT Worth of Rewards!",
+      "url": "https://www.binance.com/en/support/announcement/detail/0592fa193d8741afba2c38d85c754955",
+      "verdict": "SKIP",
+      "est_cost_usd": 10.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Log in and complete identity verification.",
+        "Place at least Binance Lifestyle orders accumulating 10 USDT or more to qualify and collect gift boxes."
+      ],
+      "reward": "Up to 20,000 USDT split as token vouchers based on gift boxes collected.",
+      "deadline_utc": "2027-01-21 23:59",
+      "red_flags": [
+        "Requires minimum 10 USDT spend on lifestyle orders, exceeding user spend limit.",
+        "Not all products or features available worldwide."
+      ],
+      "reason": "Requires spending at least 10 USDT on Binance Lifestyle products, exceeding user's <$1 spend limit."
+    },
+    {
+      "code": "bitget:12560603904027",
+      "exchange": "bitget",
+      "title": "Bitget PoolX is listing GenLayer (GEN): Lock ETH to get 1,600,000 GEN airdrop",
+      "url": "https://www.bitget.com/support/articles/12560603904027",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Lock ETH during the specified period to be eligible for GEN airdrop."
+      ],
+      "reward": "Total 1,600,000 GEN distributed proportionally based on locked ETH.",
+      "deadline_utc": "2026-12-29 10:00",
+      "red_flags": [
+        "Requires locking ETH up to 0.002 minimum, likely exceeding user allowed spend and unwilling to deposit more than $1.",
+        "KYC required.",
+        "Tokens subject to high risk and market volatility."
+      ],
+      "reason": "Requires locking ETH which involves deposit above user's limit; not free or under $1 participation."
+    },
+    {
+      "code": "bitget:12560603903854",
+      "exchange": "bitget",
+      "title": "Onchain trading challenge round 143 (BSC)\u2014register and trade to share 50,000 USDT",
+      "url": "https://www.bitget.com/support/articles/12560603903854",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register for the promotion.",
+        "Trade on BSC during promotion period to unlock rewards."
+      ],
+      "reward": "Up to 50,000 USDT in rewards including mystery box vouchers and rebates.",
+      "deadline_utc": "2026-12-29 00:00",
+      "red_flags": [
+        "Requires trading volume, which the user will not do.",
+        "New vs existing user rewards differ.",
+        "First come, first served basis for some rewards."
+      ],
+      "reason": "Requires trading volume which is excluded by user profile; not suitable."
+    },
+    {
+      "code": "6ab64c7ee5a64b669ace680e9ec652ce",
+      "exchange": "binance",
+      "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-23",
+      "url": "https://www.binance.com/en/support/announcement/detail/6ab64c7ee5a64b669ace680e9ec652ce",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "unclear",
+      "steps": [
+        "Wait for listing on 2026-12-23 05:00 UTC.",
+        "Eligible users can use the new bStocks tokens as margin collateral under certain margin products."
+      ],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Collateral asset use is for margin trading, not free participation.",
+        "Not available in all regions.",
+        "Requires knowledge and acceptance of complex margin risks and disclaimers."
+      ],
+      "reason": "Not suitable for free or low-cost participation; collateral asset for margin products only."
+    },
+    {
+      "code": "dcff9afdd5564e5fb81b12de68dcf9c3",
+      "exchange": "binance",
+      "title": "Binance Exchange Adds New Kuaishou Technology, Meituan, and GraniteShares 2x Long NVDA ETF bStocks Trading Pairs on Binance Spot/Convert - 2026-12-23",
+      "url": "https://www.binance.com/en/support/announcement/detail/dcff9afdd5564e5fb81b12de68dcf9c3",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "unclear",
+      "steps": [
+        "Trade new bStocks trading pairs on Binance Spot starting 2026-12-23 05:00 UTC."
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-31 23:59",
+      "red_flags": [
+        "Trading required, contradicts user profile.",
+        "Not available in US and other restricted regions."
+      ],
+      "reason": "Requires trading volume; not free or <$1; user disallows trading."
+    },
+    {
+      "code": "bitget:12560603903960",
+      "exchange": "bitget",
+      "title": "[Initial listing] Bitget to list STRATO (STRATO) in the RWA zone",
+      "url": "https://www.bitget.com/support/articles/12560603903960",
+      "verdict": "MAYBE",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Spot trading opens December 22, 2026, 14:00 UTC.",
+        "Convert available after trading starts with no transaction fees."
+      ],
+      "reward": "",
+      "deadline_utc": "2026-12-23 15:00",
+      "red_flags": [
+        "High market risk and volatility.",
+        "Information only; user profile disallows trading but listing information included for awareness."
+      ],
+      "reason": "Listing with open deposit but unclear cost; user disallows trading but no explicit trading requirement stated here."
+    },
+    {
+      "code": "a389d8eb421843158a8d39aef957e51d",
+      "exchange": "binance",
+      "title": "2026 Binance Year in Review",
+      "url": "https://www.binance.com/en/support/announcement/detail/a389d8eb421843158a8d39aef957e51d",
+      "verdict": "MAYBE",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Complete identity verification and confirm participation.",
+        "View personalized Year in Review report.",
+        "Share and claim rewards via the Rewards Hub."
+      ],
+      "reward": "Personalized variable rewards based on user activity.",
+      "deadline_utc": "",
+      "red_flags": [
+        "Rewards are personalized and variable; task and reward details may vary by user.",
+        "Not all features available globally."
+      ],
+      "reason": "Free to participate but rewards and details are personalized and may vary; region availability unclear."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx"
+  ],
+  "feed_outage": false
+}

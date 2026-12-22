@@ -1,0 +1,99 @@
+[
+  {
+    "code": "d35396f2e2cf421fa2ed9df443c695c3",
+    "title": "Share Your Year in Review Story and Win From a 1,000 USDC Prize Pool!",
+    "original_verdict": "DO_IT",
+    "final_verdict": "DO_IT",
+    "status": "confirmed",
+    "reason": "The campaign is free to participate with no trading volume required, requires KYC which the user has, has regional restrictions but is not closed everywhere, and the deadline is not passed as of 2026-12-22 17:35 UTC.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No cost mentioned; participation requires completing steps without monetary expenditure."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "No trading, deposit, purchase, or staking required; just sharing a social post."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "User must have a verified Binance account to qualify for rewards."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Closed to US, UK, EEA, Hong Kong, Singapore, and prohibited jurisdictions, but open to eligible countries; not closed everywhere."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "Deadline is 2026-12-31 23:59 UTC, which has not passed yet at current time."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261222-183342-near-ai-verify-d35396f2",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 23.3
+  },
+  {
+    "code": "bitget:12560603903960",
+    "title": "[Initial listing] Bitget to list STRATO (STRATO) in the RWA zone",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "unverified",
+    "reason": "verifier reply did not validate: scout: I couldn't provide a grounded current finance answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources ",
+    "checks": [],
+    "error": "verifier reply did not validate: scout: I couldn't provide a grounded current finance answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources ",
+    "session_id": "airdrop-scout-20261222-183342-near-ai-verify-bitget-12560603",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 28.4
+  },
+  {
+    "code": "a389d8eb421843158a8d39aef957e51d",
+    "title": "2026 Binance Year in Review",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "confirmed",
+    "reason": "The campaign is free, no trading required, KYC is needed but user has verified account, regional access variable but not completely closed, and no deadline has passed.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "No cost mentioned; participation is free as no spending is required in the announcement."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": true,
+        "note": "No trading, deposit, net purchase, or staking required; the announcement states rewards are based on past activity but no new trading needed."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "Identity verification is required: 'Only users who complete identity verification and confirm their participation during the activity period can qualify for rewards.'"
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "Products and services may not be available in all regions but the campaign is not closed to every region: 'Products and services referred to here may not be available in your region.'"
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "No clear deadline stated in the announcement; activity period ongoing as of 2026-12-22."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261222-183342-near-ai-verify-a389d8eb",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 26.9
+  }
+]
