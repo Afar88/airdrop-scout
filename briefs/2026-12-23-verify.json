@@ -1,0 +1,43 @@
+[
+  {
+    "code": "c79d1adac88846b9b9c01f90d6288127",
+    "title": "Hold U in Any Binance Accounts to Earn Up to 2.0x the Base APR",
+    "original_verdict": "MAYBE",
+    "final_verdict": "MAYBE",
+    "status": "confirmed",
+    "reason": "The campaign fits mostly free user rules but requires trading volume for the higher reward tiers, which matches the MAYBE verdict.",
+    "checks": [
+      {
+        "aspect": "cost",
+        "ok": true,
+        "note": "The campaign is free to join and requires only holding U tokens, no mandatory payment is mentioned."
+      },
+      {
+        "aspect": "trading_volume",
+        "ok": false,
+        "note": "Trading volume of at least 5,000 U-equivalent of U pairs in a week is required to earn higher APR multipliers."
+      },
+      {
+        "aspect": "kyc",
+        "ok": true,
+        "note": "KYC is required as per red flags, but user has a verified account, so this is acceptable."
+      },
+      {
+        "aspect": "region",
+        "ok": true,
+        "note": "The announcement states products and services may not be available in all regions, but the campaign is available broadly."
+      },
+      {
+        "aspect": "deadline",
+        "ok": true,
+        "note": "The campaign deadline is 2027-01-22 00:00 UTC, which is in the future relative to now (2026-12-23 17:17 UTC)."
+      }
+    ],
+    "error": "",
+    "session_id": "airdrop-scout-20261223-181546-near-ai-verify-c79d1ada",
+    "notes": [],
+    "provider": "near-ai:openai/gpt-4.1-mini",
+    "mode": "full",
+    "seconds": 22.0
+  }
+]

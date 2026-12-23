@@ -1,0 +1,129 @@
+{
+  "summary": "Today, the most accessible campaigns involve holding U tokens in Binance accounts for APR rewards and engaging in educational tasks for NEA tokens on KuCoin. Avoid campaigns requiring trading volume or loans as they exceed your cost and activity preferences.",
+  "campaigns": [
+    {
+      "code": "c79d1adac88846b9b9c01f90d6288127",
+      "exchange": "binance",
+      "title": "Hold U in Any Binance Accounts to Earn Up to 2.0x the Base APR",
+      "url": "https://www.binance.com/en/support/announcement/detail/c79d1adac88846b9b9c01f90d6288127",
+      "verdict": "MAYBE",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Hold U tokens in any eligible Binance account",
+        "Grow your holdings or trade U pairs to earn higher APR rewards"
+      ],
+      "reward": "Up to 2.0x base APR rewards distributed weekly from a 1,500,000 U prize pool",
+      "deadline_utc": "2027-01-22 00:00",
+      "red_flags": [
+        "KYC required",
+        "Trading volume needed for higher APR multiplier",
+        "Complex eligibility for bonus APR tiers",
+        "APR rewards depend on total campaign participation"
+      ],
+      "reason": "The campaign is free to join but requires holding U tokens and optional trading volume for enhanced rewards, posing a potential cost in effort and eligibility complexity."
+    },
+    {
+      "code": "kucoin:369884",
+      "exchange": "kucoin",
+      "title": "NewEra (NEA) Listing Campaign \u2014 27,000,000 NEA Giveaway",
+      "url": "https://www.kucoin.com/announcement/en-newera-nea-listing-campaign-27000000-nea-giveaway?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Complete at least $250 spot trading volume of NEA during the campaign period",
+        "Invite new users to register and complete KYC to receive bonus rewards"
+      ],
+      "reward": "27,000,000 NEA total prize pool with various reward sub-pools",
+      "deadline_utc": "2026-12-30 09:00",
+      "red_flags": [
+        "KYC required",
+        "Minimum $250 trading volume required",
+        "Referral system involved",
+        "Trading volume influences reward share"
+      ],
+      "reason": "The campaign strongly requires trading volume and KYC, which does not fit the user's no-trading and minimal cost preferences."
+    },
+    {
+      "code": "3f1999d750e342db9e2d6481a7fdceca",
+      "exchange": "binance",
+      "title": "Binance Lite Loan Christmas Special: Borrow Simply and Pay 50% Less in Fees (2026-12-23)",
+      "url": "https://www.binance.com/en/support/announcement/detail/3f1999d750e342db9e2d6481a7fdceca",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [
+        "Use Binance Lite Loan to borrow up to 5,000 USDT with BTC as collateral",
+        "Pay 50% less on service fees during the promotion period"
+      ],
+      "reward": "Reduced service fee of 0.5% instead of standard 1%",
+      "deadline_utc": "2027-01-22 23:59",
+      "red_flags": [
+        "Requires borrowing, which involves funds above $1",
+        "Account verification (KYC) required",
+        "Loans and collateral management complexity"
+      ],
+      "reason": "Requires borrowing funds and collateral which involves costs above user's $1 limit and goes against the no-trading/deposit rule."
+    },
+    {
+      "code": "3a7fea8d64e1470c933d322c0658a781",
+      "exchange": "binance",
+      "title": "Spot Trading Tournament Season 19: Trade to Share Up to 200,000 USDC Token Vouchers",
+      "url": "https://www.binance.com/en/support/announcement/detail/3a7fea8d64e1470c933d322c0658a781",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Achieve at least 500 USD trading volume in the eligible spot pairs BTC/USDC or LINEA/USDT",
+        "Join the tournament to compete for USDC token vouchers rewards"
+      ],
+      "reward": "Up to 200,000 USDC token voucher prize pool",
+      "deadline_utc": "2026-12-30 10:00",
+      "red_flags": [
+        "Requires minimum $500 trading volume",
+        "Exclusive to verified and VIP Binance users",
+        "Trading with fee and volume requirements"
+      ],
+      "reason": "Requires significant trading volume and activity, not suitable for the user's no-trade, low-cost preferences."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST",
+    "Bitget: 'str' object has no attribute 'get'"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx",
+    "bitget"
+  ],
+  "feed_outage": false
+}
