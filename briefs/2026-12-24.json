@@ -1,0 +1,90 @@
+{
+  "summary": "Most recent campaigns require trading volume, often above $1, so are not cost-effective for your profile. However, some learning and quiz activities related to NewEra (NEA) on KuCoin might be suitable if you prefer non-trading tasks. Trading competitions on Binance demand volume and thus are SKIP.",
+  "campaigns": [
+    {
+      "code": "2b19e6b993cd4370be0ada8fdb8c43fe",
+      "exchange": "binance",
+      "title": "Binance Alpha Trading Competition: Trade Capricorn (APR) and Share $200K Worth of Rewards (2026-12-24)",
+      "url": "https://www.binance.com/en/support/announcement/detail/2b19e6b993cd4370be0ada8fdb8c43fe",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Join the Binance Alpha Trading Competition",
+        "Trade Capricorn (APR) tokens early to maximize multiplier",
+        "Aim to be among the top 2,000 purchasers for rewards"
+      ],
+      "reward": "5,000,000 APR tokens split among top 2,000 traders",
+      "deadline_utc": "2027-01-07 13:00",
+      "red_flags": [
+        "Requires trading volume, not free",
+        "Trading volume is minimum participation criteria",
+        "Rewards distributed only to top traders",
+        "No explicit cost but volume requirement implies > $1 minimum",
+        "Tricky multipliers and boost rules",
+        "KYC likely required"
+      ],
+      "reason": "Requires trading volume to participate, which your profile excludes."
+    },
+    {
+      "code": "kucoin:369884",
+      "exchange": "kucoin",
+      "title": "NewEra (NEA) Listing Campaign \u2014 27,000,000 NEA Giveaway",
+      "url": "https://www.kucoin.com/announcement/en-newera-nea-listing-campaign-27000000-nea-giveaway?lang=en_US",
+      "verdict": "SKIP",
+      "est_cost_usd": null,
+      "needs_trading_volume": true,
+      "region": "available",
+      "steps": [
+        "Register and complete KYC on KuCoin",
+        "Trade minimum $250 spot volume of NEA to qualify for lucky draw",
+        "Alternatively, trade minimum $600 NEA/USDT spot volume for rewards",
+        "Complete learning content and quiz for additional rewards"
+      ],
+      "reward": "27,000,000 NEA tokens in total prize pool",
+      "deadline_utc": "2026-12-30 09:00",
+      "red_flags": [
+        "KYC required",
+        "Minimum trading volume exceeds user preference",
+        "Reward eligibility tied to trading volume and invite bonuses",
+        "Lottery and referral mechanics involved"
+      ],
+      "reason": "Requires spot trading and KYC, exceeding $1 spend limit."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "OKX: this IP is served the OKX US site (no global 'Latest events'); global campaigns need a non-US IP or OKX_HOST",
+    "Bitget: 'str' object has no attribute 'get'"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "okx",
+    "bitget"
+  ],
+  "feed_outage": false
+}
