@@ -1,0 +1,55 @@
+{
+  "summary": "There is one relevant campaign from OKX in the last two days, which is an informational security incident statement about Butter Network. It does not require any user action or cost, so it is not suitable for earning rewards or participating in activities.",
+  "campaigns": [
+    {
+      "code": "okx:statement-on-the-butter-network-security-incident",
+      "exchange": "okx",
+      "title": "Statement on the Butter Network Security Incident",
+      "url": "https://www.okx.com/help/statement-on-the-butter-network-security-incident",
+      "verdict": "SKIP",
+      "est_cost_usd": 0.0,
+      "needs_trading_volume": false,
+      "region": "available",
+      "steps": [],
+      "reward": "",
+      "deadline_utc": "",
+      "red_flags": [
+        "Informational only, no participation or rewards",
+        "No reward or earning opportunity"
+      ],
+      "reason": "This is an informational security incident statement without any user participation or rewards."
+    }
+  ],
+  "provider": "near-ai:openai/gpt-4.1-mini",
+  "provider_attempts": [
+    {
+      "stage": "scout",
+      "provider": "openrouter:google/gemma-4-31b-it:free",
+      "ok": false,
+      "error_kind": "provider",
+      "status_code": 429,
+      "error": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again. details={\"provider\": \"openrouter\", \"url"
+    },
+    {
+      "stage": "scout",
+      "provider": "near-ai:openai/gpt-4.1-mini",
+      "ok": true,
+      "error_kind": "",
+      "status_code": null,
+      "error": ""
+    }
+  ],
+  "feed_errors": [
+    "Bitget: 'str' object has no attribute 'get'"
+  ],
+  "feeds_checked": [
+    "binance",
+    "okx",
+    "bitget",
+    "kucoin"
+  ],
+  "feeds_failed": [
+    "bitget"
+  ],
+  "feed_outage": false
+}
